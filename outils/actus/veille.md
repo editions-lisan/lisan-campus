@@ -2,6 +2,17 @@
 
 Textes nouveaux examinés par la tâche « Actualité juridique Lisân Campus » : numéro, date, objet, source, effet sur le site (leçons, mini-exercices, actualités, Constitution, bibliothèque). La plus récente en premier. Une entrée n’est ajoutée que si au moins un nouveau texte a été examiné.
 
+## 2026-12-03
+
+Textes examinés :
+- **Ordonnance n° 2026-192 du 15 avril 2026** portant création du Fonds souverain stratégique pour le développement de la Côte d’Ivoire (FSD-CI), projet de loi de ratification adopté en commission (CAEF) le 2 décembre 2026. Source : [AIP](https://www.aip.ci/cote-divoire-aip-fonds-souverain-les-deputes-approuvent-a-lunanimite-le-projet-de-ratification/). Effet : aucun texte cité touché.
+- **Ordonnance n° 2026-582 du 9 septembre 2026** modifiant les règles de création, d’attributions, d’organisation et de fonctionnement de la Caisse des dépôts et consignations de Côte d’Ivoire (CDC-CI), ratification adoptée en commission le 2 décembre 2026. Source : [AIP](https://www.aip.ci/cote-divoire-aip-cdc-ci-les-deputes-approuvent-a-lunanimite-une-reforme-visant-a-renforcer-la-mobilisation-des-ressources/). Effet : aucun texte cité touché.
+- **Quatre ordonnances du 29 avril 2026** (numéros non publiés par la source) dissolvant les fonds de soutien liés au Covid-19 (secteur informel, grandes entreprises, PME, Fonds spécial de solidarité), ratification adoptée en commission le 2 décembre 2026. Source : [AIP](https://www.aip.ci/cote-divoire-aip-covid-19-les-deputes-approuvent-la-dissolution-de-quatre-fonds-de-soutien/). Effet : aucun texte cité touché.
+- **Projet de loi portant réglementation de la microfinance** (transposition de la nouvelle loi uniforme UMOA ; remplacera la loi de transposition de novembre 2011), adopté en commission le 2 décembre 2026. Source : [AIP](https://www.aip.ci/cote-divoire-aip-microfinance-les-deputes-adoptent-une-reforme-pour-renforcer-la-reglementation-du-secteur/). Effet : aucun texte cité touché (la microfinance n’est citée dans aucune leçon).
+- Lois adoptées par le Sénat le 13 novembre 2026 (article 51 du Code électoral, répression des infractions aux actes uniformes de l’OHADA…) et projet de réforme du Code de procédure pénale : aucune promulgation ni publication trouvée au 3 décembre 2026 ; à revérifier au prochain passage.
+
+Devenus les actualités `caef-ratification-ordonnances` et `microfinance-loi-commission`.
+
 ## 2026-11-26
 
 Textes examinés :
