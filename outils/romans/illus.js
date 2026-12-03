@@ -178,4 +178,4 @@ if (require.main === module) {
   for (const [k, v] of Object.entries(VIG)) fs.writeFileSync(path.join(OUT, 'v_' + k + '.svg'), v);
   console.log('ok', Object.keys(VIG).length + 4, 'fichiers');
 }
-module.exports = { cover, part1, part2, part3, VIG };
+module.exports = { cover, part1, part2, part3, VIG, palm, blob, person, svg, R };

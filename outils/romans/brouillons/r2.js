@@ -30,8 +30,8 @@ module.exports = [
       ['Lt. Yapi', C.kouassi, 'You can inform a relative. And yes, you have the right to a lawyer.', 'Vous pouvez prévenir un proche. Et oui, vous avez droit à un avocat.'],
     ] },
     story2: [
-      ["Koffi called his sister, Mariam. She was a nurse at a clinic and had once met Maître Traoré, who had defended a colleague. At ten in the evening, Moussa was still at the firm, finishing his reading for the next day, when the office phone rang. Maître Traoré answered, listened for a minute, and took her bag. \"Come with me, Moussa. Tonight, you will see how a lawyer works when everyone else is asleep.\"",
-       "Koffi appela sa sœur, Mariam. Elle était infirmière dans une clinique et avait un jour rencontré Maître Traoré, qui avait défendu une collègue. À vingt-deux heures, Moussa était encore au cabinet, à terminer ses lectures du lendemain, quand le téléphone du bureau sonna. Maître Traoré répondit, écouta une minute et prit son sac. « Viens avec moi, Moussa. Ce soir, tu vas voir comment travaille un avocat quand tout le monde dort. »"],
+      ["Koffi called his sister, Mariam. She was a nurse at a clinic in Cocody and had met Maître Traoré a few months earlier, in the story of a locked studio. At ten in the evening, Moussa was still at the firm, finishing his reading for the next day, when the office phone rang. Maître Traoré answered, listened for a minute, and took her bag. \"Come with me, Moussa. Tonight, you will see how a lawyer works when everyone else is asleep.\"",
+       "Koffi appela sa sœur, Mariam. Elle était infirmière dans une clinique de Cocody et avait rencontré Maître Traoré quelques mois plus tôt, dans l’histoire d’un studio fermé à clé. À vingt-deux heures, Moussa était encore au cabinet, à terminer ses lectures du lendemain, quand le téléphone du bureau sonna. Maître Traoré répondit, écouta une minute et prit son sac. « Viens avec moi, Moussa. Ce soir, tu vas voir comment travaille un avocat quand tout le monde dort. »"],
     ],
     corner: [
       ['**a police officer**', 'un policier', 'Mot neutre ; *cop* est familier.'],

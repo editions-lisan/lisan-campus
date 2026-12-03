@@ -1,15 +1,18 @@
-// Produit site/data/romans.js (M_LIT : le roman « The Missing Will ») et ses mini-exercices dans site/data/mini.js
+// Produit site/data/romans.js (M_LIT : « The Missing Will », livre 1 ; M_LIT2 : « The Locked Door », livre 2)
+// et leurs mini-exercices dans site/data/mini.js
 const fs = require('fs'), path = require('path');
-const PARTS = [1, 2, 3].map(i => require('./novel1_p' + i + '.js'));
+const loadParts = n => [1, 2, 3].map(i => require('./novel' + n + '_p' + i + '.js'));
+let PARTS = loadParts(1);
 // guillemets et apostrophes typographiques dans les textes anglais
 const typo = t => t.replace(/(^|[\s(—])"/g, '$1“').replace(/"/g, '”').replace(/(\w)'(\w)/g, '$1’$2').replace(/(\s)'/g, '$1‘').replace(/'/g, '’');
-PARTS.forEach(p => p.chapters.forEach(c => {
+const typoAll = PARTS => PARTS.forEach(p => p.chapters.forEach(c => {
   c.title = typo(c.title);
   c.paras = c.paras.map(([en, fr]) => [typo(en), fr]);
   c.vocab = c.vocab.map(([e, w, fr, ex]) => [e, typo(w), fr, typo(ex)]);
   c.corner = c.corner.map(([x, fr, n]) => [typo(x), fr, typo(n)]);
   c.questions = c.questions.map(([q, en, fr]) => [typo(q), typo(en), fr]);
 }));
+typoAll(PARTS);
 const SITE = path.join(__dirname, '../../site/');
 // durées réelles des enregistrements, s'ils existent déjà
 const AUDIO = (() => { try { const w = {}; new Function('window', fs.readFileSync(SITE + 'data/audio.js', 'utf8'))(w); return w.AUDIO || {}; } catch (e) { return {}; } })();
@@ -46,13 +49,13 @@ const intro = { id: 'intro', title: 'Before you read · Avant de lire', body: [
   { box: "Niveau visé : **B1** (intermédiaire). Orthographe **américaine** (*defense*, *honor*), avec les variantes britanniques signalées dans le Language corner.", title: 'Niveau', kind: 'marge' },
 ] };
 
-const lessons = [intro];
+const lessonsOf = (sid, intro, PARTS) => { const lessons = [intro];
 PARTS.forEach(p => p.chapters.forEach((c, ci) => {
   const body = [], { label, name } = shortTitle(c);
   if (ci === 0) body.push({ illus: 'romans/' + p.illus, cap: `${p.title} · ${p.name} (${p.fr})` });
   else body.push({ illus: 'romans/v_' + c.id, cap: '' });
   body.push({ p: `*${label}.* ${c.intro}` });
-  const t = c.paras.map(x => x[0]).join(' '), rec = AUDIO['lit/' + c.id + '#c'], mins = Math.max(1, Math.round((rec ? rec.d : words(t) * 0.42) / 60));
+  const t = c.paras.map(x => x[0]).join(' '), rec = AUDIO[sid + '/' + c.id + '#c'], mins = Math.max(1, Math.round((rec ? rec.d : words(t) * 0.42) / 60));
   body.push({ listen: t, label: `Écouter le chapitre · ${mins} min` });
   body.push({ h: 'Words to know' }, { envocab: c.vocab });
   body.push({ h: 'The story' }, { enstory: c.paras });
@@ -61,6 +64,8 @@ PARTS.forEach(p => p.chapters.forEach((c, ci) => {
   c.questions.forEach(([q, en, fr], k) => body.push({ p: `**${k + 1}.** ${q}` }, { corrige: [{ p: en }, { p: `*${fr}*` }] }));
   lessons.push({ id: c.id, title: `${label} · ${name}`, body });
 }));
+return lessons; };
+const lessons = lessonsOf('lit', intro, PARTS);
 
 const quiz = [
   { q: 'Where does Moussa do his internship?', a: ['At the law firm Kouassi & Traoré', 'At the court of Bouaké', 'At Maître Dosso’s office', 'At the hospital of Bouaké'], c: 0, e: 'A small firm in the Plateau district of Abidjan.' },
@@ -94,11 +99,14 @@ const quiz = [
   { q: '« To draft » a contract means…', a: ['le rédiger', 'le signer', 'l’annuler', 'le traduire'], c: 0, e: 'I will draft it myself.' },
   { q: 'According to Professor Kouadio, the right question is…', a: ['who exists for the law, and from when', 'who is the richest heir', 'what custom says', 'how long a trial lasts'], c: 0, e: 'Moussa asked if the baby existed.' },
 ];
-const cards = [];
+const cardsOf = PARTS => { const cards = [];
 PARTS.forEach(p => p.chapters.forEach(c => c.vocab.forEach(([e, w, fr]) => { if (!cards.some(k => k[0] === w)) cards.push([w, fr]); })));
+return cards; };
+const cards = cardsOf(PARTS);
 
 const M = { id: 'lit', title: 'Roman juridique en anglais', subtitle: 'The Missing Will : un roman illustré à lire et à écouter (succession, testament, procès)', color: 'i', noLessonVoice: true, lessons, quiz, cards };
-fs.writeFileSync(SITE + 'data/romans.js', '// Legal Stories from Abidjan, Book One : « The Missing Will », roman juridique en anglais (Éditions Lisân). Généré par outils/romans/build_site.js à partir de outils/romans/novel1_p*.js.\nconst M_LIT = ' + JSON.stringify(M) + ';\n');
+const B2 = require('./book2.js')({ typo, typoAll, loadParts, lessonsOf, cardsOf, shortTitle });
+fs.writeFileSync(SITE + 'data/romans.js', '// Legal Stories from Abidjan, Book One : « The Missing Will », roman juridique en anglais (Éditions Lisân). Généré par outils/romans/build_site.js à partir de outils/romans/novel1_p*.js.\nconst M_LIT = ' + JSON.stringify(M) + ';\n// Legal Stories from Abidjan, Book Two : « The Locked Door ». Généré à partir de outils/romans/novel2_p*.js et book2.js.\nconst M_LIT2 = ' + JSON.stringify(B2.M) + ';\n');
 
 const mini = { 'lit/intro': [
   { q: 'Who is Moussa Diarra?', a: ['A first-year law student and intern', 'A judge in Bouaké', 'A notary'], c: 0, e: 'Il est stagiaire au cabinet Kouassi & Traoré.' },
@@ -107,8 +115,14 @@ const mini = { 'lit/intro': [
   { q: 'Que réclame Gervais au nom de la coutume ?', a: ['La maison et les plantations de son oncle', 'Le cabinet d’avocats', 'Une voiture'], c: 0, e: 'Il donne un mois à Akissi pour partir.' },
 ] };
 PARTS.forEach(p => p.chapters.forEach(c => { mini['lit/' + c.id] = c.mini.map(m => ({ ...m, q: typo(m.q), a: m.a.map(typo), e: typo(m.e) })); }));
+Object.assign(mini, B2.mini);
 let m = fs.readFileSync(SITE + 'data/mini.js', 'utf8');
 const MARK = '\n// Romans juridiques en anglais\n';
-if (m.includes(MARK)) m = m.slice(0, m.indexOf(MARK));
-fs.writeFileSync(SITE + 'data/mini.js', m.trimEnd() + '\n' + MARK + 'Object.assign(window.MINI, ' + JSON.stringify(mini) + ');\n');
-console.log(lessons.length, 'leçons', quiz.length, 'questions', cards.length, 'cartes', Object.keys(mini).length, 'mini');
+const LINE = 'Object.assign(window.MINI, ' + JSON.stringify(mini) + ');';
+// seule la ligne qui suit le repère est remplacée : les blocs ajoutés plus loin dans mini.js sont conservés
+if (m.includes(MARK)) { const i = m.indexOf(MARK) + MARK.length, j = m.indexOf('\n', i); m = m.slice(0, i) + LINE + m.slice(j); }
+else m = m.trimEnd() + '\n' + MARK + LINE + '\n';
+fs.writeFileSync(SITE + 'data/mini.js', m);
+console.log('Livre 1 :', lessons.length, 'leçons', quiz.length, 'questions', cards.length, 'cartes');
+console.log('Livre 2 :', B2.M.lessons.length, 'leçons', B2.M.quiz.length, 'questions', B2.M.cards.length, 'cartes');
+console.log(Object.keys(mini).length, 'mini');

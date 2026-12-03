@@ -1,16 +1,18 @@
 // Livre « The Missing Will » (Legal Stories from Abidjan, Book One) : HTML mis en pages par Paged.js puis PDF par Chromium.
 // Dépendances (hors dépôt) : npm i pagedjs@0.4.3 hyphen @fontsource/literata @fontsource/cormorant-garamond  dans un dossier DEPS
 // Usage : DEPS=/chemin/node_modules node outils/romans/build_book.js [sortie.pdf]
+//         BOOK=2 … : livre 2, « The Locked Door » (contenus propres dans book2_book.js)
 const fs = require('fs'), path = require('path');
 const DEPS = process.env.DEPS || path.join(__dirname, 'node_modules');
 const req = m => require(path.join(DEPS, m));
 const hyEN = req('hyphen/en').hyphenateSync, hyFR = req('hyphen/fr').hyphenateSync;
-const { cover, part1, part2, part3, VIG } = require('./illus.js');
-const PARTS = [1, 2, 3].map(i => require('./novel1_p' + i + '.js'));
-const ART = { part1: part1(), part2: part2(), part3: part3() };
+const B2 = process.env.BOOK === '2' ? require('./book2_book.js') : null;
+const { cover, part1, part2, part3, VIG } = require(B2 ? './illus2.js' : './illus.js');
+const PARTS = [1, 2, 3].map(i => require('./novel' + (B2 ? 2 : 1) + '_p' + i + '.js'));
+const ART = B2 ? { d_part1: part1(), d_part2: part2(), d_part3: part3() } : { part1: part1(), part2: part2(), part3: part3() };
 const SITE = path.join(__dirname, '../../site');
-const OUTPDF = process.argv[2] || path.join(SITE, 'livres/droit/the-missing-will.pdf');
-const WORK = path.join(require('os').tmpdir(), 'missing-will-book'); fs.mkdirSync(WORK, { recursive: true });
+const OUTPDF = process.argv[2] || path.join(SITE, 'livres/droit/' + (B2 ? 'the-locked-door.pdf' : 'the-missing-will.pdf'));
+const WORK = path.join(require('os').tmpdir(), B2 ? 'locked-door-book' : 'missing-will-book'); fs.mkdirSync(WORK, { recursive: true });
 
 const typo = t => t.replace(/(^|[\s(—])"/g, '$1“').replace(/"/g, '”').replace(/(\w)'(\w)/g, '$1’$2').replace(/(\s)'/g, '$1‘').replace(/'/g, '’');
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -18,7 +20,7 @@ const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*
 const en = t => hyEN(md(typo(t)));
 const fr = t => hyFR(md(t));
 // Scènes : paragraphe avant lequel on place un blanc orné
-const BREAKS = { ch4: [4], ch7: [3, 5, 7], ch9: [2, 4], ch10: [2], epilogue: [1] };
+const BREAKS = B2 ? B2.BREAKS : { ch4: [4], ch7: [3, 5, 7], ch9: [2, 4], ch10: [2], epilogue: [1] };
 
 function chapterHTML(c) {
   const [label, name] = typo(c.title).split(': ');
@@ -32,7 +34,7 @@ function chapterHTML(c) {
   return `<section class="chapter" id="${c.id}"><div class="vig">${VIG[c.id]}</div><p class="clabel">${esc(label)}</p><h2>${esc(name)}</h2><div class="text">${ps}</div></section>`;
 }
 
-const CAST = [
+const CAST = B2 ? B2.CAST : [
   ['Moussa Diarra', 'nineteen, a first-year law student and an intern at Kouassi & Traoré.'],
   ['Maître Aïcha Traoré', 'a lawyer at the Abidjan bar. She believes in facts, dates and evidence.'],
   ['Maître Paul Kouassi', 'the senior partner: a white beard, a cup of tea, a Latin proverb.'],
@@ -48,7 +50,7 @@ const CAST = [
   ['Judge Marie-Claire Assi', 'the presiding judge of the court in Bouaké.'],
 ];
 
-const LAW = [
+const LAW = B2 ? B2.LAW : [
   ['La coutume et la loi', 'Depuis les réformes de 1964, les successions ne sont plus réglées par la coutume mais par la loi, aujourd’hui la loi de 2019 relative aux successions. La coutume garde une place dans la vie familiale, mais elle ne peut pas aller contre la loi : c’est ce que Gervais refuse d’abord d’admettre.'],
   ['L’enfant conçu', 'Selon l’adage *infans conceptus pro nato habetur quoties de commodis ejus agitur*, l’enfant simplement conçu est considéré comme né chaque fois qu’il y va de son intérêt, à condition de naître vivant. La conception est présumée avoir eu lieu entre le trois-centième et le cent-quatre-vingtième jour avant la naissance. Espérance, conçue avant la mort de son père, peut donc hériter de lui.'],
   ['Le testament authentique', 'Konan ne sait pas lire : il dicte ses volontés à un notaire, qui les écrit, les lui relit, puis les fait signer en présence de deux témoins. L’original reste chez le notaire. Un tel acte authentique est une preuve très forte : on ne peut le contester comme faux que par une procédure spéciale, l’inscription de faux.'],
@@ -89,7 +91,7 @@ const css = `
 :root{--ink:#2a211b;--acc:#9a4325;--gold:#b07a2a;--soft:#6d6158}
 @page{size:148mm 210mm;margin:19mm 16mm 21mm 19mm;
   @bottom-center{content:counter(page);font:9pt Literata;color:#7b6f66}}
-@page :left{margin-left:16mm;margin-right:19mm;@top-left{content:"The Missing Will";font:italic 9pt Literata;color:#7b6f66}}
+@page :left{margin-left:16mm;margin-right:19mm;@top-left{content:"${B2 ? B2.title : 'The Missing Will'}";font:italic 9pt Literata;color:#7b6f66}}
 @page :right{@top-right{content:string(chap);font:italic 9pt Literata;color:#7b6f66}}
 @page :blank{@top-left{content:none}@top-right{content:none}@bottom-center{content:none}}
 @page cover{margin:0;@top-left{content:none}@top-right{content:none}@bottom-center{content:none}}
@@ -166,7 +168,18 @@ h3.sec{font:500 24pt Cormorant;text-align:center;margin:2mm 0 6mm;color:var(--in
 .back .pub{color:#cdbfa8;bottom:0}
 `;
 
-const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The Missing Will</title>
+const htmlFront = B2 ? (`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${B2.title}</title>
+<style>${css}</style>
+<script>window.PagedConfig={auto:true,after:()=>{window.__done=true}}</script>
+<script src="file://${path.join(DEPS, 'pagedjs/dist/paged.polyfill.js')}"></script></head><body>
+<div class="cover">${cover(true)}</div>
+<section class="front titlep"><p class="kick">Legal Stories from Abidjan</p><h1>${B2.title}</h1><p class="sub">A legal novel</p><p class="orn">❧</p><p class="author">${B2.bookNo}</p>
+<div class="pub"><img src="file://${SITE}/logo.png" alt="">Éditions Lisân</div></section>
+<section class="front copy">${B2.copy}</section>
+<section class="front dedic"><p>${B2.dedic}</p></section>
+<section class="front contents"><h3 class="sec">Contents</h3><ul class="toc">${toc}</ul></section>
+<section class="front cast"><h3 class="sec">The People in the Story</h3>${CAST.map(([n, d]) => `<p><b>${esc(n)}</b>, ${hyEN(esc(d))}</p>`).join('')}</section>
+<section class="front note" lang="fr"><h3 class="sec">Au lecteur</h3>${B2.reader.map(t => `<p>${fr(t)}</p>`).join('')}</section>`) : `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The Missing Will</title>
 <style>${css}</style>
 <script>window.PagedConfig={auto:true,after:()=>{window.__done=true}}</script>
 <script src="file://${path.join(DEPS, 'pagedjs/dist/paged.polyfill.js')}"></script></head><body>
@@ -186,18 +199,18 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>
 <section class="front note" lang="fr"><h3 class="sec">Au lecteur</h3>
 <p>${fr('Ce roman est écrit en anglais simple, de niveau B1, pour les étudiants qui veulent apprendre la langue du droit en suivant une histoire. Il se déroule en Côte d’Ivoire, entre Abidjan et Bouaké, et suit une affaire de succession du premier rendez-vous au jugement.')}</p>
 <p>${fr('Lisez chaque chapitre d’une traite, sans vous arrêter sur chaque mot inconnu : le sens vient souvent de la phrase suivante. Relisez ensuite le chapitre avec le lexique et les questions de lecture placés à la fin du livre.')}</p>
-<p>${fr('Sur Lisân Campus, chaque chapitre s’écoute en entier, chaque paragraphe a sa traduction française, et un court exercice vérifie votre compréhension.')}</p></section>
-${PARTS.map((p, i) => `<section class="part"><p class="pn">${esc(p.title)}</p><h2>${esc(p.name)}</h2><div class="art">${ART[p.illus]}</div></section>${p.chapters.map(chapterHTML).join('')}`).join('')}
+<p>${fr('Sur Lisân Campus, chaque chapitre s’écoute en entier, chaque paragraphe a sa traduction française, et un court exercice vérifie votre compréhension.')}</p></section>`;
+const html = htmlFront + `${PARTS.map((p, i) => `<section class="part"><p class="pn">${esc(p.title)}</p><h2>${esc(p.name)}</h2><div class="art">${ART[p.illus]}</div></section>${p.chapters.map(chapterHTML).join('')}`).join('')}
 <section class="notes" lang="fr" id="notes"><h3 class="sec">Le droit derrière l’histoire</h3><p class="intro">Les règles qui font avancer le récit, expliquées simplement.</p>${LAW.map(([t, x]) => `<h4>${esc(t)}</h4><p>${fr(x)}</p>`).join('')}</section>
 <section class="notes sub2" lang="fr" id="lexique"><h3 class="sec">Lexique, chapitre par chapitre</h3><p class="intro">Les mots clés de chaque chapitre, puis ses expressions.</p>${lex}</section>
 <section class="notes sub2" lang="fr" id="questions"><h3 class="sec">Questions de lecture</h3><p class="intro">Répondez en anglais, puis vérifiez avec les réponses qui suivent.</p>${quest}
 <h3 class="sec sub2">Réponses</h3>${answ}</section>
-<div class="back"><div class="in"><p class="kick">Legal Stories from Abidjan · Book One</p><h2>The Missing Will</h2>
+${B2 ? `<div class="back"><div class="in"><p class="kick">Legal Stories from Abidjan · ${B2.bookNo}</p><h2>${B2.title}</h2>${B2.back.en.map(t => `<p>${en(t)}</p>`).join('')}<p class="fr">${fr(B2.back.fr)}</p><div class="bv">${VIG[B2.back.vig]}</div><div class="pub"><img src="file://${SITE}/logo.png" alt="">Éditions Lisân</div></div></div>` : `<div class="back"><div class="in"><p class="kick">Legal Stories from Abidjan · Book One</p><h2>The Missing Will</h2>
 <p>${en("Moussa Diarra is nineteen, a first-year law student, and nervous in his only tie. On his first Saturday as an intern in a small law firm in Abidjan, a young widow arrives from Bouaké. Her husband's nephew wants her house and the cocoa plantations, and custom seems to be on his side.")}</p>
 <p>${en("But Konan Yao, a planter who could not read, once pushed open a blue door near the big market. What did he sign there? And can a child who is not yet born inherit from a father who is already dead?")}</p>
 <p class="fr">${fr('Un roman en anglais facile (niveau B1) pour découvrir la langue du droit à travers une histoire ivoirienne : succession, testament authentique, enfant à naître, preuve et procès.')}</p>
 <div class="bv">${VIG.ch5}</div>
-<div class="pub"><img src="file://${SITE}/logo.png" alt="">Éditions Lisân</div></div></div>
+<div class="pub"><img src="file://${SITE}/logo.png" alt="">Éditions Lisân</div></div></div>`}
 </body></html>`;
 
 fs.writeFileSync(path.join(WORK, 'book.html'), html);

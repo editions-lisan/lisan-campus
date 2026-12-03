@@ -106,14 +106,14 @@ const spaceOf = s => s.space || 'droit';
 const lessonOff = s => (s.lessons.length > 1 && !/^Leçon\b/.test(s.lessons[0].title) && /^Leçon 1\b/.test(s.lessons[1].title)) ? 1 : 0;
 const lessonNum = (s, i) => i + 1 - lessonOff(s);
 const lessonPos = (s, i) => lessonOff(s) && i === 0 ? 'Introduction' : lessonNum(s, i) + ' / ' + (s.lessons.length - lessonOff(s));
-const EN_CARDS = new Set(['en', 'lit']); // parcours dont les cartes sont en anglais (anglais juridique, roman)
+const EN_CARDS = new Set(['en', 'lit', 'lit2']); // parcours dont les cartes sont en anglais (anglais juridique, romans)
 const cardLang = s => s.lang === 'ar' ? 'ar' : (EN_CARDS.has(s.id) || s.lang === 'en' ? 'en' : 'fr');
 
 // ---------- les espaces
 const SPACES = [
   { id: 'droit', title: 'Droit · Licence 1', eyebrow: 'Première année de droit', icon: '⚖️', color: 'a',
     lead: 'Les matières de la Licence 1 Droit, enrichies au fil des cours : leçons, quiz et cartes de révision.',
-    intro: ['Les matières de la première année de droit, rédigées à partir des cours et des textes officiels : introduction au droit, droit civil, droit musulman, organisation judiciaire, droit constitutionnel, méthodologie, expression écrite, anglais juridique, informatique et économie politique, ainsi qu’un roman juridique en anglais.',
+    intro: ['Les matières de la première année de droit, rédigées à partir des cours et des textes officiels : introduction au droit, droit civil, droit musulman, organisation judiciaire, droit constitutionnel, méthodologie, expression écrite, anglais juridique, informatique et économie politique, ainsi que deux romans juridiques en anglais.',
       'Chaque leçon s’écoute à voix haute. Le quiz et les cartes de révision de chaque matière servent à vérifier ce que vous avez retenu. Vérifiez toujours avec le cours de vos enseignants.'] },
   { id: 'ia', title: 'Formation à l’IA avec Claude', eyebrow: 'Ouvert à tous', icon: '🤖', color: 'i',
     lead: 'Comprendre l’intelligence artificielle et maîtriser Claude dans toutes les disciplines : étudier, enseigner, travailler, le droit, en toute sécurité.',

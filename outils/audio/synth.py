@@ -7,12 +7,17 @@ part, nparts = int(sys.argv[1]), int(sys.argv[2])
 def load(name, model):
     d=V+name+'/'
     return sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(vits=sherpa_onnx.OfflineTtsVitsModelConfig(model=d+model, tokens=d+'tokens.txt', data_dir=d+'espeak-ng-data'), num_threads=1)))
-VO={'fr':(load('vits-piper-fr_FR-siwis-medium','fr_FR-siwis-medium.onnx'),1.0),
-    'ar':(load('vits-piper-ar_JO-kareem-medium','ar_JO-kareem-medium.onnx'),0.85),
-    'enf':(load('vits-piper-en_US-amy-medium','en_US-amy-medium.onnx'),0.95),
-    'enm':(load('vits-piper-en_US-joe-medium','en_US-joe-medium.onnx'),0.95),
-    'enn':(load('vits-piper-en_US-ryan-medium','en_US-ryan-medium.onnx'),0.98),
-    'enl':(load('vits-piper-en_US-lessac-medium','en_US-lessac-medium.onnx'),0.95)}
+# voix chargées à la demande (seules celles dont les morceaux à enregistrer ont besoin)
+VOICES={'fr':('vits-piper-fr_FR-siwis-medium','fr_FR-siwis-medium.onnx',1.0),
+    'ar':('vits-piper-ar_JO-kareem-medium','ar_JO-kareem-medium.onnx',0.85),
+    'enf':('vits-piper-en_US-amy-medium','en_US-amy-medium.onnx',0.95),
+    'enm':('vits-piper-en_US-joe-medium','en_US-joe-medium.onnx',0.95),
+    'enn':('vits-piper-en_US-ryan-medium','en_US-ryan-medium.onnx',0.98),
+    'enl':('vits-piper-en_US-lessac-medium','en_US-lessac-medium.onnx',0.95)}
+class _VO(dict):
+    def __missing__(self, k):
+        n,m,sp=VOICES[k]; self[k]=(load(n,m),sp); return self[k]
+VO=_VO()
 SR=22050
 def rs(x, sr):
     if sr==SR: return x
