@@ -12,6 +12,7 @@ const WORK = path.join(require('os').tmpdir(), 'lisan-cours'); fs.mkdirSync(WORK
 const EXTRA = require('./complements.js');
 const ANNALES = require('../annales/annales.js');
 const EXAMENS = require('../annales/examens.js');
+const EN = require('./anglais.js');
 
 // ---------- matières du site
 const ctx = { window: {}, console }; vm.createContext(ctx);
@@ -45,6 +46,9 @@ const DOCS = [
   { id: 'examens', m: EXAMENS, file: 'annales-examens-l1-corrigees.pdf', title: 'Annales des examens de Licence 1', sub: 'Vingt sujets classés par matière et leur corrigé général', parts: EXAMENS.parts,
     cn: 'Quatorze matières · sujets de 2021-2022 à 2024-2025 · notions qui reviennent · corrigé complet',
     note: "Ces annales réunissent les sujets réellement posés en première année de droit, classés par matière, avec l'analyse des notions qui reviennent et un corrigé général rédigé selon le droit ivoirien en vigueur. Elles se travaillent avec les leçons, les mini-exercices et les évaluations de lisan-campus.pages.dev." },
+  { id: 'en', m: EN, file: 'cours-anglais-juridique.pdf', title: 'Anglais juridique', sub: 'Legal English : se présenter, le cours en onze unités et le sujet d\'examen corrigé', parts: EN.parts,
+    cn: 'La présentation de soi en sept étapes · onze unités illustrées · le Final English test corrigé · lexique',
+    note: "Ce support prépare à la composition d'anglais juridique : la présentation de soi sur le modèle du cours, les onze unités de Lisân Campus avec leur vocabulaire, leurs dialogues traduits et leurs exercices corrigés, puis le sujet d'examen et ses réponses modèles. Chaque mot et chaque dialogue s'écoutent sur lisan-campus.pages.dev, dans le parcours « Anglais juridique » de l'espace Droit." },
   { id: 'dm', m: S.M_DM, file: 'cours-droit-musulman.pdf', title: 'Droit musulman', sub: 'La Charia et les sources du droit musulman',
     parts: [
       ['Chapitre 1 · Définitions et compréhension de la Charia', ['charia']],
@@ -112,6 +116,11 @@ const mdh = (t, h) => (h ? hy : x => x)(esc(t).replace(/\[([^\]]+)\]\(#[^)]*\)/g
   .replace(/(<span class="ara"[^>]*>)([\s\S]*?)(<\/span>)/g, (_, a, b, c) => a + b.replace(/­/g, '') + c)
   .replace(/ ([:;!?»])/g, ' $1').replace(/« /g, '« ');
 const md = t => mdh(t, true), mt = t => mdh(t, false); // mt : titres, sans césure
+const EMOJI = path.join(SITE, 'emoji');
+const emoFile = c => { const k = [...c].map(x => x.codePointAt(0).toString(16)).filter(x => x !== 'fe0f'); for (const n of [k.join('-'), k.filter(x => !/^1f3f[b-f]$/.test(x)).join('-'), k[0]]) { const f = path.join(EMOJI, n + '.svg'); if (fs.existsSync(f)) return 'file://' + f; } return null; };
+const EMO_RE = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\p{Emoji_Modifier}|\u200D(?:\p{Extended_Pictographic})\uFE0F?|\p{Regional_Indicator})*/gu;
+const emo = h => h.replace(/<i class="em" data-e="([^"]+)"><\/i>/g, (_, c) => { const f = emoFile(c); return f ? `<img class="emi" src="${f}" alt="">` : ''; })
+  .replace(/(<[^>]*>)|([^<]+)/g, (m, tag, txt) => tag ? tag : txt.replace(EMO_RE, c => { const f = emoFile(c); return f ? `<img class="emi" src="${f}" alt="">` : c; }));
 const svg = n => { const f = path.join(SITE, 'img', n.includes('/') ? n : 'en/' + n) + '.svg'; return fs.existsSync(f) ? 'file://' + f : null; };
 
 function block(b) {
@@ -132,6 +141,12 @@ function block(b) {
     const col = (h, top, rest) => `<div class="scol"><p class="sh">${h}</p><p class="sn top">${top}</p>${rest.map(([a, n]) => `<p class="sa">${a}</p><p class="sn">${n}</p>`).join('')}</div>`;
     return `<div class="schema">${col('Ordre judiciaire', 'Cour de cassation', [['▲ pourvoi', "Cours d'appel"], ['▲ appel', 'Tribunaux de première instance et de commerce']])}${col('Ordre administratif', "Conseil d'État", [['▲ recours', 'Tribunaux administratifs']])}${col('Juridictions financières', 'Cour des comptes', [['▲ recours', 'Chambres régionales des comptes']])}${col('À part', 'Conseil constitutionnel', [])}</div>`;
   }
+  if (b.envocab) return `<table class="voc"><tbody>${b.envocab.map(([e, w, f, x]) => `<tr><td class="ve">${e}</td><td class="vw"><b>${esc(w)}</b><span>${esc(f)}</span></td><td class="vx"><i>${md(x)}</i></td></tr>`).join('')}</tbody></table>`;
+  if (b.endialog) { const d = b.endialog; return `<div class="dlg"><p class="ds">${md(d.situation)}</p>${d.lines.map(([who, col, en, fr]) => `<div class="dl"><p class="dw" style="color:${col}">${esc(who)}</p><div><p class="den">${md(en)}</p><p class="dfr">${md(fr)}</p></div></div>`).join('')}</div>`; }
+  if (b.enstory) return `<div class="story">${b.enstory.map(([en, fr]) => `<div class="sp"><p class="sen">${md(en)}</p><p class="sfr">${md(fr)}</p></div>`).join('')}</div>`;
+  if (b.sents) { const L = EN.words[b.sents] || [], st = b.paras || [0], out = []; st.forEach((a, i) => { const z = st[i + 1] ?? L.length; out.push(`${b.labels ? `<p class="mk">${esc(b.labels[i])}</p>` : ''}<p>${L.slice(a, z).map(x => md(x.text)).join(' ')}</p>`); });
+    return `<div class="model"><p class="mt">The course text</p>${out.join('')}</div>`; }
+  if (b.words) { const L = EN.words[b.words] || []; return `<table class="c3 words"><thead><tr><th>Word</th><th>Prononciation</th><th>Sens</th></tr></thead><tbody>${L.map(w => `<tr><td><b>${esc(w.word)}</b></td><td class="fig">${esc(w.fig)}</td><td>${esc(w.sens)}</td></tr>`).join('')}</tbody></table>`; }
   return ''; // outils interactifs (calculateurs…) : propres au site
 }
 
@@ -139,7 +154,7 @@ function block(b) {
 let uid = 0;
 function lessonHTML(d, l, level) {
   const id = 'l' + (++uid), t = d.strip ? l.title.replace(d.strip, '') : l.title;
-  return { id, t, html: `<section class="lesson"><h3 id="${id}" class="lv${level}">${mt(t)}</h3>${l.body.map(block).join('')}</section>` };
+  return { id, t, html: emo(`<section class="lesson"><h3 id="${id}" class="lv${level}">${mt(t)}</h3>${l.body.map(block).join('')}</section>`) };
 }
 function build(d) {
   uid = 0;
@@ -286,6 +301,34 @@ figure.ill figcaption{font:400 8.6pt Atk;color:var(--mut);margin-top:1.5mm}
 .proc .out .ou{font:400 8pt Atk;color:var(--mut);margin:0 0 1.2mm 4mm}
 .proc .step{width:62mm;text-align:center;font:400 8.8pt Atk;color:var(--acc);padding:2mm 0}
 .proc .step::before{content:"▼";display:block;color:var(--gold);font-size:8pt}
+img.emi{height:1.15em;width:auto;vertical-align:-.2em;margin:0 .5mm}
+table.voc{font-size:9pt} table.voc td{vertical-align:middle} .voc .ve{width:9mm;text-align:center} .voc .ve img.emi{height:6mm}
+.voc .vw{width:52mm} .voc .vw b{display:block;color:var(--navy);font-family:Atk;font-size:9.6pt} .voc .vw span{font:400 8.6pt Atk;color:var(--mut)}
+.voc .vx{color:#2c3446}
+.dlg{background:var(--soft);border-radius:2mm;padding:3mm 4mm 1.5mm;margin:2mm 0 4mm}
+.dlg .ds{font:400 8.8pt Atk;font-style:italic;color:var(--mut);margin:0 0 2mm}
+.dl{display:grid;grid-template-columns:22mm 1fr;gap:2mm;margin:0 0 1.8mm;break-inside:avoid}
+.dl p{margin:0;text-align:left} .dw{font:700 9pt Atk} .den{font:400 10pt Lit;color:#0f1a33} .dfr{font:400 8.6pt Atk;color:var(--mut)}
+.story{margin:1mm 0 3.5mm} .sp{display:grid;grid-template-columns:1.12fr 1fr;gap:4mm;padding:1.8mm 0;border-bottom:.25mm solid var(--line);break-inside:avoid}
+.sp p{margin:0;text-align:left} .sen{font-size:10pt;color:#0f1a33} .sfr{font:400 8.9pt/1.42 Atk;color:var(--mut)}
+.model{border:.35mm solid var(--line);border-left:1.2mm solid var(--gold);border-radius:1.5mm;padding:2.5mm 4mm 1mm;margin:2mm 0 4mm;background:#fffdf8;break-inside:avoid}
+.model .mt{font:700 8.4pt Atk;letter-spacing:.08em;text-transform:uppercase;color:#9a5f06;margin:0 0 1.2mm} .model .mk{font:700 9pt Atk;color:var(--acc);margin:1.5mm 0 .5mm}
+.model p{font-style:italic;text-align:left}
+.words .fig{font:700 8.8pt Atk;color:var(--acc);letter-spacing:.02em}
+.eg{display:grid;gap:2.2mm;margin:2mm 0 4.5mm;break-inside:avoid}
+.eg.six{grid-template-columns:repeat(3,1fr)} .eg.five{grid-template-columns:repeat(5,1fr)} .eg.stairs{grid-template-columns:repeat(7,1fr);align-items:end}
+.egi{background:var(--soft);border:.3mm solid var(--line);border-radius:2mm;padding:2.4mm 1.5mm 1.8mm;text-align:center}
+.egi p{margin:0;text-align:center} .egn{display:flex;justify-content:center;align-items:center;gap:1mm}
+.egn img.emi{height:9mm} .egn span{font:700 9pt Atk;color:var(--gold)}
+.egt{font:700 9pt/1.2 Atk;color:var(--navy);margin-top:1.2mm!important} .egd{font:400 7.8pt/1.25 Atk;color:var(--mut);margin-top:.6mm!important}
+.eg.stairs .egi:nth-child(2){padding-top:5mm}.eg.stairs .egi:nth-child(3){padding-top:8mm}.eg.stairs .egi:nth-child(4){padding-top:11mm}.eg.stairs .egi:nth-child(5){padding-top:14mm}.eg.stairs .egi:nth-child(6){padding-top:17mm}.eg.stairs .egi:nth-child(7){padding-top:20mm;background:var(--navy)}
+.eg.stairs .egi:nth-child(7) .egt{color:#fff}.eg.stairs .egi:nth-child(7) .egd{color:#c9d3e3}
+.tree{margin:2mm 0 4.5mm;break-inside:avoid;text-align:center}
+.troot{display:inline-block;background:var(--navy);color:#fff;font:700 11pt Atk;padding:1.6mm 6mm;border-radius:2mm;margin-bottom:3mm}
+.tcols{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;border-top:.5mm solid var(--gold);padding-top:3mm}
+.tcol p{margin:0 0 1.4mm;text-align:center} .tcol .th{font:700 9.6pt Atk;color:var(--acc)} .tcol .th small{display:block;font:400 7.8pt Atk;color:var(--mut)}
+.tcol .tn{background:var(--soft);border:.3mm solid var(--line);border-radius:1.5mm;padding:1.4mm;font:700 8.8pt Atk;color:var(--navy)}
+${d.id === 'en' ? 'figure.ill img{max-height:62mm}' : ''}
 `;
 
 // ---------- PDF

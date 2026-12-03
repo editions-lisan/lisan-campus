@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img"><rect width="640" height="320" rx="22" fill="#eef2f8"/>
+<rect x="130" y="16" width="380" height="96" rx="10" fill="#1d2433"/><rect x="138" y="24" width="364" height="80" rx="6" fill="#23468f"/>
+<text x="320" y="48" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#c8962e" text-anchor="middle" letter-spacing="2">INTRODUCING YOURSELF</text>
+<g font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle"><text x="200" y="72">1 Greeting</text><text x="280" y="72">2 Thanks</text><text x="360" y="72">3 Identity</text><text x="440" y="72">4 Profile</text><text x="230" y="94">5 Values</text><text x="320" y="94">6 Goals</text><text x="410" y="94">7 Closing</text></g>
+<g transform="translate(320,248)"><path d="M-34,-30 C-34,-62 -20,-74 0,-74 C20,-74 34,-62 34,-30 L34,10 L-34,10 Z" fill="#0e6b4f"/><path d="M-10,-74 L0,-58 L10,-74 Z" fill="#ffffff"/><rect x="-6" y="-92" width="12" height="20" fill="#7a5230"/><circle cx="0" cy="-108" r="22" fill="#8d5524"/><path d="M-23,-112 C-22,-136 22,-136 23,-112 C14,-124 -14,-124 -23,-112 Z" fill="#1b1b1b"/><circle cx="-8" cy="-108" r="2.4" fill="#1b1b1b"/><circle cx="8" cy="-108" r="2.4" fill="#1b1b1b"/><path d="M-7,-98 Q0,-92 7,-98" stroke="#1b1b1b" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+<path d="M262,214 L378,214 L366,300 L274,300 Z" fill="#c8962e"/><rect x="254" y="206" width="132" height="12" rx="3" fill="#9a7024"/><rect x="306" y="194" width="6" height="16" fill="#1d2433"/><circle cx="309" cy="190" r="6" fill="#1d2433"/>
+<text x="320" y="262" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">LAW</text>
+<g><path d="M392,156 h182 a14,14 0 0 1 14,14 v40 a14,14 0 0 1 -14,14 h-150 l-22,18 l4,-18 h-14 a14,14 0 0 1 -14,-14 v-40 a14,14 0 0 1 14,-14 z" fill="#ffffff" stroke="#c9d3e3" stroke-width="2"/><text x="486" y="186" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#23468f" text-anchor="middle">Good morning,</text><text x="486" y="206" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#23468f" text-anchor="middle">everyone.</text></g>
+<g fill="#9e2e46"><circle cx="70" cy="262" r="16"/><path d="M44,320 C44,290 56,280 70,280 C84,280 96,290 96,320 Z"/></g>
+<g fill="#23468f"><circle cx="138" cy="270" r="15"/><path d="M114,320 C114,294 124,286 138,286 C152,286 162,294 162,320 Z"/></g>
+<g fill="#6b3e1e"><circle cx="196" cy="280" r="13"/><path d="M176,320 C176,300 184,294 196,294 C208,294 216,300 216,320 Z"/></g>
+<g fill="#0e6b4f"><circle cx="452" cy="282" r="13"/><path d="M432,320 C432,302 440,296 452,296 C464,296 472,302 472,320 Z"/></g>
+<g fill="#c8962e"><circle cx="512" cy="272" r="15"/><path d="M488,320 C488,296 498,288 512,288 C526,288 536,296 536,320 Z"/></g>
+<g fill="#1d2433"><circle cx="578" cy="264" r="16"/><path d="M552,320 C552,292 564,282 578,282 C592,282 604,292 604,320 Z"/></g>
+</svg>
