@@ -362,4 +362,79 @@ S.push({ id: 's20', title: 'Sujet 20 · Évaluation d\'éthique et morale', body
   ] },
 ] });
 
+// ---------------------------------------------------------------- TECHNIQUES D'EXPRESSION ÉCRITE (2026-2027)
+S.push({ id: 's21', title: 'Sujet 21 · Composition de techniques d\'expression écrite (session 1, 2026-2027)', body: [
+  { p: '*Techniques d\'expression écrite · Première session, décembre 2026 · Trois exercices : la langue (genre, orthographe, concordance des temps, vocabulaire, pronoms, pléonasmes), le lexique (participes, dérivés, féminins, épicènes, paronymes, relatifs, niveaux de langue) et la conjugaison.*' },
+  { h: 'Exercice 1' },
+  { p: '**Genre des noms.** Choisissez l\'article qui convient.' },
+  { ol: [
+    '(un – une) météore / (un – une) météorite / (un – une) appendicite',
+    '(un – une) baffle / (un – une) immondice / (un – une) appendice',
+    '(un – une) ivoire / (un – une) scolopendre / (un – une) javel',
+  ] },
+  { p: '**Orthographe.** Relevez les mots correctement écrits.' },
+  { ol: [
+    'personalité – manucure – rationnalité – omellette – feiulle – manicure',
+    'anarque – arnarchie – apartenir – barrique – applatir – acceuil',
+    'orthografe – agrafe – agrapheuse – personel – language – marriage',
+  ], start: 4 },
+  { p: '**Concordance des temps.** Choisissez la forme qui convient.' },
+  { ol: [
+    'Paha parlera après que vous (aurez parlé / parleriez / eussiez parlé / ayez parlé / parlâtes).',
+    'Quand Sarata s\'est réveillée, il (fût / sera / avait été / soit / était / serait / est) midi.',
+    'Pellaud t\'aidera aussi longtemps qu\'il le (pourrait / pourra / puisse / pouvait / peuvent).',
+    'Attends-moi ici jusqu\'à ce que je (reviendrai / reviennes / reviens / revienne / revient).',
+  ], start: 7 },
+  { p: '**Vocabulaire et grammaire.** Choisissez le ou les mots qui conviennent.' },
+  { ol: [
+    'Le chien (aboie / grogne / gronde / hurle / piaille / vagit / chante / coasse / croasse).',
+    'Le chat (miaule / feule / ronronne / rugit / hennit / barrit / ricane / beugle / mugit).',
+    'Un (nouvel – nouvelle – nouveau – nouveaux) étudiant s\'est inscrit hier à l\'UMA.',
+    'Le roseau (plit / plie) sous le vent mais ne (rompre / rompte / rompe / rompt) pas.',
+  ], start: 11 },
+  { p: '**Les pronoms personnels.** Choisissez le pronom qui convient.' },
+  { ol: [
+    'Pervenche (lui a – les a – l\'a – leur a – leurs a) fait rire.',
+    'Savadogo (lui – les – la – le – leur – leurs) fait chanter une chanson.',
+    'Fatim téléphone à ses parents : elle (lui – les – la – le – leur – leurs) téléphone.',
+  ], start: 15 },
+  { p: '**Pléonasmes.** Barrez les éléments inutiles.' },
+  { ol: [
+    'Au jour d\'aujourd\'hui, il est formellement interdit d\'applaudir des deux mains sur le campus universitaire et dans les casernes militaires.',
+    'Notre pays sera émergent quand il exportera des produits finis à l\'étranger. Pour que cela dure longtemps, le corps social doit éviter les grèves qui font reculer en arrière.',
+  ], start: 18 },
+  { h: 'Exercice 2' },
+  { p: '**Participe passé.** Donnez le participe passé des verbes.' },
+  { ol: ['avoir · savoir · mourir', 'prendre · devoir · naître', 'vendre · écrire · acquérir'] },
+  { p: '**Substantifs dérivés.** Donnez un nom dérivé de chaque verbe.' },
+  { ol: ['croître · pouvoir · voir', 'naître · dire · être', 'vivre · valoir · devoir'], start: 4 },
+  { p: '**Féminin des noms masculins.** Donnez le féminin.' },
+  { ol: ['acteur · tigre · poète', 'neveu · cheval · juge', 'serveur · serviteur · agent'], start: 7 },
+  { p: '**Mots épicènes.** Relevez les mots épicènes.' },
+  { ol: ['architecte – pilote – étudiant – fonctionnaire – je – scientifique – Aïcha', 'économiste – juriste – vous – mannequin – elles – journaliste – artiste'], start: 10 },
+  { p: '**Les paronymes.** Choisissez le mot qui convient.' },
+  { ol: [
+    'Une (collision / collusion / illusion) est une entente secrète au préjudice d\'un tiers.',
+    '(L\'acceptation / L\'acception / L\'exception) est la signification particulière d\'un mot.',
+    'L\'allergie a provoqué une (disruption / irruption / éruption) de furoncles sur son dos.',
+  ], start: 12 },
+  { p: '**Les pronoms relatifs.** Choisissez le relatif qui convient.' },
+  { ol: [
+    'Yasmine est l\'étudiante (que / auquel / vers laquelle / à qui / dont / qu\') il pense.',
+    'C\'est la solution (auquel / laquelle / dont / vers laquelle / que) nous tendons.',
+    'Se restaurer est le défi (que / dont / à qui / auquel) font face certains étudiants.',
+  ], start: 15 },
+  { p: '**Niveaux de langue.** Indiquez le niveau : familier (F), courant (C) ou soutenu (S).' },
+  { ol: [
+    'Je suis fatigué – Cela m\'échappe – Fais vite',
+    'Hâte-toi, je te prie – Je suis exténué – Je pige rien',
+    'Je ne comprends pas – Grouille-toi – Je suis crevé',
+  ], start: 18 },
+  { h: 'Exercice 3 · Conjugaison' },
+  { p: '**Présent de l\'indicatif** : dire (je, nous, vous) ; faire (tu, nous, vous) ; cuire (je, tu, vous) ; jeter (je, nous, vous) ; jaillir (je, il, vous).' },
+  { p: '**Futur simple de l\'indicatif** : voir (je, tu, vous) ; valoir (je, tu, vous) ; appeler (je, il, vous) ; acheter (je, tu, vous) ; asseoir (je, tu, vous).' },
+  { p: '**Futur simple de l\'indicatif (suite)** : envoyer (je, tu, vous) ; courir (je, tu, nous) ; falloir (je, il, vous) ; cueillir (je, tu, nous) ; acquérir (je, tu, vous).' },
+  { p: '**Présent du subjonctif** : faire (je, tu, nous) ; crier (je, tu, nous) ; dire (je, tu, vous) ; valoir (je, tu, vous) ; devoir (je, tu, vous).' },
+] });
+
 module.exports = { S, OJ_VF };

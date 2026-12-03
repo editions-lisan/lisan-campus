@@ -5597,3 +5597,25 @@ const M_CONST = {
     { q: "La théorie de la souveraineté nationale conduit à…", a: ["la démocratie représentative et au mandat représentatif", "la démocratie directe et au mandat impératif", "la suppression des élections", "l'électorat-droit de chaque citoyen"], c: 0, e: "La nation, entité abstraite, ne s'exprime que par ses représentants (Sieyès)." },
   );
 })();
+
+// ===== Expression écrite : questions tirées de la composition de la première session 2026-2027 (annales, sujet 21)
+M_TEE.quiz.push(
+  { q: "Quel nom est masculin ?", a: ["appendice", "appendicite", "immondice", "scolopendre"], c: 0, e: "Un appendice, mais une appendicite ; une immondice, une scolopendre." },
+  { q: "Quel mot est correctement écrit ?", a: ["accueil", "acceuil", "personalité", "rationnalité"], c: 0, e: "Accueil, personnalité, rationalité." },
+  { q: "Quel mot est correctement écrit ?", a: ["agrafeuse", "agrapheuse", "orthografe", "language"], c: 0, e: "Agrafeuse, orthographe, langage." },
+  { q: "Paha parlera après que vous…", a: ["aurez parlé", "ayez parlé", "eussiez parlé", "parleriez"], c: 0, e: "« Après que » se construit avec l'indicatif ; antériorité dans le futur : futur antérieur." },
+  { q: "Attends-moi ici jusqu'à ce que je…", a: ["revienne", "reviendrai", "reviens", "reviennes"], c: 0, e: "« Jusqu'à ce que » exige le subjonctif." },
+  { q: "Pellaud t'aidera aussi longtemps qu'il le…", a: ["pourra", "pourrait", "puisse", "pouvait"], c: 0, e: "Indicatif futur, en accord avec la principale." },
+  { q: "Un … étudiant s'est inscrit hier à l'UMA.", a: ["nouvel", "nouveau", "nouvelle", "nouveaux"], c: 0, e: "Devant un nom masculin commençant par une voyelle : nouvel, bel, vieil." },
+  { q: "Le roseau plie sous le vent mais ne … pas.", a: ["rompt", "rompe", "romp", "rompte"], c: 0, e: "Il rompt, comme il corrompt, il interrompt." },
+  { q: "Savadogo … fait chanter une chanson (à son ami).", a: ["lui", "le", "leurs", "la"], c: 0, e: "L'infinitif a déjà un COD (une chanson) : la personne devient COI, lui ou leur." },
+  { q: "Fatim téléphone à ses parents : elle … téléphone.", a: ["leur", "leurs", "les", "lui"], c: 0, e: "Téléphoner à : COI pluriel, leur, sans s." },
+  { q: "Quelle expression n'est PAS un pléonasme ?", a: ["applaudir chaleureusement", "applaudir des deux mains", "reculer en arrière", "au jour d'aujourd'hui"], c: 0, e: "On n'applaudit qu'avec les mains ; reculer, c'est aller en arrière ; aujourd'hui contient déjà « ce jour »." },
+  { q: "Une entente secrète au préjudice d'un tiers est une…", a: ["collusion", "collision", "illusion", "allusion"], c: 0, e: "La collision est un choc." },
+  { q: "La signification particulière d'un mot est son…", a: ["acception", "acceptation", "exception", "accession"], c: 0, e: "L'acceptation est le fait d'accepter." },
+  { q: "Se restaurer est le défi … font face certains étudiants.", a: ["auquel", "dont", "que", "à qui"], c: 0, e: "Faire face à quelque chose : à + lequel = auquel." },
+  { q: "Quel mot est épicène ?", a: ["juriste", "étudiant", "acteur", "serveur"], c: 0, e: "Un ou une juriste : même forme aux deux genres." },
+  { q: "« Je suis exténué » appartient au niveau de langue…", a: ["soutenu", "familier", "courant", "argotique"], c: 0, e: "Courant : je suis fatigué ; familier : je suis crevé." },
+  { q: "Futur de « acquérir » à la première personne :", a: ["j'acquerrai", "j'acquérirai", "j'acquérerai", "j'acquièrerai"], c: 0, e: "Deux r et pas d'accent." },
+  { q: "Subjonctif présent de « crier », avec nous :", a: ["que nous criions", "que nous crions", "que nous crierions", "que nous criyons"], c: 0, e: "Radical cri- + terminaison -ions." },
+);

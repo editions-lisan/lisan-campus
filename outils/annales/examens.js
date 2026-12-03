@@ -7,7 +7,7 @@ const CA = require('./examens_corr_a.js').C, CB = require('./examens_corr_b.js')
 
 const INTRO = [
   { id: 'mode', title: 'Comment travailler ces annales', body: [
-    { p: 'Ces annales rassemblent les sujets d\'examen et d\'évaluation posés en **Licence 1 Droit** entre 2021-2022 et 2024-2025 : compositions de fin de semestre, examens de rattrapage (session 2), évaluations formatives de travaux dirigés, dans quatorze matières. Les sujets reçus en plusieurs exemplaires ont été réunis, et ceux qui se répètent d\'une épreuve à l\'autre sont signalés. Chacun reçoit un **corrigé complet**, rédigé selon le droit ivoirien en vigueur.' },
+    { p: 'Ces annales rassemblent les sujets d\'examen et d\'évaluation posés en **Licence 1 Droit** entre 2021-2022 et 2026-2027 : compositions de fin de semestre, examens de rattrapage (session 2), évaluations formatives de travaux dirigés, dans quatorze matières. Les sujets reçus en plusieurs exemplaires ont été réunis, et ceux qui se répètent d\'une épreuve à l\'autre sont signalés. Chacun reçoit un **corrigé complet**, rédigé selon le droit ivoirien en vigueur.' },
     { ol: [
       '**Traitez le sujet** au brouillon, dans le temps de l\'épreuve, sans ouvrir le corrigé.',
       '**Comparez** avec le corrigé : soulignez ce qui manque, en particulier les articles et les définitions exactes.',
@@ -28,7 +28,7 @@ const INTRO = [
       ['Économie politique', '16', 'Questions, calcul du multiplicateur de crédit'],
       ['Informatique', '17', 'Questionnaire'],
       ['Anglais juridique', '18', 'Model answers'],
-      ['Techniques d\'expression écrite', '19', 'Communiqué, rapport, note de service, doléance'],
+      ['Techniques d\'expression écrite', '19 et 21', 'Communiqué, rapport, note de service, doléance ; genre, orthographe, concordance des temps, paronymes, pléonasmes, niveaux de langue, conjugaison'],
       ['Éthique et morale', '20', 'Questions'],
     ] } },
   ] },
@@ -69,7 +69,7 @@ const groups = [
   ['Droits humains et relations internationales', ['12', '13']],
   ['Droit islamique et civilisation islamique', ['14', '15']],
   ['Économie politique et informatique', ['16', '17']],
-  ['Anglais, expression écrite, éthique', ['18', '19', '20']],
+  ['Anglais, expression écrite, éthique', ['18', '19', '21', '20']],
 ];
 module.exports = {
   id: 'examens', title: 'Annales des examens de Licence 1', lessons: L, cards: [],

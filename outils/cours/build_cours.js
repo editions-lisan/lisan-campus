@@ -43,8 +43,8 @@ const DOCS = [
   { id: 'annales', m: ANNALES, file: 'sujets-examen-corriges-l1.pdf', title: "Sujets d'examen corrigés", sub: 'Droit des personnes · Droit constitutionnel', parts: ANNALES.parts,
     cn: 'Méthode, sept cas pratiques et trois exercices corrigés, sujets de dissertation avec plans',
     note: "Ce recueil prépare aux examens de première année : des cas pratiques et des exercices écrits pour Lisân Campus, sur les problèmes de droit les plus souvent posés, avec un corrigé rédigé selon le droit ivoirien en vigueur, et une sélection de sujets de dissertation reliés aux leçons du site à revoir. Il se travaille avec les leçons, les mini-exercices et les évaluations de lisan-campus.pages.dev." },
-  { id: 'examens', m: EXAMENS, file: 'annales-examens-l1-corrigees.pdf', title: 'Annales des examens de Licence 1', sub: 'Vingt sujets classés par matière et leur corrigé général', parts: EXAMENS.parts,
-    cn: 'Quatorze matières · sujets de 2021-2022 à 2024-2025 · notions qui reviennent · corrigé complet',
+  { id: 'examens', m: EXAMENS, file: 'annales-examens-l1-corrigees.pdf', title: 'Annales des examens de Licence 1', sub: 'Vingt et un sujets classés par matière et leur corrigé général', parts: EXAMENS.parts,
+    cn: 'Quatorze matières · sujets de 2021-2022 à 2026-2027 · notions qui reviennent · corrigé complet',
     note: "Ces annales réunissent les sujets réellement posés en première année de droit, classés par matière, avec l'analyse des notions qui reviennent et un corrigé général rédigé selon le droit ivoirien en vigueur. Elles se travaillent avec les leçons, les mini-exercices et les évaluations de lisan-campus.pages.dev." },
   { id: 'en', m: EN, file: 'cours-anglais-juridique.pdf', title: 'Anglais juridique', sub: 'Legal English : se présenter, le cours en onze unités et le sujet d\'examen corrigé', parts: EN.parts,
     cn: 'La présentation de soi en sept étapes · onze unités illustrées · le Final English test corrigé · lexique',
@@ -112,7 +112,7 @@ const DOCS = [
 
 // ---------- texte
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const mdh = (t, h) => (h ? hy : x => x)(esc(t).replace(/\[([^\]]+)\]\(#[^)]*\)/g, '$1').replace(/\[\[(.+?)\]\]/g, '<span class="ara" lang="ar" dir="rtl">$1</span>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>'))
+const mdh = (t, h) => (h ? hy : x => x)(esc(t).replace(/\[([^\]]+)\]\(#[^)]*\)/g, '$1').replace(/\[\[(.+?)\]\]/g, '<span class="ara" lang="ar" dir="rtl">$1</span>').replace(/~~(.+?)~~/g, '<s style="color:#a3362a">$1</s>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>'))
   .replace(/(<span class="ara"[^>]*>)([\s\S]*?)(<\/span>)/g, (_, a, b, c) => a + b.replace(/­/g, '') + c)
   .replace(/ ([:;!?»])/g, ' $1').replace(/« /g, '« ');
 const md = t => mdh(t, true), mt = t => mdh(t, false); // mt : titres, sans césure
@@ -130,7 +130,7 @@ function block(b) {
   if (b.p) return /^\*\*Essaie\*\*/.test(b.p) ? '' : `<p>${md(b.p)}</p>`;
   if (b.h) return `<h4>${mt(b.h)}</h4>`;
   if (b.ul) return `<ul>${b.ul.map(x => `<li>${md(x)}</li>`).join('')}</ul>`;
-  if (b.ol) return `<ol>${b.ol.map(x => `<li>${md(x)}</li>`).join('')}</ol>`;
+  if (b.ol) return `<ol${b.start ? ` start="${b.start}"` : ''}>${b.ol.map(x => `<li>${md(x)}</li>`).join('')}</ol>`;
   if (b.table) { const n = b.table.h.length, empty = b.table.h.every(x => !String(x).trim());
     return `<table class="c${Math.min(n, 5)}${b.table.r.length <= 8 ? ' short' : ''}">${empty ? '' : `<thead><tr>${b.table.h.map(x => `<th>${mt(x)}</th>`).join('')}</tr></thead>`}<tbody>${b.table.r.map(r => `<tr>${r.map(x => `<td>${md(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
   if (b.box) return `<div class="box ${b.kind || 'marge'}"><p class="k">${esc(b.title || 'En marge')}</p><p>${md(b.box)}</p></div>`;
