@@ -1856,3 +1856,13 @@ a.pg-st:hover { border-color: color-mix(in srgb, var(--k) 45%, var(--line)); }
 .mushaf-link h2 { margin-top: 0; font-size: 19px; }
 @media (max-width: 600px) { .mushaf .ay { padding: 8px 6px; } .mtools { top: 56px; } .mtools .btn.small { padding: 6px 10px; font-size: 13.5px; } .basmala { padding: 10px 36px; } }
 .mushaf-sura, .mushaf-rule, .mushaf-rules { max-width: 860px; margin-inline: auto; } .mushaf-home { max-width: 1100px; margin-inline: auto; }
+/* flèches de navigation de l'en-tête : revenir à la page précédente, repartir vers la suivante (à la même position) */
+.navarrows { display: inline-flex; gap: 4px; }
+.navarrows .icon-btn { cursor: pointer; font: inherit; padding: 0; }
+.navarrows .icon-btn:disabled { opacity: .32; cursor: default; background: var(--surface); color: var(--ink); }
+.navarrows .icon-btn svg { stroke-width: 2.6; }
+.dr-recent a span { opacity: .7; }
+@media (max-width: 420px) { header.top .tools { gap: 6px; } .navarrows .icon-btn, header.top .tools .icon-btn { width: 36px; height: 36px; } .brand b { font-size: 19px; } .brand-logo { width: 40px; height: 40px; } }
+@media (max-width: 389px) { header.top .wrap { flex-wrap: nowrap; gap: 6px; } header.top .tools { flex-wrap: nowrap; gap: 4px; } .navarrows { gap: 2px; } .navarrows .icon-btn, header.top .tools .icon-btn, header.top .menu-btn { width: 34px; height: 34px; } .brand { gap: 6px; } .brand-logo { width: 34px; height: 34px; } .brand b { font-size: 17px; white-space: nowrap; } .brand small { font-size: 9.5px; letter-spacing: .08em; } }
+@media (max-width: 420px) { header.top .wrap { flex-wrap: nowrap; gap: 6px; } header.top .tools { flex-wrap: nowrap; gap: 4px; } .brand { min-width: 0; } .brand b { white-space: nowrap; } }
+@media (max-width: 340px) { .brand small { display: none; } .brand b { font-size: 15px; } .brand-logo { width: 30px; height: 30px; } .navarrows .icon-btn, header.top .tools .icon-btn, header.top .menu-btn { width: 32px; height: 32px; } }

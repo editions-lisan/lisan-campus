@@ -280,8 +280,8 @@
   {
    "step": 13,
    "title": "La navigation",
-   "caption": "En bas de l’écran : Accueil, Apprendre, Réviser, Bibliothèque et Progrès. Tout le reste est dans le menu.",
-   "say": "En bas de l'écran : Accueil, Apprendre, Réviser, Bibliothèque, et Progrès. Chaque parcours y est un chemin d'étoiles, jusqu'au certificat. Tout le reste est dans le menu.",
+   "caption": "En haut : les flèches ← → pour revenir où vous étiez, ou y repartir. En bas : Accueil, Apprendre, Réviser, Bibliothèque et Progrès. Tout le reste est dans le menu.",
+   "say": "En haut de l'écran, les deux flèches vous ramènent à la page précédente, à l'endroit où vous étiez, ou vous y renvoient. En bas : Accueil, Apprendre, Réviser, Bibliothèque, et Progrès. Chaque parcours y est un chemin d'étoiles, jusqu'au certificat. Tout le reste est dans le menu, avec vos dernières pages.",
    "shots": [
     {
      "img": "apprendre",

@@ -1,13 +1,13 @@
 // produit par voix.py à partir de scenes.json et captures.json : ne pas modifier à la main
 window.STEPS = 13;
-window.T = 119.096;
+window.T = 125.949;
 window.SCENES = [
  {
   "kind": "intro",
   "caption": "Lisân Campus, le mode d’emploi : votre compte, votre inscription, vos leçons et votre certificat.",
   "t0": 0.0,
-  "d": 8.394,
-  "speech": 6.994
+  "d": 8.542,
+  "speech": 7.142
  },
  {
   "step": 1,
@@ -22,9 +22,9 @@ window.SCENES = [
    }
   ],
   "extra": "desktop",
-  "t0": 8.394,
-  "d": 12.816,
-  "speech": 12.016
+  "t0": 8.542,
+  "d": 13.013,
+  "speech": 12.213
  },
  {
   "step": 2,
@@ -33,8 +33,8 @@ window.SCENES = [
   "shots": [
    {
     "img": "home",
-    "y0": 3682,
-    "y1": 4062,
+    "y0": 3764,
+    "y1": 4144,
     "at": 0
    },
    {
@@ -44,14 +44,14 @@ window.SCENES = [
     "at": 0.55,
     "tap": [
      195,
-     329,
+     323,
      0.75
     ]
    }
   ],
-  "t0": 21.21,
-  "d": 6.914,
-  "speech": 6.114
+  "t0": 21.555,
+  "d": 6.494,
+  "speech": 5.694
  },
  {
   "step": 3,
@@ -61,18 +61,18 @@ window.SCENES = [
    {
     "img": "parcours",
     "y0": 0,
-    "y1": 390,
+    "y1": 384,
     "at": 0,
     "tap": [
      195,
-     690,
+     684,
      0.8
     ]
    }
   ],
-  "t0": 28.124,
-  "d": 4.856,
-  "speech": 4.056
+  "t0": 28.049,
+  "d": 5.066,
+  "speech": 4.266
  },
  {
   "step": 4,
@@ -86,14 +86,14 @@ window.SCENES = [
     "at": 0,
     "tap": [
      152,
-     488,
+     482,
      0.6
     ]
    }
   ],
-  "t0": 32.981,
-  "d": 6.041,
-  "speech": 5.241
+  "t0": 33.115,
+  "d": 6.338,
+  "speech": 5.538
  },
  {
   "step": 5,
@@ -109,18 +109,18 @@ window.SCENES = [
    {
     "img": "verif",
     "y0": 0,
-    "y1": 868,
+    "y1": 862,
     "at": 0.6,
     "tap": [
      131,
-     1449,
+     1443,
      0.9
     ]
    }
   ],
-  "t0": 39.022,
-  "d": 6.341,
-  "speech": 5.541
+  "t0": 39.453,
+  "d": 6.206,
+  "speech": 5.406
  },
  {
   "step": 6,
@@ -134,9 +134,9 @@ window.SCENES = [
     "at": 0
    }
   ],
-  "t0": 45.363,
-  "d": 5.818,
-  "speech": 5.018
+  "t0": 45.659,
+  "d": 5.557,
+  "speech": 4.757
  },
  {
   "step": 7,
@@ -150,14 +150,14 @@ window.SCENES = [
     "at": 0,
     "tap": [
      135,
-     392,
+     386,
      0.22
     ]
    }
   ],
-  "t0": 51.181,
-  "d": 6.346,
-  "speech": 5.546
+  "t0": 51.216,
+  "d": 6.584,
+  "speech": 5.784
  },
  {
   "step": 8,
@@ -166,14 +166,14 @@ window.SCENES = [
   "shots": [
    {
     "img": "mini",
-    "y0": 4626,
-    "y1": 5509,
+    "y0": 4620,
+    "y1": 5424,
     "at": 0
    }
   ],
-  "t0": 57.526,
-  "d": 6.913,
-  "speech": 6.113
+  "t0": 57.8,
+  "d": 7.004,
+  "speech": 6.204
  },
  {
   "step": 9,
@@ -187,14 +187,14 @@ window.SCENES = [
     "at": 0,
     "tap": [
      195,
-     581,
+     575,
      0.35
     ]
    }
   ],
-  "t0": 64.439,
-  "d": 5.148,
-  "speech": 4.348
+  "t0": 64.804,
+  "d": 5.241,
+  "speech": 4.441
  },
  {
   "step": 10,
@@ -208,7 +208,7 @@ window.SCENES = [
     "at": 0,
     "tap": [
      142,
-     378,
+     372,
      0.2
     ]
    },
@@ -219,14 +219,14 @@ window.SCENES = [
     "at": 0.55,
     "tap": [
      264,
-     417,
+     411,
      0.7
     ]
    }
   ],
-  "t0": 69.587,
-  "d": 8.712,
-  "speech": 7.912
+  "t0": 70.045,
+  "d": 8.343,
+  "speech": 7.543
  },
  {
   "step": 10,
@@ -240,9 +240,9 @@ window.SCENES = [
     "at": 0
    }
   ],
-  "t0": 78.299,
-  "d": 5.235,
-  "speech": 4.435
+  "t0": 78.388,
+  "d": 5.386,
+  "speech": 4.586
  },
  {
   "step": 11,
@@ -257,14 +257,14 @@ window.SCENES = [
    },
    {
     "img": "actu",
-    "y0": 620,
-    "y1": 1452,
+    "y0": 614,
+    "y1": 1446,
     "at": 0.45
    }
   ],
-  "t0": 83.534,
-  "d": 6.778,
-  "speech": 5.978
+  "t0": 83.774,
+  "d": 6.718,
+  "speech": 5.918
  },
  {
   "step": 12,
@@ -279,36 +279,36 @@ window.SCENES = [
    },
    {
     "img": "progres",
-    "y0": 227,
-    "y1": 2123,
+    "y0": 221,
+    "y1": 2224,
     "at": 0.25
    },
    {
     "img": "classement",
     "y0": 0,
-    "y1": 523,
+    "y1": 517,
     "at": 0.55
    },
    {
     "img": "rappels",
-    "y0": 961,
-    "y1": 991,
+    "y0": 955,
+    "y1": 985,
     "at": 0.78,
     "tap": [
      195,
-     1344,
+     1338,
      0.92
     ]
    }
   ],
-  "t0": 90.312,
-  "d": 14.076,
-  "speech": 13.276
+  "t0": 90.493,
+  "d": 14.305,
+  "speech": 13.505
  },
  {
   "step": 13,
   "title": "La navigation",
-  "caption": "En bas de l’écran : Accueil, Apprendre, Réviser, Bibliothèque et Progrès. Tout le reste est dans le menu.",
+  "caption": "En haut : les flèches ← → pour revenir où vous étiez, ou y repartir. En bas : Accueil, Apprendre, Réviser, Bibliothèque et Progrès. Tout le reste est dans le menu.",
   "shots": [
    {
     "img": "apprendre",
@@ -323,15 +323,15 @@ window.SCENES = [
     "at": 0.62
    }
   ],
-  "t0": 104.388,
-  "d": 10.56,
-  "speech": 9.76
+  "t0": 104.798,
+  "d": 16.899,
+  "speech": 16.099
  },
  {
   "kind": "outro",
   "caption": "lisan-campus.pages.dev · Bonne étude !",
-  "t0": 114.948,
-  "d": 4.148,
-  "speech": 2.148
+  "t0": 121.697,
+  "d": 4.252,
+  "speech": 2.252
  }
 ];

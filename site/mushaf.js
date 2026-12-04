@@ -165,6 +165,7 @@
       else if (p.s) { root.innerHTML = viewSura(p.s, p.a, R[p.k] ? p.k : ''); bindSura(p.s, p.a); }
       else root.innerHTML = viewIndex();
       if (typeof revealAll === 'function') revealAll();
+      if (typeof window.navRetitle === 'function') window.navRetitle();
     }).catch(() => { root.innerHTML = '<div class="notice">Le Mouss-haf n’a pas pu être chargé : vérifiez votre connexion internet, puis rouvrez la page.</div>'; });
   };
   const viewIndexSafe = () => window.MUSHAF ? viewIndex() : '';

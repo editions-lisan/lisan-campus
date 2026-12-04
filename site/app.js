@@ -813,10 +813,10 @@ function inAppNotice(el) {
     try { navigator.clipboard.writeText(u).then(() => { c.textContent = 'Adresse copiée : collez-la dans Chrome ou Safari'; }); } catch (e) { c.textContent = u; } };
 }
 // ---------- mode d'emploi en vidéo (format téléphone, outils/video/guide) : accueil et page #guide ; lecture seulement au toucher
-const GUIDE_DUR = '1 min 59';                            // durée de media/guide-720.mp4 (à changer quand la vidéo est refaite)
+const GUIDE_DUR = '2 min 6';                            // durée de media/guide-720.mp4 (à changer quand la vidéo est refaite)
 const GUIDE_STEPS = ['Ouvrez lisan-campus.pages.dev sur téléphone ou sur ordinateur (sur téléphone, ajoutez-le à l’écran d’accueil)', 'Choisissez votre espace', 'Essayez la première leçon, en accès libre',
   'Connectez-vous avec votre compte Google', 'Remplissez votre fiche d’inscription', 'Recevez votre numéro d’inscription', 'Lisez ou écoutez chaque leçon',
-  'Validez la leçon avec le mini-exercice', 'Révisez avec les cartes', 'Passez l’évaluation, donnez votre avis et obtenez votre certificat', 'Suivez l’actualité juridique, expliquée pas à pas', 'Suivez votre campus : objectifs du jour, série, XP, progrès et distinctions ; comparez-vous chaque semaine et programmez un rappel', 'Naviguez avec la barre du bas (Accueil, Apprendre, Réviser, Bibliothèque, Progrès) ; tout le reste est dans le menu'];
+  'Validez la leçon avec le mini-exercice', 'Révisez avec les cartes', 'Passez l’évaluation, donnez votre avis et obtenez votre certificat', 'Suivez l’actualité juridique, expliquée pas à pas', 'Suivez votre campus : objectifs du jour, série, XP, progrès et distinctions ; comparez-vous chaque semaine et programmez un rappel', 'Naviguez avec les flèches ← → de l’en-tête (revenir où vous étiez, ou y repartir) et la barre du bas (Accueil, Apprendre, Réviser, Bibliothèque, Progrès) ; tout le reste est dans le menu, avec vos dernières pages'];
 const NB_FR = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze'];
 const guideVideo = () => `<div class="gv-frame"><video class="gv" controls preload="none" playsinline poster="media/guide-poster.webp" controlslist="nodownload"
     aria-label="Mode d’emploi de Lisân Campus en vidéo : créer son compte, s’inscrire, suivre une leçon et obtenir son certificat"><source src="media/guide-720.mp4" type="video/mp4"><source src="media/guide-720.webm" type="video/webm"></video><button type="button" class="gv-play" aria-label="Lire la vidéo du mode d’emploi">${HV_ICON.play}<span>Regarder · ${GUIDE_DUR}</span></button></div>`;
@@ -1496,7 +1496,7 @@ const PAGES = {
     { h: '1. Responsable du traitement' },
     { p: 'Éditions Lisân, représentées par Mouhamadou CISSEMA, Abidjan, Côte d’Ivoire. Contact : la page [Contact](#contact) du site.' },
     { h: '2. Les données que nous traitons' },
-    { ul: ['**Votre progression** (leçons terminées, mini-exercices réussis, temps de lecture de chaque leçon, temps d’étude de chaque jour, questions à revoir, scores, cartes sues, compteurs des objectifs du jour ; les distinctions de « Mes progrès » sont calculées à partir de ces données, rien de plus n’est enregistré) et **vos réglages** sont enregistrés **sur votre appareil**, dans le stockage du navigateur. Sans connexion, ils ne nous sont pas transmis ; si vous vous connectez, votre progression est aussi enregistrée dans votre compte pour la retrouver sur tous vos appareils.',
+    { ul: ['**Votre progression** (leçons terminées, mini-exercices réussis, temps de lecture de chaque leçon, temps d’étude de chaque jour, questions à revoir, scores, cartes sues, compteurs des objectifs du jour ; les distinctions de « Mes progrès » sont calculées à partir de ces données, rien de plus n’est enregistré), **vos réglages** et la liste de **vos dernières pages** (pour les flèches de retour et le menu « Reprendre où j’étais ») sont enregistrés **sur votre appareil**, dans le stockage du navigateur. Sans connexion, ils ne nous sont pas transmis ; si vous vous connectez, votre progression est aussi enregistrée dans votre compte pour la retrouver sur tous vos appareils.',
       '**Si vous vous connectez avec Google** : le nom, l’adresse e-mail et la photo de votre compte Google.',
       '**Si vous vous inscrivez à un espace** : votre fiche d’inscription (civilité, nom, prénoms, date de naissance, téléphone, pays de résidence, situation actuelle et, si vous choisissez de les indiquer, votre ville, votre établissement, votre filière, votre niveau d’études, votre classe, votre formation, votre profession, votre projet d’études et l’année prévue pour le commencer ou le reprendre, ainsi que la manière dont vous avez connu le site ; pour les moins de 18 ans, le nom et le téléphone d’un parent ou tuteur), vos réponses aux questions de l’espace, vos inscriptions et votre progression.',
       '**Si vous obtenez un certificat** : vos civilité, prénom et nom, le parcours réussi, le nombre de leçons, le score à l’évaluation et la date. Ces informations sont inscrites au registre des certificats : **toute personne qui connaît le numéro du certificat** (ou scanne son code QR) peut les consulter, afin de vérifier qu’il est authentique. Aucune autre donnée n’y figure.',
@@ -1582,12 +1582,67 @@ function viewContact() {
 // pour que le bouton retour du téléphone ne repasse pas par la même page.
 const navStack = [];
 function trackNav(h) { const n = navStack.length; if (n > 1 && navStack[n - 2] === h) navStack.pop(); else if (navStack[n - 1] !== h) navStack.push(h); if (navStack.length > 80) navStack.shift(); }
+// ---------- flèches ← → de l'en-tête : le parcours de l'élève dans le Campus, page par page, avec la position dans chaque page
+// NAV.s : pages visitées dans cet onglet ({ h, y, t } : adresse, position, titre), NAV.i : page affichée (gardé dans
+// sessionStorage, pour survivre à un rechargement) ; lc.recent : les dernières pages, d'une visite à l'autre (menu).
+const NAV = (() => { try { const x = JSON.parse(sessionStorage.getItem('lc.nav') || 'null'); if (x && Array.isArray(x.s) && x.s.length) return x; } catch (e) {} return { s: [], i: -1 }; })();
+const navSave = () => { try { sessionStorage.setItem('lc.nav', JSON.stringify(NAV)); } catch (e) {} };
+// la position dans la page suit le défilement (le navigateur ne la rétablit plus lui-même : c'est le Campus qui le fait)
+try { history.scrollRestoration = 'manual'; } catch (e) {}
+let navScrollT = null;
+window.addEventListener('scroll', () => { clearTimeout(navScrollT); navScrollT = setTimeout(() => { const c = NAV.s[NAV.i]; if (c && booted && '#' + c.h === location.hash) { c.y = Math.round(scrollY); navSave(); } }, 250); }, { passive: true });
+let navDir = 'new';
+function navEnter(h) {
+  const cur = NAV.s[NAV.i];
+  if (cur && cur.h === h) navDir = 'same';
+  else if (NAV.s[NAV.i - 1] && NAV.s[NAV.i - 1].h === h) { NAV.i--; navDir = 'back'; }
+  else if (NAV.s[NAV.i + 1] && NAV.s[NAV.i + 1].h === h) { NAV.i++; navDir = 'fwd'; }
+  else { NAV.s = NAV.s.slice(0, NAV.i + 1); NAV.s.push({ h, y: 0, t: '' }); if (NAV.s.length > 60) NAV.s.shift(); NAV.i = NAV.s.length - 1; navDir = 'new'; }
+  navSave();
+}
+// titre de la page affichée : dernier élément du fil d'Ariane, sinon le grand titre
+const pageTitle = h => h === 'accueil' || V.querySelector('.home-hero, .ctop') ? 'Accueil' : (() => { const c = V.querySelector('.crumbs > span:last-child'), h1 = V.querySelector('h1');
+  return ((c && c.textContent) || (h1 && h1.textContent) || 'Accueil').replace(/\s+/g, ' ').trim().slice(0, 70); })();
+function navAfter(h, keep) {
+  const cur = NAV.s[NAV.i]; if (!cur) return;
+  const t = pageTitle(h); cur.t = t; navSave();
+  // retour ou avance : on retrouve l'endroit où l'on était dans la page (les leçons gardent déjà le leur)
+  if ((navDir === 'back' || navDir === 'fwd') && !keep && cur.y > 0) {
+    const y = cur.y; let n = 0;
+    const go = () => { const max = document.documentElement.scrollHeight - innerHeight; window.scrollTo(0, Math.min(y, Math.max(0, max)));
+      if (max < y && n++ < 8) setTimeout(go, 150); };
+    requestAnimationFrame(go);
+  }
+  if (h !== 'accueil' && t !== 'Accueil') { try { let R = JSON.parse(localStorage.getItem('lc.recent') || '[]'); R = R.filter(x => x.h !== h); R.unshift({ h, t, at: Date.now() }); localStorage.setItem('lc.recent', JSON.stringify(R.slice(0, 10))); } catch (e) {} }
+  navButtons();
+}
+// pages remplies après coup (Mouss-haf) : titre et souvenir mis à jour une fois la page dessinée
+window.navRetitle = () => { const c = NAV.s[NAV.i]; if (!c) return; const t = pageTitle(c.h); c.t = t; navSave(); navButtons();
+  try { let R = JSON.parse(localStorage.getItem('lc.recent') || '[]'); R = R.map(x => x.h === c.h ? Object.assign(x, { t }) : x); localStorage.setItem('lc.recent', JSON.stringify(R)); } catch (e) {} };
+// page parente (fil d'Ariane) quand il n'y a pas de page précédente dans l'onglet (lien ouvert directement)
+const navParent = () => { const a = [...V.querySelectorAll('.crumbs a[href^="#"]')].pop(); return a ? a.getAttribute('href') : (location.hash && location.hash !== '#accueil' ? '#accueil' : null); };
+function navButtons() {
+  const b = document.getElementById('nav-back'), f = document.getElementById('nav-fwd'); if (!b || !f) return;
+  const prev = NAV.s[NAV.i - 1], next = NAV.s[NAV.i + 1], par = navParent();
+  b.disabled = !prev && !par; f.disabled = !next;
+  const lb = prev ? 'Revenir à : ' + (prev.t || 'la page précédente') : par ? 'Remonter : ' + ((V.querySelector('.crumbs a:last-of-type') || {}).textContent || 'Accueil') : 'Revenir en arrière';
+  const lf = next ? 'Repartir vers : ' + (next.t || 'la page suivante') : 'Aller à la page suivante';
+  b.setAttribute('aria-label', lb); b.title = lb; f.setAttribute('aria-label', lf); f.title = lf;
+}
+function navGo(d) {
+  const target = d < 0 ? NAV.s[NAV.i - 1] : NAV.s[NAV.i + 1];
+  if (!target) { if (d < 0) { const p = navParent(); if (p) location.hash = p; } return; }
+  const before = location.hash;
+  if (d < 0) history.back(); else history.forward();
+  // l'historique du navigateur ne suit pas (adresse remplacée, onglet rouvert) : on va directement à la page voulue
+  setTimeout(() => { if (location.hash === before) location.hash = '#' + target.h; }, 350);
+}
 function route() {
   if (!longPlaying()) stopVoice(); else markSpeaking(-1);   // une écoute longue continue d'une page à l'autre
   closeMenu(); clearInterval(lessonClock); clearInterval(evalTimer); if (typeof closeReader === 'function') closeReader();
   if (!location.hash) history.replaceState(null, '', '#accueil');
   const h = decodeURIComponent(location.hash.slice(1)) || 'accueil';
-  trackNav(h);
+  trackNav(h); navEnter(h);
   let html = '', after = null, keep = false;
   const gate = (s, i) => { const a = access(s, i); return a === 'ok' ? null : viewGate(s, a, i); };
   // quiz et cartes : connexion et inscription seulement (l'ordre du quiz est vérifié à part)
@@ -1638,6 +1693,7 @@ function route() {
     window.scrollTo(0, saved || 0);
     state.last = { route: h, y: saved || 0 }; save('last');
   } else window.scrollTo(0, 0);
+  navAfter(h, keep);
 }
 function bindContact() {
   const f = document.getElementById('contact-form'), msg = document.getElementById('contact-msg');
@@ -1751,6 +1807,9 @@ function renderDrawer() {
       <button type="button" class="dr-close" id="menu-close" aria-label="Fermer le menu">✕</button></div>
     ${A ? (u ? `<a href="#compte" class="dr-user">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" width="32" height="32" referrerpolicy="no-referrer">` : '<span aria-hidden="true">👤</span>'}<span>${esc(u.displayName || 'Mon compte')}<small>Mon compte</small></span></a>`
       : `<button type="button" class="dr-login" data-auth="signin">Se connecter avec Google</button>`) : ''}
+    ${(() => { let R = []; try { R = JSON.parse(localStorage.getItem('lc.recent') || '[]'); } catch (e) {}
+      R = R.filter(x => '#' + x.h !== location.hash && x.t).slice(0, 5);
+      return R.length ? `<nav class="dr-recent" aria-label="Vos dernières pages"><div class="dr-sec">Reprendre où j’étais</div>${R.map(x => `<a href="#${esc(x.h)}"><span aria-hidden="true">↶</span>${esc(x.t)}</a>`).join('')}</nav>` : ''; })()}
     <nav aria-label="Menu principal">
       ${item('accueil', '🏠', 'Accueil')}
       ${item('apprendre', '🧭', 'Apprendre : le campus')}
@@ -1868,6 +1927,7 @@ document.addEventListener('click', e => {
   // logo de l'en-tête : retour à l'accueil, et installation de la nouvelle version s'il y en a une
   const rf = t.closest('[data-home]');
   if (rf && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); if (location.hash !== '#accueil') location.hash = '#accueil'; else { route(); } window.lcCheckUpdate(); return; }
+  const nv = t.closest('[data-nav]'); if (nv) { e.preventDefault(); navGo(+nv.dataset.nav); return; }
   const back = t.closest('a[href^="#"]');
   if (back && !back.target && !back.hasAttribute('data-reload') && !e.ctrlKey && !e.metaKey && !e.shiftKey && navStack.length > 1
       && decodeURIComponent(back.getAttribute('href').slice(1)) === navStack[navStack.length - 2]) { e.preventDefault(); history.back(); return; }
