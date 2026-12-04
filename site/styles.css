@@ -1725,3 +1725,37 @@ a.pg-st:hover { border-color: color-mix(in srgb, var(--k) 45%, var(--line)); }
 .felic-done { margin: 6px 0 0; font-weight: 700; color: var(--good); font-size: 14px; }
 .felic-old { margin-top: 14px; } .felic-old > summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--muted); }
 .felic-old > .adm-card { margin-top: 10px; }
+
+/* ===== Espace Anglais : l'oral (oral.js) — écouter et répéter, dictée, paires de sons, jouer un dialogue ===== */
+.oral { margin: 12px 0 18px; display: grid; gap: 10px; }
+.oral > .meta { margin: 0; }
+.rp, .dt { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; }
+.rp-l { display: grid; gap: 2px; }
+.rp-l .dl-en { text-align: left; font-weight: 700; font-size: 17px; }
+.rp-l .fr { color: var(--muted); font-size: 15px; font-style: italic; }
+.rp-mic { justify-self: start; }
+.rp-mic.listening { background: var(--bad); border-color: var(--bad); color: #fff; animation: micpulse 1.1s ease-in-out infinite; }
+@keyframes micpulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 45%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }
+@media (prefers-reduced-motion: reduce) { .rp-mic.listening { animation: none; } }
+.rp-res:empty { display: none; }
+.rp-res p, .dt-res p { margin: 2px 0; }
+.rp-say { font-size: 17px; line-height: 1.6; }
+.w-ok { color: var(--good); font-weight: 700; }
+.w-no { color: var(--bad); font-weight: 700; text-decoration: underline wavy color-mix(in srgb, var(--bad) 60%, transparent); text-underline-offset: 4px; }
+.rp-v.ok b { color: var(--good); } .rp-v.mid b { color: var(--saffron); } .rp-v.no b { color: var(--bad); }
+.dt { grid-template-columns: auto 1fr auto; align-items: center; }
+.dt .dt-in { min-width: 0; font: inherit; font-size: 16px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+.dt .dt-res { grid-column: 1 / -1; }
+.dt-res:empty { display: none; }
+@media (max-width: 560px) { .dt { grid-template-columns: 1fr; } .dt > .btn { justify-self: start; } }
+.pairs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+.pair { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; background: var(--surface); }
+.pair > span { color: var(--muted); font-weight: 700; }
+.pair .say { font-weight: 700; }
+.roles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 10px; }
+.roles .meta { margin: 0 4px 0 0; }
+.endialog.role-on .dl.me { background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 12px; padding: 8px 10px; }
+.endialog.role-on .dl.me .fr { display: block; }
+.endialog.role-on .dl.me:not(.seen) .dl-en { filter: blur(6px); user-select: none; }
+.role-t { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.role-t .rp-res { flex-basis: 100%; }

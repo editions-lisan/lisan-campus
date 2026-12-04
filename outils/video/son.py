@@ -1,4 +1,4 @@
-"""Lisân Campus · bande-son originale de la vidéo de présentation (76 s), entièrement synthétisée.
+"""Lisân Campus · bande-son originale de la vidéo de présentation (83 s), entièrement synthétisée.
 
 Instruments fabriqués ici, sans aucun échantillon : corde pincée façon oud (Karplus-Strong),
 tambour sur cadre façon daf, clochettes, nappe grave, souffles de transition.
@@ -94,7 +94,7 @@ def pad(f, dur, att=1.5, rel=1.5):
 
 # ---------- minutage : celui de index.html (cues.json : S = scènes, CUES = [temps, sorte, scène])
 S = {k: tuple(v) for k, v in CUES['S'].items()}
-ROOT = dict(ouverture=0, campus=0, espaces=7, accueil=0, parcours=5, lecon=7, langue=0, droit=5, ia=7, progres=0, biblio=5, fin=0)
+ROOT = dict(ouverture=0, campus=0, espaces=7, accueil=0, parcours=5, lecon=7, langue=0, droit=5, anglais=0, ia=7, progres=0, biblio=5, fin=0)
 
 # ---------- nappe de fond : accord tenu qui change avec les scènes
 if not DAF:

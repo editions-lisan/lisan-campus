@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), { execFile
 const DEPS = process.env.DEPS || path.join(__dirname, 'node_modules');
 const hy = require(path.join(DEPS, 'hyphen/fr')).hyphenateHTMLSync;
 const SITE = path.join(__dirname, '../../site');
-const OUT = path.join(SITE, 'livres/droit');
+const OUT = path.join(SITE, 'livres/droit'), outDir = d => d.dir ? path.join(SITE, d.dir) : OUT;
 const WORK = path.join(require('os').tmpdir(), 'lisan-cours'); fs.mkdirSync(WORK, { recursive: true });
 const EXTRA = require('./complements.js');
 const ANNALES = require('../annales/annales.js');
@@ -18,6 +18,15 @@ const EN = require('./anglais.js');
 const ctx = { window: {}, console }; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(SITE, 'data/droit.js'), 'utf8') + ';this.S={M_INTRO,M_DC,M_DM,M_OJ,M_CONST,M_METHO,M_TEE,M_INFO,M_ECO};', ctx);
 const S = ctx.S;
+// espace « Parler anglais » : un livre par niveau, avec le mini-roman qui le suit (site/data/anglais.js)
+const ctxA = { window: {}, console }; vm.createContext(ctxA);
+vm.runInContext(fs.readFileSync(path.join(SITE, 'data/anglais.js'), 'utf8') + ';this.A=ANGLAIS;', ctxA);
+const ANG = Object.fromEntries(ctxA.A.map(x => [x.id, x]));
+const angDoc = (n, lvl, nov, sub, cn) => { const L = ANG['ang' + n], R = ANG['angr' + n];
+  return { id: 'ang' + n, m: { lessons: [...L.lessons, ...R.lessons], cards: [...L.cards, ...R.cards] }, dir: 'livres/anglais', file: `parler-anglais-niveau-${n}.pdf`,
+    title: 'Parler anglais · Niveau ' + n, sub,  year: "Édition 2026-2027", lvl: 'Parler anglais · ' + lvl, foot: 'Lisân Campus · Parler anglais', cn, lexT: 'Les mots du niveau et du mini-roman, par ordre alphabétique.',
+    parts: [[L.title, L.lessons.map(l => l.id)], [R.title, R.lessons.map(l => l.id)]],
+    note: `Ce livre accompagne le niveau ${n} de l'espace « Parler anglais » de Lisân Campus : chaque leçon avec ses mots, son dialogue traduit, sa grammaire, sa prononciation, les phrases à dire à voix haute, la dictée et l'exercice corrigé, puis le mini-roman du niveau, précédé de son champ lexical, avec le texte anglais et sa traduction. Sur lisan-campus.pages.dev, chaque mot, chaque réplique et chaque chapitre s'écoutent, et le micro aide à répéter et à jouer les dialogues.` }; };
 
 // ---------- plan de chaque document
 const ANNEE = 'Année universitaire 2026-2027';
@@ -108,6 +117,9 @@ const DOCS = [
       ['Niveau 2', ['n2-genre', 'n2-accords', 'n2-sens', 'n2-liens', 'n2-syntaxe', 'n2-fautes1', 'n2-fautes2', 'n2-exos']],
       ['Textes du cours', ['vocab', 'fontaine']],
     ] },
+  angDoc(1, 'Niveau A1', 'A New Life in Yopougon', 'Premiers pas (A1) · le mini-roman « A New Life in Yopougon »', 'Douze leçons, dialogues traduits, prononciation, dictées et exercices corrigés · mini-roman en cinq chapitres · lexique'),
+  angDoc(2, 'Niveau A2', 'A Saturday in Grand-Bassam', 'Se débrouiller (A2) · le mini-roman « A Saturday in Grand-Bassam »', 'Dix leçons, dialogues traduits, prononciation, dictées et exercices corrigés · mini-roman en cinq chapitres · lexique'),
+  angDoc(3, 'Niveau B1', 'A Voice for the Lagoon', 'S’exprimer (B1) · le mini-roman « A Voice for the Lagoon »', 'Dix leçons, dialogues traduits, prononciation, dictées et exercices corrigés · mini-roman en six chapitres · lexique'),
 ];
 
 // ---------- texte
@@ -144,6 +156,9 @@ function block(b) {
   if (b.envocab) return `<table class="voc"><tbody>${b.envocab.map(([e, w, f, x]) => `<tr><td class="ve">${e}</td><td class="vw"><b>${esc(w)}</b><span>${esc(f)}</span></td><td class="vx"><i>${md(x)}</i></td></tr>`).join('')}</tbody></table>`;
   if (b.endialog) { const d = b.endialog; return `<div class="dlg"><p class="ds">${md(d.situation)}</p>${d.lines.map(([who, col, en, fr]) => `<div class="dl"><p class="dw" style="color:${col}">${esc(who)}</p><div><p class="den">${md(en)}</p><p class="dfr">${md(fr)}</p></div></div>`).join('')}</div>`; }
   if (b.enstory) return `<div class="story">${b.enstory.map(([en, fr]) => `<div class="sp"><p class="sen">${md(en)}</p><p class="sfr">${md(fr)}</p></div>`).join('')}</div>`;
+  if (b.repeat) return `<div class="oral"><p class="ok">À dire à voix haute</p>${b.repeat.map(([en, fr]) => `<p class="orl"><b>${md(en)}</b><span>${md(fr)}</span></p>`).join('')}</div>`;
+  if (b.dictee) return `<div class="oral"><p class="ok">La dictée · les phrases à écouter sur le site</p>${b.dictee.map(([en, fr], i) => `<p class="orl"><b>${i + 1}. ${md(en)}</b><span>${md(fr)}</span></p>`).join('')}</div>`;
+  if (b.pairs) return `<p class="pairs">${b.pairs.map(([a, c]) => `<b>${esc(a)}</b> / <b>${esc(c)}</b>`).join(' · ')}</p>`;
   if (b.sents) { const L = EN.words[b.sents] || [], st = b.paras || [0], out = []; st.forEach((a, i) => { const z = st[i + 1] ?? L.length; out.push(`${b.labels ? `<p class="mk">${esc(b.labels[i])}</p>` : ''}<p>${L.slice(a, z).map(x => md(x.text)).join(' ')}</p>`); });
     return `<div class="model"><p class="mt">The course text</p>${out.join('')}</div>`; }
   if (b.words) { const L = EN.words[b.words] || []; return `<table class="c3 words"><thead><tr><th>Word</th><th>Prononciation</th><th>Sens</th></tr></thead><tbody>${L.map(w => `<tr><td><b>${esc(w.word)}</b></td><td class="fig">${esc(w.fig)}</td><td>${esc(w.sens)}</td></tr>`).join('')}</tbody></table>`; }
@@ -174,15 +189,15 @@ function build(d) {
   // lexique : cartes de révision de la matière
   const cards = (d.m.cards || []).slice().sort((a, b) => a[0].localeCompare(b[0], 'fr'));
   if (cards.length) { toc.push({ lvl: 1, id: 'lex', t: 'Lexique' });
-    body += `<div class="part lexpart"><h1 id="lex">Lexique</h1><p class="lexi">Les notions essentielles de la matière, par ordre alphabétique.</p><dl class="lex">${cards.map(([a, b]) => `<div><dt>${mt(a)}</dt><dd>${md(b)}</dd></div>`).join('')}</dl></div>`; }
+    body += `<div class="part lexpart"><h1 id="lex">Lexique</h1><p class="lexi">${d.lexT || 'Les notions essentielles de la matière, par ordre alphabétique.'}</p><dl class="lex">${cards.map(([a, b]) => `<div><dt>${mt(a)}</dt><dd>${md(b)}</dd></div>`).join('')}</dl></div>`; }
   if (d.annexes) d.annexes.forEach(([t], i) => { toc.push({ lvl: 1, id: 'ax' + i, t, ax: true, i }); body += `<div class="axsep"><h1 id="ax${i}">${mt(t)}</h1><p>Le document original est reproduit dans les pages qui suivent.</p></div>`; });
   const tocHTML = toc.map(e => `<li class="t${e.lvl}${e.ax ? ' ax' : ''}"><a class="tt" href="#${e.id}">${mt(e.t)}</a>${e.ax ? `<span class="pg pgx" data-i="${e.i}"></span>` : `<a class="pg" href="#${e.id}"></a>`}</li>`).join('');
   const nb = d.m.lessons.length;
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(d.title)}</title><style>${CSS(d)}</style>
 <script>window.PagedConfig={auto:true,after:()=>{window.__done=true}}</script>
 <script src="file://${path.join(DEPS, 'pagedjs/dist/paged.polyfill.js')}"></script></head><body>
-<section class="cover"><div class="band">${KHATAM}<p class="lvl">Licence 1 · Droit</p><h1 class="ct">${esc(d.title)}</h1><p class="cs">${esc(d.sub)}</p></div>
-<div class="cbot"><p class="cby">Conception, rédaction et direction pédagogique : Éditions Lisân</p><p class="cy">${ANNEE}</p>
+<section class="cover"><div class="band">${KHATAM}<p class="lvl">${esc(d.lvl || 'Licence 1 · Droit')}</p><h1 class="ct">${esc(d.title)}</h1><p class="cs">${esc(d.sub)}</p></div>
+<div class="cbot"><p class="cby">Conception, rédaction et direction pédagogique : Éditions Lisân</p><p class="cy">${d.year || ANNEE}</p>
 <p class="cn">${d.cn ? esc(d.cn) : `Cours complet · ${nb} leçons, exercices corrigés et lexique`}</p>
 <div class="brand"><img src="file://${path.join(SITE, 'logo.png')}" alt=""><div><b>Lisân Campus</b><span>Éditions Lisân</span></div></div></div></section>
 <section class="front"><h2 class="fh">Sommaire</h2><ol class="toc">${tocHTML}</ol>
@@ -212,7 +227,7 @@ const CSS = d => `
 @page{size:A4;margin:20mm 19mm 22mm 21mm;
   @top-left{content:"${esc(d.title).replace(/"/g, '\\"')}";font:8.5pt Atk;color:var(--mut);letter-spacing:.02em}
   @top-right{content:string(part);font:8.5pt Atk;color:var(--mut)}
-  @bottom-left{content:"Lisân Campus · Licence 1 Droit";font:8pt Atk;color:var(--mut)}
+  @bottom-left{content:"${d.foot || 'Lisân Campus · Licence 1 Droit'}";font:8pt Atk;color:var(--mut)}
   @bottom-right{content:counter(page);font:700 9pt Atk;color:var(--navy)}}
 @page :blank{@top-left{content:none}@top-right{content:none}}
 @page cover{margin:0;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
@@ -310,6 +325,8 @@ table.voc{font-size:9pt} table.voc td{vertical-align:middle} .voc .ve{width:9mm;
 .dl{display:grid;grid-template-columns:22mm 1fr;gap:2mm;margin:0 0 1.8mm;break-inside:avoid}
 .dl p{margin:0;text-align:left} .dw{font:700 9pt Atk} .den{font:400 10pt Lit;color:#0f1a33} .dfr{font:400 8.6pt Atk;color:var(--mut)}
 .story{margin:1mm 0 3.5mm} .sp{display:grid;grid-template-columns:1.12fr 1fr;gap:4mm;padding:1.8mm 0;border-bottom:.25mm solid var(--line);break-inside:avoid}
+.oral{margin:1mm 0 3.5mm;padding:2.5mm 3.5mm;background:var(--soft);border-left:1mm solid var(--acc);break-inside:avoid} .oral .ok{font:700 8.5pt Atk;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 1.5mm} .orl{margin:0 0 1.4mm;text-align:left} .orl b{display:block;font-weight:700} .orl span{font:400 8.9pt/1.4 Atk;color:var(--mut)}
+.pairs{text-align:left;line-height:1.7}
 .sp p{margin:0;text-align:left} .sen{font-size:10pt;color:#0f1a33} .sfr{font:400 8.9pt/1.42 Atk;color:var(--mut)}
 .model{border:.35mm solid var(--line);border-left:1.2mm solid var(--gold);border-radius:1.5mm;padding:2.5mm 4mm 1mm;margin:2mm 0 4mm;background:#fffdf8;break-inside:avoid}
 .model .mt{font:700 8.4pt Atk;letter-spacing:.08em;text-transform:uppercase;color:#9a5f06;margin:0 0 1.2mm} .model .mk{font:700 9pt Atk;color:var(--acc);margin:1.5mm 0 .5mm}
@@ -345,6 +362,7 @@ async function render(d) {
     const at = d.annexes.map((a, i) => n - d.annexes.length + 1 + i + np.slice(0, i).reduce((x, y) => x + y, 0));
     await pg.evaluate(at => document.querySelectorAll('.pgx').forEach(e => { e.textContent = at[+e.dataset.i]; }), at);
   }
+  const OUT = outDir(d); fs.mkdirSync(OUT, { recursive: true });
   const main = d.annexes ? path.join(WORK, d.id + '-main.pdf') : path.join(OUT, d.file);
   await pg.pdf({ path: main, preferCSSPageSize: true, printBackground: true });
   await b.close();
@@ -362,7 +380,7 @@ async function render(d) {
     pages = +execFileSync('qpdf', ['--show-npages', path.join(OUT, d.file)]).toString().trim();
   }
   const mb = fs.statSync(path.join(OUT, d.file)).size / 1048576;
-  console.log(`${d.id} → livres/droit/${d.file} : ${pages} pages, ${mb.toFixed(1)} Mo`);
+  console.log(`${d.id} → ${d.dir || 'livres/droit'}/${d.file} : ${pages} pages, ${mb.toFixed(1)} Mo`);
   return { id: d.id, file: d.file, pages, mb: +mb.toFixed(1) };
 }
 

@@ -1,7 +1,7 @@
 // Extrait, avec les fonctions mêmes du site, le texte de chaque leçon à enregistrer (morceaux français / arabe)
 const fs=require('fs');global.window=global;global.document={};
 const D='/home/claude/lisan-campus/site/';
-let src='';for(const f of ['data/droit.js','data/romans.js','data/ia.js','data/arabe.js','data/coran.js','data/coran2.js','data/islam.js']) src+=fs.readFileSync(D+f,'utf8')+'\n';
+let src='';for(const f of ['data/droit.js','data/romans.js','data/ia.js','data/arabe.js','data/coran.js','data/coran2.js','data/islam.js','data/anglais.js']) src+=fs.readFileSync(D+f,'utf8')+'\n';
 src+=fs.readFileSync(D+'boot.js','utf8').split('\n').filter(l=>l.startsWith('const SUBJECTS'))[0]+'\nglobal.SUBJECTS=SUBJECTS;';
 eval(src);
 const app=fs.readFileSync(D+'app.js','utf8');
@@ -11,7 +11,7 @@ eval('var voices={ar:true,fr:true,en:true};\n'+app.slice(a,app.indexOf('// -----
 const hash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h.toString(36);};
 const chunks=(text,lang)=>{const out=[];speechParts(text,lang).forEach(p=>(p.text.match(/(?:[^.!?;:؟،]|\.(?=\d))+[.!?;:؟،]*/g)||[p.text]).forEach(c=>{if(/[\p{L}\p{N}]/u.test(c))out.push({lang:p.lang,text:c.trim()})}));return out;};
 const jobs=[];
-for(const s of SUBJECTS){ if(s.noLessonVoice||s.id==='en') continue;
+for(const s of SUBJECTS){ if(s.noLessonVoice||s.id==='en'||s.space==='anglais') continue;
   for(const l of s.lessons){ const text=lessonSpeech(l); jobs.push({key:s.id+'/'+l.id,h:hash(text),chunks:chunks(text,'fr')}); } }
 // dialogues de l'anglais juridique : une voix par personnage
 const FEM=/^(Awa|Mrs\.|Ma[iî]tre Bamba|Salimata|Mrs |Mme)/;
@@ -33,6 +33,26 @@ for(const l of SUBJECTS.find(x=>x.id==='en').lessons) l.body.forEach((b,i)=>{ if
 const plain=s=>String(s).replace(/\[\[.+?\]\]/g,'').replace(/\*\*|\*/g,''), seen=new Set();
 for(const id of ['en','lit','lit2']){ const s=SUBJECTS.find(x=>x.id===id); if(s) s.cards.forEach(c=>{ const t=plain(c[0]), h=hash(t); if(seen.has(h)) return; seen.add(h);
   jobs.push({key:'cartes/'+h,h,card:true,chunks:[{lang:'enm',text:t,gap:0.25}]}); }); }
+// espace « Parler anglais » : chaque texte à écouter (data-say), un fichier par texte, rangé par empreinte
+// (audio/anglais/<empreinte>.mp3) : mots (mot + exemple), répliques et dialogues entiers (une voix par personnage :
+// Awa = lessac, autres femmes = amy, hommes = joe), phrases à répéter et dictées (amy), paires de prononciation (joe),
+// chapitres des mini-romans (narrateur ryan) et chacun de leurs paragraphes, cartes de révision (joe).
+const AN=new Set(), anJob=(t,chunks,o)=>{ const h=hash(String(t)); if(AN.has(h)) return; AN.add(h); jobs.push(Object.assign({key:'anglais/'+h,h,chunks},o||{})); };
+const one=(t,lang)=>sent(unmd(t)).map(x=>({lang,text:x}));
+for(const s of SUBJECTS.filter(x=>x.space==='anglais')){ const V=s.voices||{}, vo=w=>w==='Awa'?'enl':V[w]==='f'?'enf':'enm';
+  for(const l of s.lessons) for(const b of l.body){
+    if(b.envocab) b.envocab.forEach(([e,w,fr,ex])=>anJob(w+'. '+(ex||''),[{lang:'enm',text:w+'.',gap:0.5},...(ex?one(ex,'enm'):[])],{card:true}));
+    if(b.endialog){ const L=b.endialog.lines; L.forEach(x=>anJob(x[2],one(x[2],vo(x[0])),{card:true}));
+      anJob(L.map(x=>x[2]).join(' '),L.map(x=>({lang:vo(x[0]),text:x[2]})),{dialog:true}); }
+    if(b.repeat) b.repeat.forEach(x=>anJob(x[0],one(x[0],'enf'),{card:true}));
+    if(b.dictee) b.dictee.forEach(x=>anJob(x[0],one(x[0],'enf'),{card:true}));
+    if(b.pairs) b.pairs.forEach(pr=>pr.forEach(x=>anJob(x,[{lang:'enm',text:x,gap:0.25}],{card:true})));
+    if(b.enstory) b.enstory.forEach(p=>anJob(p[0],one(p[0],'enn')));
+    if(b.listen){ const ch=[]; l.body.forEach(bb=>{ if(bb.enstory) bb.enstory.forEach(p=>{one(p[0],'enn').forEach(x=>ch.push(x));ch[ch.length-1].gap=0.8;}); }); anJob(b.listen,ch); }
+  }
+  s.cards.forEach(c=>{ const t=plain(c[0]); anJob(t,[{lang:'enm',text:t,gap:0.25}],{card:true}); });
+}
+if(process.argv[3]==='anglais'){ const out=jobs.filter(j=>j.key.startsWith('anglais/')); jobs.length=0; jobs.push(...out); }
 if(process.argv[3]==='cartes'){ const out=jobs.filter(j=>j.card); jobs.length=0; jobs.push(...out); }
 fs.writeFileSync(process.argv[2],JSON.stringify(jobs));
 console.log(jobs.length,'fichiers', jobs.reduce((n,j)=>n+j.chunks.length,0),'morceaux', jobs.filter(j=>j.chunks.some(c=>c.lang==='ar')).length,'avec arabe');

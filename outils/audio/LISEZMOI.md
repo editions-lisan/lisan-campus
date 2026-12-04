@@ -13,3 +13,5 @@ Refaire les enregistrements :
 5. changer `VERSION` dans `site/sw.js`.
 
 Les paragraphes des textes de cours de l'anglais juridique (blocs `enstory`) sont enregistrés un par un (`audio/en/<leçon>~<bloc>-<n>.mp3`, voix `en_US-joe-medium`). Les mots des cartes de révision en anglais (anglais juridique et roman) sont aussi enregistrés, un fichier par mot (`audio/cartes/<empreinte>.mp3`, voix `en_US-joe-medium`) ; ils sont joués sans le lecteur du bas. Pour ne refaire que ceux-là : `node extract.js jobs.json cartes`, puis les étapes 4 et 5.
+
+Espace « Parler anglais » : chaque texte à écouter (mot et exemple, réplique, dialogue entier, phrase à répéter, dictée, paire de prononciation, paragraphe et chapitre des mini-romans, carte) a son fichier `audio/anglais/<empreinte>.mp3`, retrouvé par le site grâce à l'empreinte du texte. Voix : Awa `en_US-lessac-medium`, autres personnages féminins `en_US-amy-medium`, masculins `en_US-joe-medium`, narrateur des romans `en_US-ryan-medium`, phrases à répéter et dictées `en_US-amy-medium`. Pour ne refaire que ceux-là : `node extract.js jobs.json anglais`, puis les étapes 4 et 5 (ne fusionner que les clés `anglais/…`).

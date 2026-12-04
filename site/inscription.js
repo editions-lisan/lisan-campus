@@ -49,10 +49,15 @@ const PARCOURS = [
 const PARCOURS_LABEL = { etab: 'Établissement', etabAutre: 'Établissement (précision)', filiere: 'Filière', niveau: 'Niveau d’études', annee: 'Année universitaire', classe: 'Classe',
   ecole: 'Établissement scolaire', formation: 'Formation', metier: 'Profession', projet: 'Projet d’études', reprise: 'Reprise prévue', precision: 'Précision' };
 const SOURCES = ['Un enseignant ou un maître', 'Un livre des Éditions Lisân', 'Un ami ou la famille', 'WhatsApp', 'Facebook', 'Une recherche sur Google', 'Mon université', 'Autre'];
-const SPACE_CODE = { droit: 'DR', ia: 'IA', arabe: 'AR', coran: 'QR', islam: 'IS' };
+const SPACE_CODE = { droit: 'DR', ia: 'IA', arabe: 'AR', coran: 'QR', islam: 'IS', anglais: 'EN' };
 
 // Questions propres à chaque espace
 const QUESTIONS = {
+  anglais: [
+    { k: 'niveau', t: 'radio', l: 'Votre anglais aujourd’hui', req: 1, o: ['Je débute : je connais quelques mots', 'Je comprends un peu, mais je ne parle pas', 'Je me débrouille dans les situations simples', 'Je parle, mais je veux m’améliorer'] },
+    { k: 'objectif', t: 'radio', l: 'Pourquoi apprendre l’anglais ?', req: 1, o: ['Pour mes études', 'Pour mon travail', 'Pour voyager', 'Pour parler avec des anglophones', 'Pour un examen', 'Autre'] },
+    { k: 'besoin', t: 'radio', l: 'Ce que vous voulez surtout améliorer', req: 1, o: ['Comprendre l’anglais parlé', 'Parler et me faire comprendre', 'La prononciation', 'Le vocabulaire', 'La grammaire et l’écrit', 'Tout cela'] },
+  ],
   arabe: [
     { k: 'niveau', t: 'radio', l: 'Votre niveau en arabe', req: 1, o: ['Je débute : je ne lis pas encore l’arabe', 'Je lis un peu, lentement', 'Je lis et je comprends quelques phrases', 'Je parle déjà un peu arabe'] },
     { k: 'depart', t: 'radio', l: 'Par quel niveau voulez-vous commencer ?', req: 1, o: ['Niveau 0 · Je lis l’arabe !', 'Niveau 1 · Je parle arabe !', 'Niveau 2 · Je parle arabe !', 'Niveau 3 · Je parle arabe !', 'Je ne sais pas encore'] },

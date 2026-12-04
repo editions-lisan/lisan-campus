@@ -236,7 +236,7 @@
   // une écriture sans réponse du serveur au bout de 10 s (hors connexion) reste en file d'attente : on continue
   const within = (p, ms = 10000) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
   function numero(id) {                                  // numéro d'inscription stable : LC-2026-QR-4F7K2A
-    const code = { droit: 'DR', ia: 'IA', arabe: 'AR', coran: 'QR' }[id] || 'XX';
+    const code = { droit: 'DR', ia: 'IA', arabe: 'AR', coran: 'QR', anglais: 'EN' }[id] || 'XX';
     let h = 5381; for (const c of user.uid + id) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
     return `LC-${new Date().getFullYear()}-${code}-${h.toString(36).toUpperCase().padStart(6, '0').slice(-6)}`;
   }

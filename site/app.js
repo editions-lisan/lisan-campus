@@ -106,7 +106,7 @@ const spaceOf = s => s.space || 'droit';
 const lessonOff = s => (s.lessons.length > 1 && !/^Leçon\b/.test(s.lessons[0].title) && /^Leçon 1\b/.test(s.lessons[1].title)) ? 1 : 0;
 const lessonNum = (s, i) => i + 1 - lessonOff(s);
 const lessonPos = (s, i) => lessonOff(s) && i === 0 ? 'Introduction' : lessonNum(s, i) + ' / ' + (s.lessons.length - lessonOff(s));
-const EN_CARDS = new Set(['en', 'lit', 'lit2']); // parcours dont les cartes sont en anglais (anglais juridique, romans)
+const EN_CARDS = new Set(['en', 'lit', 'lit2', 'ang1', 'angr1', 'ang2', 'angr2', 'ang3', 'angr3']); // parcours dont les cartes sont en anglais (anglais juridique, romans, espace Anglais)
 const cardLang = s => s.lang === 'ar' ? 'ar' : (EN_CARDS.has(s.id) || s.lang === 'en' ? 'en' : 'fr');
 
 // ---------- les espaces
@@ -124,6 +124,11 @@ const SPACES = [
     intro: ['Ces quatre espaces accompagnent les livres des Éditions Lisân. Vous y écoutez les lettres, les syllabes, le vocabulaire et les dialogues de chaque leçon, vous vous entraînez avec les quiz et révisez avec les cartes.',
       'Le cours complet, les règles, les exercices écrits et leurs corrigés sont dans les livres : chaque leçon indique les pages correspondantes du livre et du cahier d’exercices.',
       'La voix arabe est celle de votre téléphone : vérifiez dans les **Paramètres** qu’elle est bien installée.'] },
+  { id: 'anglais', title: 'Parler anglais', eyebrow: 'Du débutant à l’intermédiaire', icon: '🗣️', color: 'h',
+    lead: 'Comprendre l’anglais qu’on entend, le parler et bien le prononcer : trois niveaux, des dialogues de la vie à Abidjan et un mini-roman après chaque niveau.',
+    intro: ['Trois niveaux pour passer de « hello » à une vraie conversation : **Premiers pas** (A1), **Se débrouiller** (A2) et **S’exprimer** (B1). Chaque leçon a ses mots à écouter, un dialogue, la grammaire expliquée en français, un point de prononciation, une dictée et un exercice corrigé.',
+      'On apprend en **parlant** : touchez 🎤 **Répéter**, dites la phrase, et le téléphone vous montre les mots bien ou mal prononcés. Dans chaque dialogue, vous pouvez **jouer le rôle** d’un personnage. Toutes les phrases sont enregistrées par des voix anglaises ; réglez la vitesse d’écoute dans les **Paramètres**.',
+      'Après chaque niveau, un **mini-roman** écrit avec les mots et la grammaire du niveau terminé : on lit, on écoute, on comprend une histoire entière en anglais.'] },
   { id: 'islam', title: 'Vivre l’islam en famille', eyebrow: 'Collection « Vivre l’islam en famille »', icon: '🕌', color: 'b',
     lead: 'L’enseignement islamique pour toute la famille, rite mâlikite : les récits de Mamie Kadi, les leçons, les versets et les hadiths, niveaux 1 et 2.',
     intro: ['Le compagnon des livres « Vivre l’islam en famille » : **niveau 1, l’Islâm** (je pratique ma religion) et **niveau 2, l’Îmân** (je crois et je comprends). Chaque séance part d’une histoire racontée par Mamie Kadi à la famille Traoré, conduit à une leçon et se termine par une pratique.',
@@ -571,10 +576,16 @@ function renderBlock(b, s) {
   // anglais juridique : illustration, vocabulaire à écouter, dialogue anglais avec traduction
   if (b.illus) return `<figure class="illus"><img src="img/${b.illus.includes('/') ? '' : 'en/'}${esc(b.illus)}.svg" alt="${esc(b.cap || '')}" width="640" height="320" loading="lazy" decoding="async">${b.cap ? `<figcaption>${esc(b.cap)}</figcaption>` : ''}</figure>`;
   if (b.envocab) return `<div class="envocab">${b.envocab.map(([e, w, fr, ex]) => `<button type="button" class="envw" data-say="${esc(w + '. ' + (ex || ''))}" data-lang="en"><span class="envw-e" aria-hidden="true">${e || ''}</span><span class="envw-t"><b>${esc(w)}</b><small>${esc(fr)}</small>${ex ? `<i>${esc(ex)}</i>` : ''}</span><span class="envw-p" aria-hidden="true">▶</span></button>`).join('')}</div>`;
-  if (b.endialog) { const L = b.endialog.lines, all = L.map(l => l[2]).join(' ');
-    return `<div class="dialog endialog"><p class="situ">${md(b.endialog.situation)}</p>
-      <div class="actions"><button type="button" class="btn small" data-say="${esc(all)}" data-lang="en">${ICON}Écouter tout le dialogue</button><button type="button" class="btn ghost small" data-trad="1" aria-pressed="false">Traduction</button></div>
-      ${L.map(([who, col, en, fr]) => `<div class="dl dl-e"><span class="who" style="color:${esc(col)}">${esc(who)}</span><button type="button" class="dl-en" data-say="${esc(en)}" data-lang="en">${esc(en)}</button><span class="fr">${md(fr)}</span></div>`).join('')}</div>`; }
+  if (b.endialog) { const L = b.endialog.lines, all = L.map(l => l[2]).join(' '), who = [...new Set(L.map(l => l[0]))];
+    // espace Anglais : l'élève peut jouer le rôle d'un personnage (oral.js) ; ses répliques sont cachées et se disent au micro
+    const roles = b.endialog.play ? `<div class="roles" role="group" aria-label="Jouer le dialogue"><span class="meta">Jouer le rôle de :</span>${who.map(w => `<button type="button" class="chip" data-role="${esc(w)}" aria-pressed="false">${esc(w)}</button>`).join('')}</div>` : '';
+    return `<div class="dialog endialog${b.endialog.play ? ' playable' : ''}"><p class="situ">${md(b.endialog.situation)}</p>
+      <div class="actions"><button type="button" class="btn small" data-say="${esc(all)}" data-lang="en">${ICON}Écouter tout le dialogue</button><button type="button" class="btn ghost small" data-trad="1" aria-pressed="false">Traduction</button></div>${roles}
+      ${L.map(([w, col, en, fr]) => `<div class="dl dl-e" data-who="${esc(w)}"><span class="who" style="color:${esc(col)}">${esc(w)}</span><button type="button" class="dl-en" data-say="${esc(en)}" data-lang="en">${esc(en)}</button><span class="fr">${md(fr)}</span></div>`).join('')}</div>`; }
+  // espace Anglais : écouter et répéter au micro, dictée, paires de sons (oral.js)
+  if (b.repeat) return `<div class="oral rep"><p class="meta">Écoutez ▶, puis touchez 🎤 et dites la phrase : les mots reconnus s’affichent en vert, ceux à retravailler en rouge.</p>${b.repeat.map(([en, fr]) => `<div class="rp" data-t="${esc(en)}"><div class="rp-l"><button type="button" class="dl-en" data-say="${esc(en)}" data-lang="en">${esc(en)}</button><span class="fr show">${md(fr)}</span></div><button type="button" class="btn small rp-mic" data-rep="1">🎤 Répéter</button><div class="rp-res" aria-live="polite"></div></div>`).join('')}</div>`;
+  if (b.dictee) return `<div class="oral dict"><p class="meta">Écoutez la phrase (autant de fois qu’il faut), écrivez-la, puis vérifiez.</p>${b.dictee.map(([en, fr], i) => `<div class="dt" data-t="${esc(en)}" data-fr="${esc(fr)}"><button type="button" class="btn small" data-say="${esc(en)}" data-lang="en">${ICON}Phrase ${i + 1}</button><input type="text" class="dt-in" aria-label="Phrase ${i + 1} : écrivez ce que vous entendez" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Écrivez ce que vous entendez"><button type="button" class="btn ghost small" data-dt="1">Vérifier</button><div class="dt-res" aria-live="polite"></div></div>`).join('')}</div>`;
+  if (b.pairs) return `<div class="pairs">${b.pairs.map(([a, c]) => `<span class="pair"><button type="button" class="say" data-say="${esc(a)}" data-lang="en">${esc(a)}</button><span aria-hidden="true">/</span><button type="button" class="say" data-say="${esc(c)}" data-lang="en">${esc(c)}</button></span>`).join('')}</div>`;
   // romans en anglais : écoute du chapitre entier (voix enregistrées) et récit avec traduction à afficher
   if (b.listen) return `<div class="actions"><button type="button" class="btn small" data-say="${esc(b.listen)}" data-lang="en">${ICON}${esc(b.label || 'Écouter le chapitre')}</button></div>`;
   if (b.enstory) return `<div class="dialog enstory"><div class="actions"><button type="button" class="btn ghost small" data-trad="1" aria-pressed="false">Traduction</button></div>${b.enstory.map(([en, fr]) => `<div class="sp"><button type="button" class="dl-en sp-en" data-say="${esc(en)}" data-lang="en">${md(en)}</button><span class="fr">${md(fr)}</span></div>`).join('')}</div>`;
@@ -763,11 +774,11 @@ function viewHome() {
   const hero = `<div class="home-hero">${ROSETTE}<section class="hero">
       <span class="eyebrow hz" style="--hd:.05s">Éditions Lisân · la langue qui ouvre les portes</span>
       <h1>${words('Apprendre, réviser et', 0)} <em>${words('se', 3)}</em> <span class="nw"><em>${words('former', 4)}</em>${words(',', 5)}</span> ${words('à son rythme', 6)}</h1>
-      <p class="lead hz" style="--hd:.85s">L’arabe du niveau 0 au niveau 3, la lecture du Coran, la Licence 1 Droit et une formation à l’intelligence artificielle : des leçons courtes, la voix pour écouter, des quiz corrigés et des cartes de révision, sur téléphone et même hors connexion.</p>
+      <p class="lead hz" style="--hd:.85s">L’arabe du niveau 0 au niveau 3, l’anglais parlé, la lecture du Coran, la Licence 1 Droit et une formation à l’intelligence artificielle : des leçons courtes, la voix pour écouter, des quiz corrigés et des cartes de révision, sur téléphone et même hors connexion.</p>
       <div class="hero-cta hz" style="--hd:1.05s"><button type="button" class="btn" data-scrollto="espaces">Choisir un espace</button><a class="btn ghost" href="#apropos">Découvrir Lisân</a></div>
     </section>${heroVideo(!fresh)}</div>`;
   const campus = `<div class="campus">${campusTop()}${campusResume()}${campusQuests()}${campusPath()}${campusLeague()}${campusShortcuts()}</div>`;
-  const spaces = `<div class="sec-h" id="espaces"><span class="orn" aria-hidden="true">${ORN}</span><h2>Les cinq espaces</h2><p>Choisissez votre espace : la première leçon de chaque espace est en accès libre.</p></div>
+  const spaces = `<div class="sec-h" id="espaces"><span class="orn" aria-hidden="true">${ORN}</span><h2>Les six espaces</h2><p>Choisissez votre espace : la première leçon de chaque espace est en accès libre.</p></div>
     <section class="spaces">${SPACES.map(sp => { const p = spaceProgress(sp);
       const ins = A && A.user() ? (A.enrolled(sp.id) ? '<span class="tag ok">Inscrit</span>' : '<span class="tag">Non inscrit</span>') : '';
       return `<a class="spacecard c-${sp.color}" href="#espace-${sp.id}"><span class="sp-icon" aria-hidden="true">${sp.icon}</span>
@@ -785,7 +796,7 @@ function viewHome() {
       return h ? `<a class="book" href="#${h}">${inner}</a>` : `<div class="book">${inner}</div>`; }).join('')}</section>`;
   if (fresh) return `${hero}${kpis}${newsAsk()}${campus}${spaces}${steps}${actusHome()}${guideHome()}${books}`;
   return `${newsAsk()}${campus}${spaces}${actusHome()}${guideHome()}${books}
-    <div class="sec-h"><span class="orn" aria-hidden="true">${ORN}</span><h2>Lisân Campus en une minute</h2><p>Les livres des Éditions Lisân, les cinq espaces, les outils pour apprendre, la bibliothèque et les certificats.</p></div>
+    <div class="sec-h"><span class="orn" aria-hidden="true">${ORN}</span><h2>Lisân Campus en une minute</h2><p>Les livres des Éditions Lisân, les six espaces, les outils pour apprendre, la bibliothèque et les certificats.</p></div>
     ${hero}${kpis}`;
 }
 // ---------- navigateur intégré à une application (Facebook, Instagram, TikTok…) : Google y refuse la connexion ;
@@ -926,7 +937,7 @@ function heroVideo(noAuto) {
   const auto = !noAuto && heroAuto();
   return `<section class="hero-video" aria-label="Présentation de Lisân Campus en vidéo"><div class="hv-frame">
     <video id="hv" ${auto ? 'autoplay preload="auto"' : 'preload="none"'} muted loop playsinline poster="media/poster.webp" disablepictureinpicture
-      aria-label="Lisân Campus en une minute : les livres des Éditions Lisân, les cinq espaces, les outils pour apprendre, la bibliothèque et les certificats">
+      aria-label="Lisân Campus en une minute : les livres des Éditions Lisân, les six espaces, les outils pour apprendre, la bibliothèque et les certificats">
       <source src="media/campus-720.mp4" type="video/mp4" media="(min-width: 700px)"><source src="media/campus-720.webm" type="video/webm" media="(min-width: 700px)">
       <source src="media/campus-480.mp4" type="video/mp4"><source src="media/campus-480.webm" type="video/webm"></video>
     <div class="hv-ctrl"><button type="button" class="hv-btn hv-snd" id="hv-snd" aria-label="Activer le son" aria-pressed="false">${HV_ICON.mute}<span>Son</span></button>
@@ -1070,7 +1081,7 @@ function viewLibrary(tab = 'tout') {
   const A = AUTH(), u = A && A.user();
   if (u && !libAdmin() && typeof probeAdmin === 'function') setTimeout(() => probeAdmin(() => { if (/^#bibliotheque/.test(location.hash)) route(); }), 0);
   const LEAD = {
-    tout: 'Les livres de la collection, avec le livre de l’élève et le cahier d’exercices, à lire en ligne sur le site, les documents des cours de droit et les textes officiels, à lire ou à télécharger en PDF. Le livret du maître est réservé aux enseignants et aux animateurs.',
+    tout: 'Les livres de la collection, avec le livre de l’élève et le cahier d’exercices, à lire en ligne sur le site, les documents des cours de droit, les livres « Parler anglais » et les textes officiels, à lire ou à télécharger en PDF. Le livret du maître est réservé aux enseignants et aux animateurs.',
     lisan: 'Les ressources conçues par les Éditions Lisân : les livres de la collection, à lire en ligne, et les documents des cours, rédigés à partir des leçons du Campus, à lire ou à télécharger.',
     textes: 'Les textes officiels en vigueur, à lire ou à télécharger : chaque document indique sa date de mise à jour et, quand un texte a changé, ce qui est encore applicable.',
     conseils: 'Des ouvrages de référence recommandés aux étudiants. Ils sont protégés par le droit d’auteur et ne se téléchargent pas ici : empruntez-les à la bibliothèque de votre université ou procurez-les auprès de l’éditeur ou d’une librairie.' };
@@ -1466,11 +1477,12 @@ function viewAccount() {
 const PAGES = {
   apropos: { title: 'À propos', body: [
     { p: '**Lisân Campus** est le site d’apprentissage des **Éditions Lisân**, maison d’édition fondée à Abidjan par **Mouhamadou CISSEMA**, enseignant et auteur de méthodes. Sa devise : « la langue qui ouvre les portes ».' },
-    { h: 'Cinq espaces' },
+    { h: 'Six espaces' },
     { ul: ['**Droit · Licence 1** : les matières de la première année de droit, pour tous les étudiants en droit.',
       '**Formation à l’IA avec Claude** : comprendre l’intelligence artificielle et s’en servir avec méthode et prudence, dans toutes les disciplines.',
       '**Vivre l’islam en famille** : l’enseignement islamique pour toute la famille, compagnon des livres (niveaux 1 et 2).',
       '**Apprendre l’arabe** : les compagnons des livres « Je lis l’arabe ! » (niveau 0) et « Je parle arabe ! » (niveaux 1 à 3).',
+      '**Parler anglais** : trois niveaux pour comprendre l’anglais oral, le parler et bien le prononcer, avec un mini-roman après chaque niveau.',
       '**Lire le Coran pas à pas** : les compagnons des livres (niveau 1 : la lecture ; niveau 2 : le tajwîd), avec la récitation lente d’al-Ḥouṣarî.'] },
     { h: 'Comment utiliser le Campus' },
     { ol: ['Choisissez un espace sur la page d’accueil, puis un parcours.', 'Lisez ou écoutez chaque leçon, réussissez son mini-exercice, puis marquez-la comme terminée.', 'Révisez avec les cartes et « Mes révisions », puis passez l’évaluation du certificat.',
@@ -1478,7 +1490,7 @@ const PAGES = {
     { box: 'Les contenus de droit résument des cours et des textes publics : vérifiez toujours avec vos enseignants.', title: 'À savoir', kind: 'marge' },
   ] },
   confidentialite: { title: 'Politique de confidentialité', body: [
-    { p: '*Dernière mise à jour : 27 novembre 2026.*' },
+    { p: '*Dernière mise à jour : 4 décembre 2026.*' },
     { p: 'Les Éditions Lisân attachent une grande importance à la protection de vos données personnelles, conformément à la **loi ivoirienne n° 2013-450 du 19 juin 2013** relative à la protection des données à caractère personnel.' },
     { h: '1. Responsable du traitement' },
     { p: 'Éditions Lisân, représentées par Mouhamadou CISSEMA, Abidjan, Côte d’Ivoire. Contact : la page [Contact](#contact) du site.' },
@@ -1490,6 +1502,7 @@ const PAGES = {
       '**Si vous envoyez une suggestion** : son texte, son type et la leçon concernée, enregistrés avec votre fiche pour que nous puissions vous répondre.',
       '**Si vous choisissez d’apparaître dans le classement de la semaine** (facultatif, désactivé par défaut) : le nom affiché que vous choisissez (par défaut votre prénom et l’initiale de votre nom), vos points d’expérience de la semaine et au total, votre série de jours d’étude et les espaces où vous êtes inscrit. Ces informations sont visibles par les **élèves connectés** à Lisân Campus, pour encourager chacun ; aucune autre donnée n’est montrée. Vous pouvez quitter le classement à tout moment depuis sa page : votre ligne est alors effacée.',
       '**Si vous activez les rappels d’étude** : l’heure choisie et le jour de votre dernière étude restent **sur votre appareil** (le téléphone affiche lui-même le rappel) ; le rappel ajouté à votre agenda est un fichier que vous enregistrez vous-même. Rien n’est transmis aux Éditions Lisân.',
+      '**Si vous utilisez le micro** dans l’espace Anglais (exercices « Répéter » et « Jouer le dialogue ») : votre navigateur vous demande d’abord l’autorisation d’utiliser le micro. Ce que vous dites est transcrit par le **service de reconnaissance vocale de votre navigateur** (celui de Google pour Chrome, d’Apple pour Safari) ; le texte reconnu est comparé à la phrase attendue **sur votre appareil**. Lisân Campus ne reçoit, n’enregistre et ne conserve **ni votre voix, ni ce texte**. Les réponses écrites des dictées restent elles aussi sur votre appareil.',
       '**Si vous donnez votre avis** à la fin d’un parcours ou d’un espace : votre note (de 1 à 5 étoiles), vos impressions et vos suggestions d’amélioration, enregistrées avec votre fiche. Elles servent à améliorer les cours ; la note n’a aucune incidence sur le certificat.',
       '**Qui y a accès** : seuls les Éditions Lisân, administrateur du site, consultent les comptes, les fiches d’inscription et la progression enregistrée dans les comptes (leçons terminées, résultats aux évaluations, temps d’étude), pour gérer les inscriptions, suivre et encourager les élèves et les contacter au sujet de leurs cours.',
       '**Si vous nous écrivez** par le formulaire de contact : votre nom, votre adresse e-mail et votre message, uniquement pour vous répondre.'] },
@@ -1498,7 +1511,8 @@ const PAGES = {
     { h: '3. Les prestataires' },
     { ul: ['**Cloudflare** (hébergement du site).',
       '**Google** : connexion avec un compte Google, stockage des comptes et des messages du formulaire de contact (Firebase, serveurs situés en Europe). Les polices de caractères sont hébergées sur le site lui-même.',
-      '**everyayah.com** : diffusion des récitations du Coran ; votre navigateur s’y connecte quand vous écoutez un verset.'] },
+      '**everyayah.com** : diffusion des récitations du Coran ; votre navigateur s’y connecte quand vous écoutez un verset.',
+      '**Le service de reconnaissance vocale de votre navigateur** (Google ou Apple) : seulement quand vous touchez 🎤 dans l’espace Anglais, selon les conditions de ce service.'] },
     { p: 'Ces prestataires peuvent traiter des données hors de Côte d’Ivoire. La voix de lecture est celle de votre appareil : les textes lus ne nous sont pas envoyés.' },
     { h: '4. Durée de conservation' },
     { p: 'Les données de compte sont conservées tant que votre compte existe : elles sont effacées dès que vous supprimez votre compte. Les messages du formulaire de contact sont conservés le temps nécessaire pour y répondre.' },
