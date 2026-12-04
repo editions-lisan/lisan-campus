@@ -63,7 +63,7 @@ const HABIBA = { civilite: 'Madame', prenom: 'Habiba', nom: 'ZABRE', naissance: 
   await shot(p, 's_apprendre', '#apprendre-droit', { scroll: '.pu-d[open]' });
   await shot(p, 's_lecon', '#l-intro.' + await p.evaluate(() => SUBJECTS.find(x => x.id === 'intro').lessons[4].id));
   await shot(p, 's_arabe', '#l-a0.l6');
-  await shot(p, 's_coran', '#l-qr2.t4');
+  await shot(p, 's_coran', '#mushaf-2.255', { wait: 3500, scroll: '#ay-255' });
   await shot(p, 's_islam', '#l-is1.' + await p.evaluate(() => SUBJECTS.find(x => x.id === 'is1').lessons[5].id));
   await shot(p, 's_droit', '#espace-droit', { scroll: '.duo, .subjects, .sub-list, .sec-h' });
   await shot(p, 's_actus', '#actu-' + await p.evaluate(() => window.ACTUS.items[0].id));

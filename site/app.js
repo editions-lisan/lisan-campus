@@ -978,7 +978,7 @@ function viewSpace(sp) {
     ${reg}
     ${libLink(sp.id)}
     ${certPanelSpace(sp)}</aside>
-    <div class="duo-main">${sp.id === 'droit' ? droitRevisions() : ''}<section class="subjects">${ss.map(card).join('')}</section></div></div>`;
+    <div class="duo-main">${sp.id === 'droit' ? droitRevisions() : ''}${sp.id === 'coran' && typeof mushafCard === 'function' ? mushafCard() : ''}<section class="subjects">${ss.map(card).join('')}</section></div></div>`;
 }
 // ---------- bibliothèque : les livres des Éditions Lisân (élève, maître, exercices) et les documents de cours.
 // Lecture et téléchargement après connexion et inscription à l’espace du livre (comme les leçons) ; sans connexion
@@ -1162,6 +1162,7 @@ function viewLesson(found) {
       ${noVoice}${(s.lang === 'ar' && !s.noVoice) || (!s.noLessonVoice && /\[\[/.test(text)) ? noAr : ''}${s.noVoice ? noAudio : ''}
       ${!s.noLessonVoice && s.id !== 'en' ? `<div class="actions"><button type="button" class="btn ghost small" data-say="${esc(text)}" data-lang="fr">${ICON}Écouter la leçon <small>· ${mins} min</small></button></div><p class="meta listen-tip">▶ à côté d’un titre : écouter à partir de là. Pendant l’écoute, touchez un paragraphe pour y aller ; l’écoute continue si vous changez de page.</p>` : ''}
       ${l.body.map((b, bi) => renderBlock(b, s).replace(/^(\s*<[a-zA-Z][\w-]*)/, `$1 data-bi="${bi}"`)).join('')}
+      ${typeof mushafLessonLinks === 'function' ? mushafLessonLinks(s, l) : ''}
       ${viewMini(key)}
       <div class="lesson-foot">
         <button type="button" class="btn done-toggle" data-done="${key}" data-need="${needFor(l)}" aria-pressed="${d}">${d ? '✓ Leçon terminée' : 'Marquer comme terminée'}</button>
@@ -1483,7 +1484,7 @@ const PAGES = {
       '**Vivre l’islam en famille** : l’enseignement islamique pour toute la famille, compagnon des livres (niveaux 1 et 2).',
       '**Apprendre l’arabe** : les compagnons des livres « Je lis l’arabe ! » (niveau 0) et « Je parle arabe ! » (niveaux 1 à 3).',
       '**Parler anglais** : trois niveaux pour comprendre l’anglais oral, le parler et bien le prononcer, avec un mini-roman après chaque niveau.',
-      '**Lire le Coran pas à pas** : les compagnons des livres (niveau 1 : la lecture ; niveau 2 : le tajwîd), avec la récitation lente d’al-Ḥouṣarî.'] },
+      '**Lire le Coran pas à pas** : les compagnons des livres (niveau 1 : la lecture ; niveau 2 : le tajwîd), avec la récitation lente d’al-Ḥouṣarî, et le **Mouss-haf en couleurs** : le Coran entier, chaque règle du tajwîd dans sa couleur, chaque verset à écouter et à réciter au micro.'] },
     { h: 'Comment utiliser le Campus' },
     { ol: ['Choisissez un espace sur la page d’accueil, puis un parcours.', 'Lisez ou écoutez chaque leçon, réussissez son mini-exercice, puis marquez-la comme terminée.', 'Révisez avec les cartes et « Mes révisions », puis passez l’évaluation du certificat.',
       'Installez l’application depuis les **Paramètres** pour l’utiliser hors connexion.'] },
@@ -1503,6 +1504,7 @@ const PAGES = {
       '**Si vous choisissez d’apparaître dans le classement de la semaine** (facultatif, désactivé par défaut) : le nom affiché que vous choisissez (par défaut votre prénom et l’initiale de votre nom), vos points d’expérience de la semaine et au total, votre série de jours d’étude et les espaces où vous êtes inscrit. Ces informations sont visibles par les **élèves connectés** à Lisân Campus, pour encourager chacun ; aucune autre donnée n’est montrée. Vous pouvez quitter le classement à tout moment depuis sa page : votre ligne est alors effacée.',
       '**Si vous activez les rappels d’étude** : l’heure choisie et le jour de votre dernière étude restent **sur votre appareil** (le téléphone affiche lui-même le rappel) ; le rappel ajouté à votre agenda est un fichier que vous enregistrez vous-même. Rien n’est transmis aux Éditions Lisân.',
       '**Si vous utilisez le micro** dans l’espace Anglais (exercices « Répéter » et « Jouer le dialogue ») : votre navigateur vous demande d’abord l’autorisation d’utiliser le micro. Ce que vous dites est transcrit par le **service de reconnaissance vocale de votre navigateur** (celui de Google pour Chrome, d’Apple pour Safari) ; le texte reconnu est comparé à la phrase attendue **sur votre appareil**. Lisân Campus ne reçoit, n’enregistre et ne conserve **ni votre voix, ni ce texte**. Les réponses écrites des dictées restent elles aussi sur votre appareil.',
+      '**Si vous récitez au micro dans le Mouss-haf en couleurs** (bouton « Réciter ») : votre récitation est transcrite de la même façon par le service de reconnaissance vocale de votre navigateur, puis comparée au verset **sur votre appareil**. Pour estimer votre rythme, le site mesure aussi, sur l’appareil, le temps pendant lequel vous récitez, et garde votre récitation **en mémoire, le temps de la page**, pour que vous puissiez la réécouter : elle n’est jamais envoyée ni conservée, et disparaît quand vous quittez la page. Seule la liste des versets récités sans faute est gardée, sur votre appareil.',
       '**Si vous donnez votre avis** à la fin d’un parcours ou d’un espace : votre note (de 1 à 5 étoiles), vos impressions et vos suggestions d’amélioration, enregistrées avec votre fiche. Elles servent à améliorer les cours ; la note n’a aucune incidence sur le certificat.',
       '**Qui y a accès** : seuls les Éditions Lisân, administrateur du site, consultent les comptes, les fiches d’inscription et la progression enregistrée dans les comptes (leçons terminées, résultats aux évaluations, temps d’étude), pour gérer les inscriptions, suivre et encourager les élèves et les contacter au sujet de leurs cours.',
       '**Si vous nous écrivez** par le formulaire de contact : votre nom, votre adresse e-mail et votre message, uniquement pour vous répondre.'] },
@@ -1546,6 +1548,7 @@ const PAGES = {
     { h: 'Crédits' },
     { ul: ['Polices : Literata, Atkinson Hyperlegible et Noto Sans (licence SIL Open Font) ; **Lisan Naskh**, dérivée de Noto Naskh Arabic, avec le code couleur des voyelles des Éditions Lisân (licence SIL Open Font).',
       'Récitations du Coran : cheikh Maḥmoûd Khalîl al-Ḥouṣarî, lecture d’enseignement (al-mou‘allim), diffusées par everyayah.com ; mots du Coran prononcés seuls : audio mot à mot de Quran.com (audio.qurancdn.com) ; dans « Lire le Coran pas à pas 2 », chaque mot est un extrait de la récitation d’al-Ḥouṣarî, calé lettre par lettre (modèle de reconnaissance de la parole Omnilingual ASR de Meta, licence Apache 2.0) et lu comme la leçon le demande. Police coranique Amiri Quran (projet Amiri, licence SIL OFL).',
+      'Mouss-haf en couleurs : texte coranique de Tanzil, tanzil.net (écriture ‘outhmânî, version 1.0.2, licence Creative Commons Attribution 3.0, recopié sans aucun changement) ; repérage des règles du tajwîd : projet quran-tajweed, github.com/cpfair/quran-tajweed (licence Creative Commons Attribution 4.0) ; les couleurs, les explications des règles et la vérification de la récitation sont des Éditions Lisân.',
       'Voix de lecture : la synthèse vocale de votre appareil.',
       'Pictogrammes : Fluent Emoji de Microsoft et, pour les drapeaux, flag-icons (licence MIT ; textes des licences dans le fichier emoji/LICENCES.txt du site).',
       'Export des listes au format Excel : SheetJS (licence Apache 2.0) ; codes QR des certificats : qrcode-generator de Kazuhiko Arase (licence MIT).',
@@ -1619,6 +1622,7 @@ function route() {
   else if (h === 'guide') { html = viewGuide(); after = bindGuide; }
   else if (h === 'actualites') { html = viewActus(); after = bindActus; }
   else if (h.startsWith('actu-')) { const id = h.slice(5); html = viewActu(id); after = actuFind(id) ? bindActu : bindActus; }
+  else if (typeof isMushafRoute === 'function' && isMushafRoute(h)) { html = viewMushaf(h); after = () => bindMushaf(h); }
   else { html = viewHome(); after = () => { bindHeroVideo(); bindGuide(); }; }
   V.innerHTML = html;
   V.classList.remove('enter', 'leave'); void V.offsetWidth; if (V.firstElementChild && !V.querySelector('.home-hero')) V.classList.add('enter');
@@ -1755,6 +1759,7 @@ function renderDrawer() {
       ${SPACES.map(sp => item('espace-' + sp.id, sp.icon, sp.title)).join('')}
       <div class="dr-sec">Outils</div>
       ${item('bibliotheque', '📚', 'Bibliothèque')}
+      ${typeof viewMushaf === 'function' ? item('mushaf', '📖', 'Le Mouss-haf en couleurs') : ''}
       ${item('revisions', '🔁', 'Mes révisions' + (revDue().length ? ` (${revDue().length})` : ''))}
       ${typeof viewBoard === 'function' ? item('classement', '🏆', 'Classement de la semaine') : ''}
       ${item('recherche', '🔍', 'Rechercher dans les leçons')}
