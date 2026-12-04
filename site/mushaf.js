@@ -207,7 +207,7 @@
     stopPlay(); P.w = true; document.querySelectorAll('.w.on').forEach(x => x.classList.remove('on')); if (el) { el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1400); }
     au.src = WBW(s, a, w); au.play().catch(() => {});
   }
-  window.addEventListener('hashchange', () => { stopPlay(); stopRec(true); closePop(); });
+  window.addEventListener('hashchange', () => { stopPlay(); stopRec(true); closePop(); if (SELF) try { SELF.mr.stop(); } catch (x) {} });
 
   // ---------- fiche d'une règle (lettre colorée touchée)
   function closePop() { const p = document.getElementById('tjpop'); if (p) p.hidden = true; }
@@ -246,13 +246,9 @@
   }
   let REC = null;   // récitation en cours
   function stopRec(silent) {
-    if (!REC) return; const r = REC; REC = null;
+    if (!REC) return; const r = REC; REC = null; clearTimeout(r.auto);
     try { r.sr && r.sr.abort(); } catch (x) {}
-    clearInterval(r.iv);
-    const end = () => { try { r.stream && r.stream.getTracks().forEach(t => t.stop()); } catch (x) {} try { r.ctx && r.ctx.close(); } catch (x) {} if (!silent && r.done) r.done(); };
-    // l'enregistrement rend ses derniers morceaux à l'arrêt : le bilan attend qu'il soit complet (1,5 s au plus)
-    if (r.mr && r.mr.state !== 'inactive') { let once = false; const go = () => { if (!once) { once = true; end(); } }; r.mr.onstop = go; setTimeout(go, 1500); try { r.mr.stop(); } catch (x) { go(); } }
-    else end();
+    if (!silent && r.done) r.done();
   }
   function recPanel(ay) { let p = ay.querySelector('.rec'); if (!p) { p = document.createElement('div'); p.className = 'rec'; p.setAttribute('aria-live', 'polite'); ay.appendChild(p); } return p; }
   function startRec(ay) {
@@ -265,49 +261,63 @@
       panel.innerHTML = `<p class="notice">Votre navigateur ne sait pas reconnaître la voix. Ouvrez le site dans <b>Chrome</b> (Android, ordinateur) ou <b>Safari</b> (iPhone, avec la dictée activée) pour faire vérifier votre récitation. En attendant, écoutez al-Ḥouṣarî ▶ puis récitez à voix haute.</p>`;
       return;
     }
-    const r = { s, a, words, text, ann, heard: '', keep: '', rms: [], t0: Date.now(), chunks: [], restarts: 0, stopped: false };
+    const r = { s, a, words, text, ann, heard: '', keep: '', t0: Date.now(), speech: 0, restarts: 0, stopped: false, langs: ['ar-SA', 'ar-EG', 'ar'] };
     REC = r;
-    panel.innerHTML = `<div class="rec-live"><span class="rec-dot" aria-hidden="true"></span><b>Je vous écoute…</b> Récitez le verset ; les mots reconnus passent au vert.<button type="button" class="btn small" data-mstop>■ J’ai terminé</button></div><p class="meta rec-heard" dir="rtl" lang="ar"></p>`;
+    panel.innerHTML = `<div class="rec-live"><span class="rec-dot" aria-hidden="true"></span><b class="rec-st">Ouverture du micro…</b> <span class="rec-tip">Attendez « Je vous écoute », puis récitez le verset : les mots reconnus passent au vert.</span><button type="button" class="btn small" data-mstop>■ J’ai terminé</button></div><p class="meta rec-heard" dir="rtl" lang="ar"></p>`;
     const live = () => { const m = matchAr(words, r.heard, s + ':' + a); wEls.forEach((x, i) => x.classList.toggle('w-ok', m.ok[i]));
       const h = panel.querySelector('.rec-heard'); if (h) h.textContent = r.heard.trim();
       if (m.score >= 0.999 && !r.auto) r.auto = setTimeout(() => finish(), 1300); return m; };
-    const finish = () => { if (REC !== r || r.stopped) return; r.stopped = true; r.done = () => report(ay, r); stopRec(false); };
+    const finish = () => { if (REC !== r || r.stopped) return; r.stopped = true; if (r.sp0) { r.speech += Date.now() - r.sp0; r.sp0 = 0; } r.done = () => report(ay, r); stopRec(false); };
     r.finish = finish;
-    // mesure du temps réellement récité (niveau sonore, sur l'appareil) et enregistrement pour se réécouter
-    const meter = stream => { r.stream = stream;
-      try { const C = window.AudioContext || window.webkitAudioContext; r.ctx = new C(); const src = r.ctx.createMediaStreamSource(stream), an = r.ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
-        const buf = new Float32Array(an.fftSize);
-        r.iv = setInterval(() => { an.getFloatTimeDomainData(buf); let q = 0; for (let i = 0; i < buf.length; i++) q += buf[i] * buf[i]; if (r.rms.length < 4000) r.rms.push(Math.sqrt(q / buf.length)); }, 50);
-      } catch (x) {}
-      try { if (window.MediaRecorder) { r.mr = new MediaRecorder(stream); r.mr.ondataavailable = ev => { if (ev.data && ev.data.size) r.chunks.push(ev.data); }; r.mr.start(); } } catch (x) {}
-    };
+    // la reconnaissance vocale garde le micro pour elle seule (sur Android, un second accès au micro la rend sourde) ;
+    // le temps récité se mesure par ses propres signaux : début et fin de parole, premier et dernier mot reconnus
     const startSR = () => {
-      const sr = new SRC(); r.sr = sr; sr.lang = 'ar-SA'; sr.continuous = true; sr.interimResults = true; sr.maxAlternatives = 1;
+      const sr = new SRC(); r.sr = sr; sr.lang = r.langs[0]; sr.continuous = true; sr.interimResults = true; sr.maxAlternatives = 1;
+      sr.onaudiostart = () => { const b = panel.querySelector('.rec-st'); if (b) b.textContent = 'Je vous écoute…'; };
+      sr.onspeechstart = () => { r.sp0 = Date.now(); };
+      sr.onspeechend = () => { if (r.sp0) { r.speech += Date.now() - r.sp0; r.sp0 = 0; } };
       sr.onresult = ev => { let fin = '', inter = ''; for (let i = 0; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += ' ' + t; else inter += ' ' + t; }
+        const now = Date.now(); if (!r.first) r.first = now; r.last = now;
         r.heard = (r.prev || '') + fin + ' ' + inter; r.keep = (r.prev || '') + fin; live(); };
       sr.onerror = ev => { r.err = ev.error;
-        if (ev.error === 'audio-capture' && r.stream && !r.retry) { r.retry = true; try { r.stream.getTracks().forEach(t => t.stop()); } catch (x) {} clearInterval(r.iv); r.stream = null; r.mr = null; r.nometer = true; setTimeout(() => { if (REC === r) startSR(); }, 150); return; }
-        if (['not-allowed', 'service-not-allowed', 'audio-capture', 'network'].includes(ev.error)) { r.stopped = true; r.done = () => report(ay, r); stopRec(false); } };
-      sr.onend = () => { if (REC !== r || r.stopped) return; r.prev = r.keep || r.prev || '';
+        if (ev.error === 'language-not-supported' && r.langs.length > 1) { r.langs.shift(); r.relang = true; return; }
+        if (['not-allowed', 'service-not-allowed', 'audio-capture', 'network', 'language-not-supported'].includes(ev.error)) { r.stopped = true; r.done = () => report(ay, r); stopRec(false); } };
+      sr.onend = () => { if (REC !== r || r.stopped) return; if (r.sp0) { r.speech += Date.now() - r.sp0; r.sp0 = 0; } r.prev = r.keep || r.prev || '';
+        if (r.relang) { r.relang = false; startSR(); return; }
         // sur Android, l'écoute s'arrête après un silence : elle reprend tant que l'élève n'a pas fini (2 minutes au plus)
-        if (Date.now() - r.t0 < 120000 && r.restarts < 12) { r.restarts++; try { sr.start(); } catch (x) { finish(); } } else finish(); };
+        if (Date.now() - r.t0 < 120000 && r.restarts < 15) { r.restarts++; try { sr.start(); } catch (x) { finish(); } } else finish(); };
       try { sr.start(); } catch (x) { finish(); }
     };
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
-      .then(st => { if (REC !== r) { st.getTracks().forEach(t => t.stop()); return; } meter(st); startSR(); }).catch(() => { r.nometer = true; if (REC === r) startSR(); });
-    else { r.nometer = true; startSR(); }
+    startSR();
+  }
+  // s'enregistrer pour se réécouter (sans reconnaissance de la voix : le micro est alors libre)
+  let SELF = null;
+  function selfRec(btn) {
+    const ay = btn.closest('.ay');
+    if (SELF) { const x = SELF; SELF = null; try { x.mr.stop(); } catch (er) {} return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { btn.textContent = 'Enregistrement impossible sur ce navigateur'; return; }
+    stopPlay();
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(st => {
+      const mr = new MediaRecorder(st), ch = []; SELF = { mr, st };
+      mr.ondataavailable = ev => { if (ev.data && ev.data.size) ch.push(ev.data); };
+      mr.onstop = () => { st.getTracks().forEach(t => t.stop()); SELF = null; if (ay._url) try { URL.revokeObjectURL(ay._url); } catch (er) {}
+        ay._url = ch.length ? URL.createObjectURL(new Blob(ch, { type: mr.mimeType || 'audio/webm' })) : '';
+        btn.textContent = '⏺ M’enregistrer à nouveau'; btn.classList.remove('listening');
+        const pl = ay.querySelector('[data-myrec]'); if (pl) pl.hidden = !ay._url; };
+      mr.start(); btn.textContent = '■ Arrêter l’enregistrement'; btn.classList.add('listening');
+    }).catch(() => { btn.textContent = 'Le micro n’est pas autorisé'; });
   }
   function report(ay, r) {
     const panel = recPanel(ay), wEls = [...ay.querySelectorAll('.ayt .w')];
     ay.classList.remove('reciting');
-    const ERR = { 'not-allowed': 'Le micro n’est pas autorisé : autorisez-le pour ce site dans votre navigateur, puis réessayez.', 'service-not-allowed': 'La reconnaissance de la voix n’est pas autorisée sur cet appareil (sur iPhone, activez la dictée dans Réglages > Général > Clavier).', 'audio-capture': 'Aucun micro n’a été trouvé.', network: 'La reconnaissance de la voix a besoin d’Internet.' };
+    const ERR = { 'language-not-supported': 'La reconnaissance de la voix de cet appareil ne connaît pas l’arabe. Sur Android, ouvrez l’application Google › Paramètres › Voix › Langues et ajoutez l’arabe, puis réessayez.', 'not-allowed': 'Le micro n’est pas autorisé : autorisez-le pour ce site dans votre navigateur, puis réessayez.', 'service-not-allowed': 'La reconnaissance de la voix n’est pas autorisée sur cet appareil (sur iPhone, activez la dictée dans Réglages > Général > Clavier).', 'audio-capture': 'Aucun micro n’a été trouvé.', network: 'La reconnaissance de la voix a besoin d’Internet.' };
     if (r.err && ERR[r.err] && !(r.keep || r.heard || '').trim()) { panel.innerHTML = `<p class="notice">${ERR[r.err]}</p>`; return; }
     const heard = (r.heard || r.keep || '').trim();
-    if (!heard) { panel.innerHTML = '<p class="notice">Je n’ai rien entendu : touchez 🎤 Réciter et commencez juste après, d’une voix claire.</p>'; return; }
+    if (!heard) { panel.innerHTML = `<p class="notice">Je n’ai rien entendu${r.err === 'no-speech' ? ' (aucune parole détectée)' : ''}. Touchez 🎤 Réciter, attendez « Je vous écoute… », puis récitez d’une voix claire, le téléphone près de la bouche.</p>`; return; }
     const m = matchAr(r.words, heard, r.s + ':' + r.a), N = r.words.length, n = m.ok.filter(Boolean).length;
     wEls.forEach((x, i) => { x.classList.toggle('w-ok', m.ok[i]); x.classList.toggle('w-no', !m.ok[i]); });
-    // temps réellement récité : tranches de 50 ms au-dessus du bruit de fond (le plus calme cinquième de l'écoute, multiplié par 2,5)
-    let voiced = 0; if (!r.nometer && r.rms.length > 20) { const so = r.rms.slice().sort((x, y) => x - y), floor = so[Math.floor(so.length * 0.2)], thr = Math.max(0.01, floor * 2.5); voiced = r.rms.filter(v => v > thr).length * 0.05; }
+    // temps récité : la durée de parole signalée par la reconnaissance vocale, sinon du premier au dernier mot reconnu
+    const byRes = r.first && r.last ? (r.last - r.first) / 1000 + 0.8 : 0, voiced = r.speech > 600 ? Math.min(r.speech / 1000, byRes ? byRes + 2 : 1e9) : byRes;
     const H = harakat(r.text, r.ann), per = voiced > 0.6 ? voiced / H : 0;
     const rythme = !per ? null : per < 0.08 ? ['no', `trop rapide (environ ${per.toFixed(2).replace('.', ',')} s par temps) : à cette vitesse, les madd et les ghounna du verset ne peuvent pas avoir leurs temps. Reprenez plus posément, en tadwîr ou en taḥqîq.`]
       : per < 0.15 ? ['ok', `ḥadr, lecture rapide (environ ${per.toFixed(2).replace('.', ',')} s par temps) : gardez bien les temps des madd et des ghounna.`]
@@ -317,16 +327,15 @@
     if (words && !fast) { ST.ok[r.s + ':' + r.a] = 1; saveST(); ay.classList.add('okd'); const t = ay.querySelector('.aytools'); if (t && !t.querySelector('.okmark')) t.insertAdjacentHTML('beforeend', '<span class="okmark" title="Récité sans faute">✓</span>'); }
     const miss = r.words.filter((w, i) => !m.ok[i]);
     const rc = rulesOf(r.ann), rl = RULE_KEYS.filter(k => rc[k] && k !== 'silent');
-    const url = r.chunks.length ? URL.createObjectURL(new Blob(r.chunks, { type: (r.mr && r.mr.mimeType) || 'audio/webm' })) : '';
-    if (ay._url) try { URL.revokeObjectURL(ay._url); } catch (x) {} ay._url = url;
     panel.innerHTML = `<div class="rec-res ${cls}"><p class="rp-v ${cls}"><b>${title}</b> <span class="meta">· ${n} / ${N} mots</span></p>
       <ul class="rec-list">
         <li><b>Les mots.</b> ${words ? 'Tous les mots du verset ont été reconnus, dans l’ordre.' : `À revoir : <span class="ar" lang="ar" dir="rtl">${miss.map(e).join(' · ')}</span> (en rouge dans le verset : oubliés, déplacés ou mal prononcés).`}</li>
-        <li><b>Le rythme.</b> ${rythme ? rythme[1] : 'non mesuré sur cet appareil (le micro est déjà utilisé par la reconnaissance de la voix).'} <span class="meta">Le verset demande environ ${H} temps.</span></li>
+        <li><b>Le rythme.</b> ${rythme ? rythme[1] + ' <span class="meta">(estimation)</span>' : 'non mesuré : récitez le verset en entier, sans vous arrêter longtemps.'} <span class="meta">Le verset demande environ ${H} temps.</span></li>
       </ul>
-      ${rl.length ? `<details class="rec-tj" open><summary>Le tajwîd de ce verset, règle par règle</summary><p class="meta">Écoutez al-Ḥouṣarî, puis votre récitation, et comparez ces endroits, colorés dans le verset. La reconnaissance de la voix vérifie les mots ; la justesse des sons (sorties des lettres, ghounna, qalqala, durée des madd) se contrôle à l’oreille, et avec votre enseignant.</p>
+      ${rl.length ? `<details class="rec-tj" open><summary>Le tajwîd de ce verset, règle par règle</summary><p class="meta">Écoutez al-Ḥouṣarî, enregistrez-vous et réécoutez-vous, puis comparez ces endroits, colorés dans le verset. La reconnaissance de la voix vérifie les mots ; la justesse des sons (sorties des lettres, ghounna, qalqala, durée des madd) se contrôle à l’oreille, et avec votre enseignant.</p>
         <ul>${rl.map(k => `<li><i class="sw tjc-${k}"></i><b>${e(R[k][0])}</b> ×${rc[k]} : ${e(R[k][3])}</li>`).join('')}</ul></details>` : ''}
-      <p class="actions"><button type="button" class="btn small" data-mplay="${r.a}">▶ al-Ḥouṣarî</button>${url ? `<button type="button" class="btn ghost small" data-myrec>▶ Ma récitation</button>` : ''}<button type="button" class="btn ghost small" data-mrec="${r.a}">🎤 Recommencer</button></p>
+      <p class="actions"><button type="button" class="btn small" data-mplay="${r.a}">▶ al-Ḥouṣarî</button><button type="button" class="btn ghost small" data-mrec="${r.a}">🎤 Recommencer</button></p>
+      <p class="actions self"><button type="button" class="btn ghost small" data-self>⏺ M’enregistrer pour me réécouter</button><button type="button" class="btn ghost small" data-myrec${ay._url ? '' : ' hidden'}>▶ Ma récitation</button></p>
       <p class="meta">J’ai entendu : « <span lang="ar" dir="rtl">${e(heard)}</span> »</p></div>`;
   }
 
@@ -341,6 +350,7 @@
       if (v === 'b') { playAyah(s, 0, false); return; }
       const a = +v; if (P.s === s && P.a === a && !au.paused && !P.w) { stopPlay(); return; } playAyah(s, a, false); return; }
     const rb = t.closest('[data-mrec]'); if (rb) { ev.preventDefault(); const ay = rb.closest('.ay'); if (REC && REC.a === +rb.dataset.mrec) { REC.finish(); return; } startRec(ay); return; }
+    const sf = t.closest('[data-self]'); if (sf) { ev.preventDefault(); selfRec(sf); return; }
     const sb = t.closest('[data-mstop]'); if (sb) { ev.preventDefault(); if (REC) REC.finish(); return; }
     const my = t.closest('[data-myrec]'); if (my) { ev.preventDefault(); const ay = my.closest('.ay'); if (ay && ay._url) { stopPlay(); P.w = true; au.src = ay._url; au.play().catch(() => {}); } return; }
     const wp = t.closest('[data-wplay]'); if (wp) { ev.preventDefault(); const [s, a, w] = wp.dataset.wplay.split('.').map(Number); const el = document.querySelector(`.ay[data-s="${s}"][data-a="${a}"] .w[data-w="${w}"]`); playWord(s, a, w, el); return; }
