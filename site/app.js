@@ -727,7 +727,9 @@ const V = document.getElementById('view');
 const noVoice = `<div class="notice" id="novoice" hidden>La voix n'est pas disponible dans ce navigateur. Ouvrez Lisân Campus dans <b>Chrome</b> (Android) ou <b>Safari</b> (iPhone).</div>`;
 const noAr = `<div class="notice" id="noar" hidden>La voix arabe n’est pas installée sur cet appareil. Voir <a href="#parametres">Paramètres → Voix arabe</a>.</div>`;
 const noAudio = `<div class="notice" id="noaudio" hidden>La récitation n’a pas pu être chargée : vérifiez votre connexion internet, puis réessayez.</div>`;
-const crumbs = (...parts) => `<nav class="crumbs"><a href="#accueil">Accueil</a>${parts.map(([t, h]) => ` › ${h ? `<a href="#${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`}`).join('')}</nav>`;
+// fil d'Ariane (« Vous êtes ici ») : toujours visible sous l'en-tête, sur une ligne ; l'espace porte son pictogramme
+const crumbIc = h => { const m = /^espace-(.+)$/.exec(h || ''); const sp = m && SPACES.find(x => x.id === m[1]); return sp ? `<i aria-hidden="true">${sp.icon}</i> ` : ''; };
+const crumbs = (...parts) => `<nav class="crumbs" aria-label="Vous êtes ici"><a href="#accueil" class="cr-home" aria-label="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5v-5H9v5H4z"/></svg></a>${parts.map(([t, h]) => ` › ${h ? `<a href="#${h}">${crumbIc(h)}${esc(t)}</a>` : `<span aria-current="page">${esc(t)}</span>`}`).join('')}</nav>`;
 
 function lastLesson() {
   return state.last && state.last.route && state.last.route.startsWith('l-') ? findLesson(state.last.route.slice(2)) : null;
@@ -777,7 +779,13 @@ function viewHome() {
       <p class="lead hz" style="--hd:.85s">L’arabe du niveau 0 au niveau 3, l’anglais parlé, la lecture du Coran, la Licence 1 Droit et une formation à l’intelligence artificielle : des leçons courtes, la voix pour écouter, des quiz corrigés et des cartes de révision, sur téléphone et même hors connexion.</p>
       <div class="hero-cta hz" style="--hd:1.05s"><button type="button" class="btn" data-scrollto="espaces">Choisir un espace</button><a class="btn ghost" href="#apropos">Découvrir Lisân</a></div>
     </section>${heroVideo(!fresh)}</div>`;
-  const campus = `<div class="campus">${campusTop()}${campusResume()}${campusQuests()}${campusPath()}${campusLeague()}${campusShortcuts()}</div>`;
+  // accueil de l'élève : où j'en suis, reprendre, mes espaces, objectifs, outils ; la présentation du Campus a sa propre page (#apropos)
+  const campus = fresh ? `<div class="campus">${campusTop()}${campusResume()}</div>`
+    : `<div class="campus">${campusTop()}${campusResume()}${typeof campusSpaces === 'function' ? campusSpaces() : ''}${campusQuests()}${campusLeague()}${campusShortcuts()}</div>`;
+  const help = `<section class="home-help"><a class="hh" href="#apprendre"><span aria-hidden="true">🧭</span><span><b>Tous les espaces</b><small>Arabe, anglais, Coran, islam, droit, IA</small></span></a>
+    <a class="hh" href="#guide"><span aria-hidden="true">🎬</span><span><b>Mode d’emploi en vidéo</b><small>${GUIDE_DUR} pour tout comprendre</small></span></a>
+    <a class="hh" href="#bibliotheque"><span aria-hidden="true">📚</span><span><b>Bibliothèque</b><small>Livres, cours, textes officiels</small></span></a>
+    <a class="hh" href="#apropos"><span aria-hidden="true">ℹ️</span><span><b>Découvrir Lisân Campus</b><small>Les espaces, les outils, les certificats</small></span></a></section>`;
   const spaces = `<div class="sec-h" id="espaces"><span class="orn" aria-hidden="true">${ORN}</span><h2>Les six espaces</h2><p>Choisissez votre espace : la première leçon de chaque espace est en accès libre.</p></div>
     <section class="spaces">${SPACES.map(sp => { const p = spaceProgress(sp);
       const ins = A && A.user() ? (A.enrolled(sp.id) ? '<span class="tag ok">Inscrit</span>' : '<span class="tag">Non inscrit</span>') : '';
@@ -795,9 +803,7 @@ function viewHome() {
     <section class="books" aria-label="Les livres">${BOOKS.map(([f, t, d, h]) => { const inner = `<img src="img/${f}.webp" alt="Couverture du livre « ${esc(t)} »" width="150" height="212" loading="lazy" decoding="async"><b>${esc(t)}</b><small>${esc(d)}</small>`;
       return h ? `<a class="book" href="#${h}">${inner}</a>` : `<div class="book">${inner}</div>`; }).join('')}</section>`;
   if (fresh) return `${hero}${kpis}${newsAsk()}${campus}${spaces}${steps}${actusHome()}${guideHome()}${books}`;
-  return `${newsAsk()}${campus}${spaces}${actusHome()}${guideHome()}${books}
-    <div class="sec-h"><span class="orn" aria-hidden="true">${ORN}</span><h2>Lisân Campus en une minute</h2><p>Les livres des Éditions Lisân, les six espaces, les outils pour apprendre, la bibliothèque et les certificats.</p></div>
-    ${hero}${kpis}`;
+  return `${newsAsk()}${campus}${actusHome()}${help}`;
 }
 // ---------- navigateur intégré à une application (Facebook, Instagram, TikTok…) : Google y refuse la connexion ;
 // on explique comment ouvrir le site dans Chrome ou Safari au lieu de laisser la connexion échouer
@@ -813,10 +819,10 @@ function inAppNotice(el) {
     try { navigator.clipboard.writeText(u).then(() => { c.textContent = 'Adresse copiée : collez-la dans Chrome ou Safari'; }); } catch (e) { c.textContent = u; } };
 }
 // ---------- mode d'emploi en vidéo (format téléphone, outils/video/guide) : accueil et page #guide ; lecture seulement au toucher
-const GUIDE_DUR = '2 min 6';                            // durée de media/guide-720.mp4 (à changer quand la vidéo est refaite)
+const GUIDE_DUR = '2 min 10';                            // durée de media/guide-720.mp4 (à changer quand la vidéo est refaite)
 const GUIDE_STEPS = ['Ouvrez lisan-campus.pages.dev sur téléphone ou sur ordinateur (sur téléphone, ajoutez-le à l’écran d’accueil)', 'Choisissez votre espace', 'Essayez la première leçon, en accès libre',
   'Connectez-vous avec votre compte Google', 'Remplissez votre fiche d’inscription', 'Recevez votre numéro d’inscription', 'Lisez ou écoutez chaque leçon',
-  'Validez la leçon avec le mini-exercice', 'Révisez avec les cartes', 'Passez l’évaluation, donnez votre avis et obtenez votre certificat', 'Suivez l’actualité juridique, expliquée pas à pas', 'Suivez votre campus : objectifs du jour, série, XP, progrès et distinctions ; comparez-vous chaque semaine et programmez un rappel', 'Naviguez avec les flèches ← → de l’en-tête (revenir où vous étiez, ou y repartir) et la barre du bas (Accueil, Apprendre, Réviser, Bibliothèque, Progrès) ; tout le reste est dans le menu, avec vos dernières pages'];
+  'Validez la leçon avec le mini-exercice', 'Révisez avec les cartes', 'Passez l’évaluation, donnez votre avis et obtenez votre certificat', 'Suivez l’actualité juridique, expliquée pas à pas', 'Suivez votre campus : objectifs du jour, série, XP, progrès et distinctions ; comparez-vous chaque semaine et programmez un rappel', 'Naviguez avec la barre du bas (Accueil, Apprendre : les espaces, leurs parcours et leurs leçons, Réviser, Bibliothèque, Progrès), le fil « Vous êtes ici » et les flèches ← → de l’en-tête ; tout le reste est dans le menu, rangé par groupes, avec vos dernières pages'];
 const NB_FR = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze'];
 const guideVideo = () => `<div class="gv-frame"><video class="gv" controls preload="none" playsinline poster="media/guide-poster.webp" controlslist="nodownload"
     aria-label="Mode d’emploi de Lisân Campus en vidéo : créer son compte, s’inscrire, suivre une leçon et obtenir son certificat"><source src="media/guide-720.mp4" type="video/mp4"><source src="media/guide-720.webm" type="video/webm"></video><button type="button" class="gv-play" aria-label="Lire la vidéo du mode d’emploi">${HV_ICON.play}<span>Regarder · ${GUIDE_DUR}</span></button></div>`;
@@ -968,17 +974,25 @@ function viewSpace(sp) {
     else reg = `<div class="notice ok">Vous êtes inscrit à cet espace (n° <b>${esc(A.enrollment(sp.id).num)}</b>) : les leçons s’ouvrent au fil de votre progression. <a href="#inscription-${sp.id}">Ma fiche d’inscription</a></div>`;
   }
   const ns = nextStep(sp.id);
-  const nextBox = ns ? `<div class="next-step c-${ns.s.color}"><span class="eyebrow">Votre prochaine étape</span><b>${esc(ns.label)}</b><a class="btn small" href="${ns.href}">${p.d ? 'Continuer' : 'Commencer'} →</a></div>`
+  const nextBox = ns ? `<div class="next-step c-${ns.s.color}"><span class="eyebrow">${p.d ? 'Reprendre où vous en êtes' : 'Par où commencer'}</span><b>${esc(ns.label)}</b><a class="btn small" href="${ns.href}">${p.d ? 'Continuer' : 'Commencer'} →</a></div>`
     : `<div class="next-step done-all"><span class="eyebrow">Espace terminé</span><b>Tous les parcours de cet espace sont réussis. Bravo !</b></div>`;
+  const S = typeof spaceStatus === 'function' ? spaceStatus(sp) : null;
+  // ressources propres à l'espace : Mouss-haf (Coran), vidéo de révision et actualité (Droit), documents, certificat
+  const res = [sp.id === 'coran' && typeof mushafCard === 'function' ? mushafCard() : '', sp.id === 'droit' ? droitRevisions() : '',
+    sp.id === 'droit' && window.ACTUS ? `<a class="lib-link" href="#actualites"><span aria-hidden="true">📰</span><span><b>L’actualité juridique</b><small>Les nouvelles du droit en Côte d’Ivoire, expliquées pas à pas</small></span></a>` : '',
+    libLink(sp.id), certPanelSpace(sp)].filter(Boolean).join('');
   return `${crumbs([sp.title])}
-    <div class="duo"><aside class="duo-side"><div class="subject-head c-${sp.color}"><span class="eyebrow">${esc(sp.eyebrow)}</span><h1>${sp.icon} ${esc(sp.title)}</h1>
-      ${nextBox}
-      ${sp.intro.map(t => `<p class="lead">${md(t)}</p>`).join('')}
-      <div class="bar"><i style="width:${p.pct}%"></i></div><span class="meta">${p.d} / ${p.n} leçons terminées</span></div>
-    ${reg}
-    ${libLink(sp.id)}
-    ${certPanelSpace(sp)}</aside>
-    <div class="duo-main">${sp.id === 'droit' ? droitRevisions() : ''}${sp.id === 'coran' && typeof mushafCard === 'function' ? mushafCard() : ''}<section class="subjects">${ss.map(card).join('')}</section></div></div>`;
+    <div class="esp-page">
+      <header class="esp-head c-${sp.color}"><span class="esp-hic" aria-hidden="true">${sp.icon}</span><div class="esp-hm"><span class="eyebrow">${esc(sp.eyebrow)}</span><h1>${esc(sp.title)}</h1>
+        <div class="bar"><i style="width:${p.pct}%"></i></div><span class="meta">${p.d} / ${p.n} leçons${S ? ` · ${S.done} / ${ss.length} parcours réussi${S.done > 1 ? 's' : ''}` : ''} · ${FREE_ORDER.includes(sp.id) ? 'matières ouvertes en parallèle' : 'les parcours se suivent dans l’ordre'}</span></div></header>
+      ${nextBox}${reg}
+      <nav class="esp-jump" aria-label="Dans cet espace"><button type="button" class="chip" data-scrollto="esp-parcours">📚 Les parcours · ${ss.length}</button>${res ? '<button type="button" class="chip" data-scrollto="esp-res">🧰 Ressources</button>' : ''}<button type="button" class="chip" data-scrollto="esp-pres">ℹ️ Présentation</button></nav>
+      <div class="esp-grid">
+        <section id="esp-parcours" class="esp-sec"><h2>Les parcours de l’espace</h2>${typeof spaceParcours === 'function' ? spaceParcours(sp) : `<section class="subjects">${ss.map(card).join('')}</section>`}</section>
+        <div class="esp-side">${res ? `<section id="esp-res" class="esp-sec"><h2>Ressources de l’espace</h2>${res}</section>` : ''}
+          <section id="esp-pres" class="esp-sec"><h2>Présentation</h2>${sp.intro.map(t => `<p>${md(t)}</p>`).join('')}</section></div>
+      </div>
+    </div>`;
 }
 // ---------- bibliothèque : les livres des Éditions Lisân (élève, maître, exercices) et les documents de cours.
 // Lecture et téléchargement après connexion et inscription à l’espace du livre (comme les leçons) ; sans connexion
@@ -1110,7 +1124,7 @@ function findLesson(key) {
 function viewSubject(s) {
   const p = subjectProgress(s), sp = space(spaceOf(s));
   return `${crumbs([sp.title, 'espace-' + sp.id], [s.title])}
-    <div class="duo"><aside class="duo-side"><div class="subject-head c-${s.color}"><span class="eyebrow">${p.d} / ${p.n} leçons terminées</span><h1>${esc(s.title)}</h1><p class="lead">${esc(s.subtitle)}</p>
+    <div class="duo"><aside class="duo-side"><div class="subject-head c-${s.color}"><span class="eyebrow">${(() => { const ss = SUBJECTS.filter(x => spaceOf(x) === sp.id); return `Parcours ${ss.indexOf(s) + 1} sur ${ss.length} · `; })()}${p.d} / ${p.n} leçons terminées</span><h1>${esc(s.title)}</h1><p class="lead">${esc(s.subtitle)}</p>
       <div class="bar"><i style="width:${p.pct}%"></i></div>
       <div class="actions"><a class="btn${inOrder(s, 'quiz') && subjectOpen(s) ? '' : ' is-locked'}" href="#q-${s.id}">${inOrder(s, 'quiz') && subjectOpen(s) ? '' : '🔒 '}Évaluation du certificat</a><a class="btn ghost${subjectOpen(s) ? '' : ' is-locked'}" href="#f-${s.id}">${subjectOpen(s) ? '' : '🔒 '}Cartes de révision (${s.cards.length})</a></div></div>
     ${subjectOpen(s) ? '' : `<div class="notice">🔒 Ce parcours s’ouvre après « ${esc(blockingSubject(s).title)} » : terminez-en toutes les leçons et réussissez son évaluation (au moins ${PASS()} %). <a href="#m-${blockingSubject(s).id}">Y aller</a></div>`}
@@ -1606,6 +1620,7 @@ const pageTitle = h => h === 'accueil' || V.querySelector('.home-hero, .ctop') ?
 function navAfter(h, keep) {
   const cur = NAV.s[NAV.i]; if (!cur) return;
   const t = pageTitle(h); cur.t = t; navSave();
+  const cb = V.querySelector('.crumbs'); if (cb) cb.scrollLeft = cb.scrollWidth;
   // retour ou avance : on retrouve l'endroit où l'on était dans la page (les leçons gardent déjà le leur)
   if ((navDir === 'back' || navDir === 'fwd') && !keep && cur.y > 0) {
     const y = cur.y; let n = 0;
@@ -1641,7 +1656,9 @@ function route() {
   if (!longPlaying()) stopVoice(); else markSpeaking(-1);   // une écoute longue continue d'une page à l'autre
   closeMenu(); clearInterval(lessonClock); clearInterval(evalTimer); if (typeof closeReader === 'function') closeReader();
   if (!location.hash) history.replaceState(null, '', '#accueil');
-  const h = decodeURIComponent(location.hash.slice(1)) || 'accueil';
+  let h = decodeURIComponent(location.hash.slice(1)) || 'accueil';
+  // une seule page par espace : l'ancienne adresse #apprendre-<espace> mène à la page de l'espace
+  if (h.startsWith('apprendre-') && space(h.slice(10))) { h = 'espace-' + h.slice(10); history.replaceState(null, '', '#' + h); }
   trackNav(h); navEnter(h);
   let html = '', after = null, keep = false;
   const gate = (s, i) => { const a = access(s, i); return a === 'ok' ? null : viewGate(s, a, i); };
@@ -1656,7 +1673,7 @@ function route() {
   else if (h.startsWith('bibliotheque~')) html = viewLibrary(h.slice(13));
   else if (h === 'bibliotheque' || (h.startsWith('bibliotheque-') && space(h.slice(13)))) { html = viewLibrary(); if (h !== 'bibliotheque') after = () => { const el = document.getElementById('lib-' + h.slice(13)); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 60); }; }
   else if (h.startsWith('lire-') && typeof readTarget === 'function' && readTarget(h)) { const t = readTarget(h); html = viewReader(t); after = () => bindReader(t); }
-  else if (h === 'apprendre' || (h.startsWith('apprendre-') && space(h.slice(10)))) html = viewApprendre(h.slice(10));
+  else if (h === 'apprendre') html = viewApprendre();
   else if (h === 'progression') html = viewProgression();
   else if (h === 'revisions') html = viewRevisions();
   else if (h === 'classement' && typeof viewBoard === 'function') { html = viewBoard(); after = bindBoard; }
@@ -1802,7 +1819,8 @@ function updateWordCount(p) {
 const drawer = document.getElementById('drawer'), scrim = document.getElementById('scrim'), menuBtn = document.getElementById('menu-btn');
 function renderDrawer() {
   const A = AUTH(), u = A && A.user();
-  const item = (h, icon, t) => `<a href="#${h}"><span aria-hidden="true">${icon}</span>${esc(t)}</a>`;
+  const here = decodeURIComponent(location.hash.slice(1)) || 'accueil';
+  const item = (h, icon, t) => `<a href="#${h}"${h === here || (h !== 'accueil' && here.startsWith(h + '-')) ? ' aria-current="page"' : ''}><span aria-hidden="true">${icon}</span>${esc(t)}</a>`;
   drawer.innerHTML = `<div class="dr-head"><img src="logo.png" alt="" width="40" height="40"><div><b>Lisân Campus</b><small>Éditions Lisân</small></div>
       <button type="button" class="dr-close" id="menu-close" aria-label="Fermer le menu">✕</button></div>
     ${A ? (u ? `<a href="#compte" class="dr-user">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" width="32" height="32" referrerpolicy="no-referrer">` : '<span aria-hidden="true">👤</span>'}<span>${esc(u.displayName || 'Mon compte')}<small>Mon compte</small></span></a>`
@@ -1811,25 +1829,27 @@ function renderDrawer() {
       R = R.filter(x => '#' + x.h !== location.hash && x.t).slice(0, 5);
       return R.length ? `<nav class="dr-recent" aria-label="Vos dernières pages"><div class="dr-sec">Reprendre où j’étais</div>${R.map(x => `<a href="#${esc(x.h)}"><span aria-hidden="true">↶</span>${esc(x.t)}</a>`).join('')}</nav>` : ''; })()}
     <nav aria-label="Menu principal">
-      ${item('accueil', '🏠', 'Accueil')}
-      ${item('apprendre', '🧭', 'Apprendre : le campus')}
+      <div class="dr-sec">Étudier</div>
+      ${item('accueil', '🏠', 'Accueil : mon tableau de bord')}
+      ${item('apprendre', '🧭', 'Apprendre : les six espaces')}
+      ${item('revisions', '🔁', 'Mes révisions' + (revDue().length ? ` (${revDue().length})` : ''))}
       ${item('progression', '⭐', 'Mes progrès et distinctions')}
+      ${typeof viewBoard === 'function' ? item('classement', '🏆', 'Classement de la semaine') : ''}
       <div class="dr-sec">Les espaces</div>
       ${SPACES.map(sp => item('espace-' + sp.id, sp.icon, sp.title)).join('')}
-      <div class="dr-sec">Outils</div>
+      <div class="dr-sec">Ressources</div>
       ${item('bibliotheque', '📚', 'Bibliothèque')}
       ${typeof viewMushaf === 'function' ? item('mushaf', '📖', 'Le Mouss-haf en couleurs') : ''}
-      ${item('revisions', '🔁', 'Mes révisions' + (revDue().length ? ` (${revDue().length})` : ''))}
-      ${typeof viewBoard === 'function' ? item('classement', '🏆', 'Classement de la semaine') : ''}
-      ${item('recherche', '🔍', 'Rechercher dans les leçons')}
-      ${item('glossaire', '🔎', 'Glossaire')}
-      ${A ? item('compte', '👤', 'Mon compte') : ''}
-      ${A && u && isAdminCached() ? item('admin', '📋', 'Administration') : ''}
-      ${item('suggestion', '💡', 'Suggérer une idée')}
-      ${item('verifier', '✅', 'Vérifier un certificat')}
-      ${item('parametres', '⚙️', 'Paramètres')}
-      <div class="dr-sec">Informations</div>
       ${item('actualites', '📰', 'Actualité juridique')}
+      ${item('glossaire', '🔎', 'Glossaire')}
+      ${item('recherche', '🔍', 'Rechercher dans les leçons')}
+      <div class="dr-sec">Mon compte</div>
+      ${A ? item('compte', '👤', 'Mon compte') : ''}
+      ${item('parametres', '⚙️', 'Paramètres')}
+      ${item('verifier', '✅', 'Vérifier un certificat')}
+      ${item('suggestion', '💡', 'Suggérer une idée')}
+      ${A && u && isAdminCached() ? item('admin', '📋', 'Administration') : ''}
+      <div class="dr-sec">Aide et informations</div>
       ${item('guide', '🎬', 'Mode d’emploi (vidéo)')}
       ${item('apropos', 'ℹ️', 'À propos')}
       ${item('contact', '✉️', 'Contact')}
@@ -1852,6 +1872,9 @@ function navigate() {
   navT = setTimeout(() => { try { route(); } finally { V.classList.remove('leave'); } }, 200);
 }
 window.addEventListener('hashchange', navigate);
+// hauteur de l'en-tête : le fil d'Ariane (« Vous êtes ici ») reste collé juste dessous
+const hdrH = () => { const hd = document.querySelector('header.top'); if (hd) document.documentElement.style.setProperty('--hdr-h', hd.offsetHeight + 'px'); };
+hdrH(); window.addEventListener('resize', hdrH); window.addEventListener('load', hdrH);
 // retour depuis une autre page (connexion Google, lien externe) : la page restaurée est réaffichée proprement
 window.addEventListener('pageshow', e => { if (e.persisted) { V.classList.remove('leave'); route(); } });
 let st = null;

@@ -280,8 +280,8 @@
   {
    "step": 13,
    "title": "La navigation",
-   "caption": "En haut : les flèches ← → pour revenir où vous étiez, ou y repartir. En bas : Accueil, Apprendre, Réviser, Bibliothèque et Progrès. Tout le reste est dans le menu.",
-   "say": "En haut de l'écran, les deux flèches vous ramènent à la page précédente, à l'endroit où vous étiez, ou vous y renvoient. En bas : Accueil, Apprendre, Réviser, Bibliothèque, et Progrès. Chaque parcours y est un chemin d'étoiles, jusqu'au certificat. Tout le reste est dans le menu, avec vos dernières pages.",
+   "caption": "En bas : Accueil, Apprendre (les espaces, leurs parcours, leurs leçons), Réviser, Bibliothèque et Progrès. En haut : les flèches ← → et le fil « Vous êtes ici ». Le reste est dans le menu.",
+   "say": "En bas de l'écran : Accueil, Apprendre, Réviser, Bibliothèque, et Progrès. Apprendre ouvre les six espaces ; dans chaque espace, les parcours sont des chemins d'étoiles, jusqu'au certificat. En haut, le fil « Vous êtes ici » montre où vous êtes, et les deux flèches vous ramènent à la page précédente, à l'endroit où vous étiez. Tout le reste est dans le menu, rangé par groupes, avec vos dernières pages.",
    "shots": [
     {
      "img": "apprendre",

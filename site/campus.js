@@ -1,5 +1,5 @@
 // ===== Lisân Campus · le campus : accueil personnel, parcours en étoiles, objectifs du jour, barre de navigation,
-// page « Apprendre » (#apprendre, #apprendre-<espace>) et page « Mes progrès » (#progression) avec les distinctions.
+// page « Apprendre » (#apprendre : les six espaces ; #apprendre-<espace> mène à la page de l’espace) et page « Mes progrès » (#progression) avec les distinctions.
 // Chargé avant app.js : les fonctions d'app.js (state, SUBJECTS, access, nextStep…) ne sont appelées qu'à l'affichage.
 // Règle : tout ce qui est affiché vient de l'état réel de l'élève ou des contenus ; aucun chiffre décoratif.
 
@@ -236,11 +236,11 @@ function unitActions(s) {
 }
 const spaceTabs = (cur, mode) => `<div class="sptabs" role="${mode === 'home' ? 'tablist' : 'navigation'}" aria-label="Les espaces">${SPACES.map(sp => { const p = spaceProgress(sp), on = sp.id === cur;
   const inner = `<span class="spt-i" aria-hidden="true">${sp.icon}</span><span class="spt-t">${esc(sp.title.replace(/ · Licence 1| avec Claude/g, ''))}</span>${p.d ? `<span class="spt-p">${p.pct}%</span>` : ''}`;
-  return mode === 'home' ? `<button type="button" class="spt c-${sp.color}" role="tab" aria-selected="${on}" data-csp="${sp.id}">${inner}</button>` : `<a class="spt c-${sp.color}" href="#apprendre-${sp.id}"${on ? ' aria-current="page"' : ''}>${inner}</a>`; }).join('')}</div>`;
+  return mode === 'home' ? `<button type="button" class="spt c-${sp.color}" role="tab" aria-selected="${on}" data-csp="${sp.id}">${inner}</button>` : `<a class="spt c-${sp.color}" href="#espace-${sp.id}"${on ? ' aria-current="page"' : ''}>${inner}</a>`; }).join('')}</div>`;
 function homePath(spId) {
   const sp = space(spId), s = curSubject(spId); if (!s) return '';
-  return `<div class="cp-wrap" id="cp-wrap">${unitHead(s)}${pathHTML(s, { window: true, full: '#apprendre-' + spId })}${unitActions(s)}
-    <a class="cp-all" href="#apprendre-${spId}">Tous les parcours de l’espace « ${esc(sp.title)} »${ci('arrow')}</a></div>`;
+  return `<div class="cp-wrap" id="cp-wrap">${unitHead(s)}${pathHTML(s, { window: true, full: '#espace-' + spId })}${unitActions(s)}
+    <a class="cp-all" href="#espace-${spId}">Tous les parcours de l’espace « ${esc(sp.title)} »${ci('arrow')}</a></div>`;
 }
 function campusPath() {
   const spId = homeSpace();
@@ -254,25 +254,45 @@ document.addEventListener('click', e => {
   const sc = document.querySelector('.cshort'); if (sc) sc.outerHTML = campusShortcuts();
 });
 
-// ---------- page « Apprendre » : le campus, espace par espace, tous les parcours et leurs étapes
-function viewApprendre(spId) {
-  const sp = space(spId) || space(homeSpace()), ss = SUBJECTS.filter(s => spaceOf(s) === sp.id), cur = curSubject(sp.id), p = spaceProgress(sp), A = AUTH();
-  let reg = '';
-  if (A && !A.user()) reg = `<div class="notice">La première leçon de l’espace est en accès libre. Pour la suite, <button type="button" class="linkbtn" data-auth="signin">connectez-vous avec Google</button> puis inscrivez-vous à cet espace.</div>`;
-  else if (A && !A.enrolled(sp.id)) reg = `<div class="notice reg-n"><span>Vous n’êtes pas encore inscrit à cet espace. L’inscription est gratuite et ouvre toutes les leçons.</span> <a class="btn small" href="#inscription-${sp.id}">M’inscrire</a></div>`;
+// ---------- page « Apprendre » : la porte d'entrée unique vers les six espaces (une ligne par espace, ceux en cours d'abord)
+// L'organisation du Campus a quatre niveaux, une seule page par niveau : Apprendre (les espaces) › l'espace (ses parcours,
+// ses ressources) › le parcours (ses leçons) › la leçon. L'ancienne adresse #apprendre-<espace> mène à la page de l'espace.
+function viewApprendre() {
+  const A = AUTH();
+  const row = sp => { const p = spaceProgress(sp), ns = nextStep(sp.id), ss = SUBJECTS.filter(s => spaceOf(s) === sp.id);
+    const ins = A && A.user() ? (A.enrolled(sp.id) ? '<span class="tag ok">Inscrit</span>' : '<span class="tag">Non inscrit</span>') : '';
+    return `<a class="esp-row c-${sp.color}" href="#espace-${sp.id}"><span class="esp-ic" aria-hidden="true">${sp.icon}</span>
+      <span class="esp-t"><span class="eyebrow">${esc(sp.eyebrow)}</span><b>${esc(sp.title)}</b>
+        <small>${plural(ss.length, 'parcours', 'parcours')} · ${p.d} / ${p.n} leçons ${ins}</small>
+        <span class="esp-bar"><i style="width:${p.pct}%"></i></span>
+        ${p.d && ns ? `<small class="esp-next">Prochaine étape : ${esc(ns.label)}</small>` : ''}</span>
+      <span class="esp-go">${ci('arrow')}</span></a>`; };
+  const started = SPACES.filter(sp => spaceProgress(sp).d > 0 || (A && A.user() && A.enrolled(sp.id))), others = SPACES.filter(sp => !started.includes(sp));
   return `${crumbs(['Apprendre'])}<div class="appr">
-    <div class="appr-h"><h1>Le campus</h1><p class="lead">Chaque espace est un chemin : les parcours se suivent, chaque étoile est une leçon, l’évaluation et le certificat ferment la marche.</p></div>
-    ${spaceTabs(sp.id, 'page')}
-    <section class="appr-sp c-${sp.color}"><span class="appr-ic" aria-hidden="true">${sp.icon}</span><div><span class="eyebrow">${esc(sp.eyebrow)}</span><h2>${esc(sp.title)}</h2><p>${esc(sp.lead)}</p>
-      <span class="appr-bar"><i style="width:${p.pct}%"></i></span><small>${p.d} / ${p.n} leçons · ${typeof spaceStatus === 'function' ? spaceStatus(sp).done + ' / ' : ''}${plural(ss.length, 'parcours', 'parcours')}${typeof spaceStatus === 'function' ? ' réussi' + (spaceStatus(sp).done > 1 ? 's' : '') : ''}${FREE_ORDER.includes(sp.id) ? ' · matières ouvertes en parallèle' : ''}</small></div>
-      <a class="btn small appr-go" href="#espace-${sp.id}">Page de l’espace${ci('arrow')}</a></section>
-    ${reg}
-    <div class="appr-list">${ss.map(s => `<details class="pu-d"${s === cur ? ' open' : ''} data-sid="${s.id}"><summary>${unitHead(s, 'div')}<span class="pu-chev" aria-hidden="true"></span></summary>
-      <div class="pu-body">${s === cur ? pathHTML(s) + unitActions(s) : ''}</div></details>`).join('')}</div></div>`;
+    <div class="appr-h"><h1>Apprendre</h1><p class="lead">Six espaces. Chacun propose ses parcours ; chaque parcours a ses leçons, son évaluation et son certificat. Touchez un espace pour y entrer.</p></div>
+    <ol class="org" aria-label="Comment le Campus est rangé"><li><span aria-hidden="true">🧭</span><b>Espace</b><small>une matière, une langue</small></li><li><span aria-hidden="true">📚</span><b>Parcours</b><small>les étapes de l’espace</small></li><li><span aria-hidden="true">📖</span><b>Leçons</b><small>une à une, dans l’ordre</small></li><li><span aria-hidden="true">🎓</span><b>Évaluation</b><small>puis le certificat</small></li></ol>
+    ${started.length ? `<h2 class="esp-h">Mes espaces</h2><div class="esp-list">${started.map(row).join('')}</div>` : ''}
+    ${others.length ? `<h2 class="esp-h">${started.length ? 'Les autres espaces' : 'Les six espaces'}</h2><p class="meta">La première leçon de chaque espace est en accès libre.</p><div class="esp-list">${others.map(row).join('')}</div>` : ''}
+  </div>`;
+}
+// les parcours d'un espace, chacun replié (titre, progression, état) ; celui en cours est ouvert, avec ses étapes en étoiles
+function spaceParcours(sp) {
+  const ss = SUBJECTS.filter(s => spaceOf(s) === sp.id), cur = curSubject(sp.id);
+  return `<div class="appr-list">${ss.map(s => `<details class="pu-d"${s === cur ? ' open' : ''} data-sid="${s.id}"><summary>${unitHead(s, 'div')}<span class="pu-chev" aria-hidden="true"></span></summary>
+    <div class="pu-body">${s === cur ? pathHTML(s, { window: true }) + unitActions(s) : ''}</div></details>`).join('')}</div>`;
+}
+// sur l'accueil : mes espaces, en une ligne chacun, vers leur page
+function campusSpaces() {
+  const A = AUTH(), mine = SPACES.filter(sp => spaceProgress(sp).d > 0 || (A && A.user() && A.enrolled(sp.id)));
+  const list = mine.length ? mine : [];
+  if (!list.length) return '';
+  return `<section class="cspaces" aria-label="Mes espaces"><div class="cc-h"><h2>Mes espaces</h2><a href="#apprendre">Tous les espaces${ci('arrow')}</a></div>
+    <div class="cs-list">${list.map(sp => { const p = spaceProgress(sp), ns = nextStep(sp.id);
+      return `<a class="cs-row c-${sp.color}" href="#espace-${sp.id}"><span class="cs-ic" aria-hidden="true">${sp.icon}</span><span class="cs-t"><b>${esc(sp.title)}</b><span class="cs-bar"><i style="width:${p.pct}%"></i></span><small>${p.d} / ${p.n} leçons${ns ? ' · ' + esc(ns.label) : ' · espace terminé'}</small></span>${ci('arrow', 'cs-go')}</a>`; }).join('')}</div></section>`;
 }
 document.addEventListener('toggle', e => {             // les étapes d'un parcours se dessinent quand on l'ouvre
   const d = e.target; if (!d.matches || !d.matches('details.pu-d') || !d.open) return;
-  const b = d.querySelector('.pu-body'), s = subj(d.dataset.sid); if (b && s && !b.innerHTML.trim()) b.innerHTML = pathHTML(s) + unitActions(s);
+  const b = d.querySelector('.pu-body'), s = subj(d.dataset.sid); if (b && s && !b.innerHTML.trim()) b.innerHTML = pathHTML(s, { window: true }) + unitActions(s);
 }, true);
 
 // ---------- distinctions : chacune se gagne par une activité réelle (leçons, série, temps, révisions, évaluations, certificats)
@@ -346,7 +366,7 @@ function viewProgression() {
       <section class="pg-card"><div class="pg-ch"><h2>Régularité</h2><small>${Object.values(state.days).filter(v => v > 0).length} jours d’étude en quatre mois</small></div>${heatmap()}</section>
     </div>
     <section class="pg-card"><div class="pg-ch"><h2>Mes espaces</h2><a href="#apprendre">Le campus${ci('arrow')}</a></div><div class="pg-sp">${SPACES.map(sp => { const p = spaceProgress(sp), S = typeof spaceStatus === 'function' ? spaceStatus(sp) : null;
-      return `<a class="pg-spr c-${sp.color}" href="#apprendre-${sp.id}"><span class="pg-spi" aria-hidden="true">${sp.icon}</span><span class="pg-spt"><b>${esc(sp.title)}</b><span class="pg-spb"><i style="width:${p.pct}%"></i></span><small>${p.d} / ${p.n} leçons${S ? ` · ${S.done} / ${S.ss.length} parcours réussi${S.done > 1 ? 's' : ''}` : ''}</small></span><span class="pg-spp">${p.pct}%</span></a>`; }).join('')}</div></section>
+      return `<a class="pg-spr c-${sp.color}" href="#espace-${sp.id}"><span class="pg-spi" aria-hidden="true">${sp.icon}</span><span class="pg-spt"><b>${esc(sp.title)}</b><span class="pg-spb"><i style="width:${p.pct}%"></i></span><small>${p.d} / ${p.n} leçons${S ? ` · ${S.done} / ${S.ss.length} parcours réussi${S.done > 1 ? 's' : ''}` : ''}</small></span><span class="pg-spp">${p.pct}%</span></a>`; }).join('')}</div></section>
     <section class="pg-card"><div class="pg-ch"><h2>Distinctions</h2><small>${got} / ${B.length} obtenues</small></div><ul class="bdgs">${B.map(badgeHTML).join('')}</ul></section>
     <nav class="pg-links" aria-label="Mon compte">
       ${L.A && L.u ? `<a href="#profil">${ci('user')}Mes informations</a>` : ''}${L.A ? `<a href="#compte">${ci('seal')}Mon compte et mes certificats</a>` : ''}
@@ -357,7 +377,7 @@ function viewProgression() {
 const TABS = [['accueil', 'home', 'Accueil'], ['apprendre', 'learn', 'Apprendre'], ['revisions', 'rev', 'Réviser'], ['bibliotheque', 'lib', 'Bibliothèque'], ['progression', 'prog', 'Progrès']];
 function tabOf(h) {
   if (!h || h === 'accueil') return 'accueil';
-  if (/^(apprendre|espace-|m-|l-|q-|f-|inscription-|glossaire|recherche)/.test(h)) return 'apprendre';
+  if (/^(apprendre|espace-|m-|l-|q-|f-|inscription-|glossaire|recherche|mushaf)/.test(h)) return 'apprendre';
   if (/^(revisions)/.test(h)) return 'revisions';
   if (/^(bibliotheque|lire-)/.test(h)) return 'bibliotheque';
   if (/^(progression|classement|compte|profil|parametres|certificat-|avis-)/.test(h)) return 'progression';
