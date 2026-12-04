@@ -782,10 +782,9 @@ function viewHome() {
   // accueil de l'élève : où j'en suis, reprendre, mes espaces, objectifs, outils ; la présentation du Campus a sa propre page (#apropos)
   const campus = fresh ? `<div class="campus">${campusTop()}${campusResume()}</div>`
     : `<div class="campus">${campusTop()}${campusResume()}${typeof campusSpaces === 'function' ? campusSpaces() : ''}${campusQuests()}${campusLeague()}${campusShortcuts()}</div>`;
-  const help = `<section class="home-help"><a class="hh" href="#apprendre"><span aria-hidden="true">🧭</span><span><b>Tous les espaces</b><small>Arabe, anglais, Coran, islam, droit, IA</small></span></a>
-    <a class="hh" href="#guide"><span aria-hidden="true">🎬</span><span><b>Mode d’emploi en vidéo</b><small>${GUIDE_DUR} pour tout comprendre</small></span></a>
-    <a class="hh" href="#bibliotheque"><span aria-hidden="true">📚</span><span><b>Bibliothèque</b><small>Livres, cours, textes officiels</small></span></a>
-    <a class="hh" href="#apropos"><span aria-hidden="true">ℹ️</span><span><b>Découvrir Lisân Campus</b><small>Les espaces, les outils, les certificats</small></span></a></section>`;
+  // quatre portes d'aide, chacune dans sa couleur, avec son symbole en filigrane
+  const hh = (href, cls, ic, t, sub) => `<a class="hh ${cls}" href="${href}"><span class="hh-ic" aria-hidden="true">${ic}</span><b>${t}</b><small>${sub}</small><span class="wm" aria-hidden="true">${ic}</span></a>`;
+  const help = `<section class="home-help" aria-label="Aide et ressources">${hh('#apprendre', 'h-esp', '🧭', 'Tous les espaces', 'Arabe, anglais, Coran, islam, droit, IA')}${hh('#guide', 'h-vid', '🎬', 'Mode d’emploi en vidéo', `${GUIDE_DUR} pour tout comprendre`)}${hh('#bibliotheque', 'h-lib', '📚', 'Bibliothèque', 'Livres, cours, textes officiels')}${hh('#apropos', 'h-dec', '✨', 'Découvrir Lisân Campus', 'Les espaces, les outils, les certificats')}</section>`;
   const spaces = `<div class="sec-h" id="espaces"><span class="orn" aria-hidden="true">${ORN}</span><h2>Les six espaces</h2><p>Choisissez votre espace : la première leçon de chaque espace est en accès libre.</p></div>
     <section class="spaces">${SPACES.map(sp => { const p = spaceProgress(sp);
       const ins = A && A.user() ? (A.enrolled(sp.id) ? '<span class="tag ok">Inscrit</span>' : '<span class="tag">Non inscrit</span>') : '';
@@ -870,7 +869,7 @@ const actuHref = a => a.id ? '#actu-' + a.id : '#actualites';
 function actuCard(a, short) {
   const R = (window.RUBRIQUES || {})[a.cat] || [a.cat, '📰'];
   const more = a.comprendre && a.comprendre.length;
-  return `<article class="actu" data-cat="${esc(a.cat)}"><div class="actu-m"><span class="tag">${R[1]} ${esc(R[0])}</span><time datetime="${esc(a.d)}">${actuDate(a.d)}</time></div>
+  return `<article class="actu" data-cat="${esc(a.cat)}"><span class="wm" aria-hidden="true">${R[1]}</span><div class="actu-m"><span class="tag">${R[1]} ${esc(R[0])}</span><time datetime="${esc(a.d)}">${actuDate(a.d)}</time></div>
     <h3>${a.id ? `<a href="${actuHref(a)}">${esc(a.titre)}</a>` : esc(a.titre)}</h3>${short ? '' : `<p>${esc(a.texte)}</p>`}
     ${more ? `<a class="actu-go" href="${actuHref(a)}">🎓 Comprendre cette actualité <span aria-hidden="true">→</span></a>` : ''}
     ${short ? '' : `<div class="actu-f">${a.src ? `<a class="actu-src" href="${esc(a.src[1])}" target="_blank" rel="noopener noreferrer">Source : ${esc(a.src[0])} <span aria-hidden="true">↗</span></a>` : ''}</div>`}</article>`;
@@ -982,8 +981,8 @@ function viewSpace(sp) {
     sp.id === 'droit' && window.ACTUS ? `<a class="lib-link" href="#actualites"><span aria-hidden="true">📰</span><span><b>L’actualité juridique</b><small>Les nouvelles du droit en Côte d’Ivoire, expliquées pas à pas</small></span></a>` : '',
     libLink(sp.id), certPanelSpace(sp)].filter(Boolean).join('');
   return `${crumbs([sp.title])}
-    <div class="esp-page">
-      <header class="esp-head c-${sp.color}"><span class="esp-hic" aria-hidden="true">${sp.icon}</span><div class="esp-hm"><span class="eyebrow">${esc(sp.eyebrow)}</span><h1>${esc(sp.title)}</h1>
+    <div class="esp-page c-${sp.color}">
+      <header class="esp-head c-${sp.color}"><span class="wm" aria-hidden="true">${sp.icon}</span><span class="esp-hic" aria-hidden="true">${sp.icon}</span><div class="esp-hm"><span class="eyebrow">${esc(sp.eyebrow)}</span><h1>${esc(sp.title)}</h1>
         <div class="bar"><i style="width:${p.pct}%"></i></div><span class="meta">${p.d} / ${p.n} leçons${S ? ` · ${S.done} / ${ss.length} parcours réussi${S.done > 1 ? 's' : ''}` : ''} · ${FREE_ORDER.includes(sp.id) ? 'matières ouvertes en parallèle' : 'les parcours se suivent dans l’ordre'}</span></div></header>
       ${nextBox}${reg}
       <nav class="esp-jump" aria-label="Dans cet espace"><button type="button" class="chip" data-scrollto="esp-parcours">📚 Les parcours · ${ss.length}</button>${res ? '<button type="button" class="chip" data-scrollto="esp-res">🧰 Ressources</button>' : ''}<button type="button" class="chip" data-scrollto="esp-pres">ℹ️ Présentation</button></nav>

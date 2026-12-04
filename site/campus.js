@@ -266,7 +266,7 @@ function viewApprendre() {
         <small>${plural(ss.length, 'parcours', 'parcours')} · ${p.d} / ${p.n} leçons ${ins}</small>
         <span class="esp-bar"><i style="width:${p.pct}%"></i></span>
         ${p.d && ns ? `<small class="esp-next">Prochaine étape : ${esc(ns.label)}</small>` : ''}</span>
-      <span class="esp-go">${ci('arrow')}</span></a>`; };
+      <span class="esp-go">${ci('arrow')}</span><span class="wm" aria-hidden="true">${sp.icon}</span></a>`; };
   const started = SPACES.filter(sp => spaceProgress(sp).d > 0 || (A && A.user() && A.enrolled(sp.id))), others = SPACES.filter(sp => !started.includes(sp));
   return `${crumbs(['Apprendre'])}<div class="appr">
     <div class="appr-h"><h1>Apprendre</h1><p class="lead">Six espaces. Chacun propose ses parcours ; chaque parcours a ses leçons, son évaluation et son certificat. Touchez un espace pour y entrer.</p></div>
@@ -288,7 +288,7 @@ function campusSpaces() {
   if (!list.length) return '';
   return `<section class="cspaces" aria-label="Mes espaces"><div class="cc-h"><h2>Mes espaces</h2><a href="#apprendre">Tous les espaces${ci('arrow')}</a></div>
     <div class="cs-list">${list.map(sp => { const p = spaceProgress(sp), ns = nextStep(sp.id);
-      return `<a class="cs-row c-${sp.color}" href="#espace-${sp.id}"><span class="cs-ic" aria-hidden="true">${sp.icon}</span><span class="cs-t"><b>${esc(sp.title)}</b><span class="cs-bar"><i style="width:${p.pct}%"></i></span><small>${p.d} / ${p.n} leçons${ns ? ' · ' + esc(ns.label) : ' · espace terminé'}</small></span>${ci('arrow', 'cs-go')}</a>`; }).join('')}</div></section>`;
+      return `<a class="cs-row c-${sp.color}" href="#espace-${sp.id}"><span class="cs-ic" aria-hidden="true">${sp.icon}</span><span class="cs-t"><b>${esc(sp.title)}</b><span class="cs-bar"><i style="width:${p.pct}%"></i></span><small>${p.d} / ${p.n} leçons${ns ? ' · ' + esc(ns.label) : ' · espace terminé'}</small></span>${ci('arrow', 'cs-go')}<span class="wm" aria-hidden="true">${sp.icon}</span></a>`; }).join('')}</div></section>`;
 }
 document.addEventListener('toggle', e => {             // les étapes d'un parcours se dessinent quand on l'ouvre
   const d = e.target; if (!d.matches || !d.matches('details.pu-d') || !d.open) return;

@@ -1090,7 +1090,7 @@ a.dash-c:hover { border-color: var(--accent); }
 
 /* ===== Tirer pour actualiser : le logo tourne, la page reste où elle est */
 html, body { overscroll-behavior-y: none; }
-#ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 72px); z-index: 4; width: 46px; height: 46px; margin-left: -23px;
+#ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + var(--hdr-h, 66px) + 46px); z-index: 30; width: 46px; height: 46px; margin-left: -23px;
   border-radius: 50%; background: var(--surface); box-shadow: 0 6px 20px rgba(20, 28, 46, .22), 0 0 0 1px rgba(20, 28, 46, .06);
   display: grid; place-items: center; pointer-events: none; opacity: 0; transform: translateY(-90px) scale(.7); will-change: transform, opacity; }
 #ptr img { width: 28px; height: 28px; border-radius: 8px; grid-area: 1 / 1; }
@@ -1927,3 +1927,51 @@ a.pg-st:hover { border-color: color-mix(in srgb, var(--k) 45%, var(--line)); }
 .org li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 10px 6px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
 .org li span { font-size: 22px; } .org li b { font-size: 13.5px; } .org li small { font-size: 11.5px; color: var(--muted); line-height: 1.25; }
 .org li + li::before { content: "›"; position: absolute; left: -7px; top: 50%; transform: translate(-50%, -50%); color: var(--muted); font-weight: 800; }
+/* ===== Couleurs et symboles des parties (accueil, Apprendre, espace, actualité) */
+/* symbole en filigrane : l'émoticône de l'espace (balance du Droit, livre du Coran…) ou de la rubrique, en grand, à peine visible */
+.wm { position: absolute; right: -8px; bottom: -18px; font-size: 96px; line-height: 1; opacity: .13; transform: rotate(-14deg); pointer-events: none; user-select: none; filter: saturate(.9); }
+.wm img { width: 1em !important; height: 1em !important; }
+/* Mes espaces (accueil) : une ligne par espace, dans sa couleur, sans jamais dépasser l'écran */
+.cs-list > *, .esp-list > * { min-width: 0; }
+.cs-row { position: relative; overflow: hidden; min-width: 0; border: 1px solid color-mix(in srgb, var(--sc, var(--accent)) 22%, transparent);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--sc, var(--accent)) 16%, var(--surface)) 0%, color-mix(in srgb, var(--sc, var(--accent)) 5%, var(--surface)) 70%); }
+.cs-row .cs-ic { background: color-mix(in srgb, var(--sc, var(--accent)) 14%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc, var(--accent)) 25%, transparent); }
+.cs-row .cs-t b { color: color-mix(in srgb, var(--sc, var(--accent)) 70%, var(--ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-row .cs-go { position: relative; z-index: 1; color: var(--sc, var(--accent)); flex: none; }
+.cs-row .wm { font-size: 78px; right: 26px; bottom: -22px; }
+.cspaces { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--surface)), var(--surface)); }
+/* Apprendre : chaque espace dans sa couleur */
+.esp-row { position: relative; overflow: hidden; min-width: 0;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--sc, var(--accent)) 13%, var(--surface)) 0%, var(--surface) 75%); }
+.esp-row .esp-t { position: relative; z-index: 1; } .esp-row .esp-t b { color: color-mix(in srgb, var(--sc, var(--accent)) 72%, var(--ink)); }
+.esp-row .esp-go { position: relative; z-index: 1; color: var(--sc, var(--accent)); }
+.esp-row .wm { font-size: 110px; right: 30px; bottom: -30px; opacity: .1; }
+/* page d'un espace : grand symbole dans l'en-tête, ressources teintées */
+.esp-head .wm { font-size: 150px; right: -14px; bottom: -40px; opacity: .16; filter: grayscale(.2) brightness(1.6); }
+.esp-head > *:not(.wm) { position: relative; z-index: 1; }
+.esp-page .lib-link { background: linear-gradient(110deg, color-mix(in srgb, var(--sc, var(--accent)) 10%, var(--surface)), var(--surface)); border-left: 5px solid var(--sc, var(--accent)); }
+.esp-page #esp-pres { padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--sc, var(--accent)) 6%, var(--surface)); border: 1px solid color-mix(in srgb, var(--sc, var(--accent)) 18%, var(--line)); }
+/* les quatre portes d'aide de l'accueil */
+.home-help { gap: 12px; }
+.hh { --hc: var(--accent); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 14px 16px; min-height: 128px; border: 0; color: #fff;
+  background: linear-gradient(140deg, var(--hc), color-mix(in srgb, var(--hc) 62%, #0b1426)); box-shadow: 0 8px 20px color-mix(in srgb, var(--hc) 28%, transparent); transition: transform .15s ease; }
+.hh:hover { transform: translateY(-2px); }
+.hh .hh-ic { font-size: 26px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: rgba(255, 255, 255, .18); margin-bottom: 4px; }
+.hh b { display: block; font-size: 15.5px; line-height: 1.25; color: #fff; position: relative; z-index: 1; }
+.hh small { display: block; font-size: 12.5px; line-height: 1.35; color: rgba(255, 255, 255, .85); position: relative; z-index: 1; }
+.hh .wm { font-size: 84px; right: -10px; bottom: -20px; opacity: .2; }
+.hh.h-esp { --hc: #0f7a58; } .hh.h-vid { --hc: #6a3fb5; } .hh.h-lib { --hc: #1f3f86; } .hh.h-dec { --hc: #b07d22; }
+/* objectifs du jour et division : légère teinte */
+.cquests:not(.all) { background: linear-gradient(160deg, color-mix(in srgb, #0f7a58 9%, var(--surface)), var(--surface) 60%); border-color: color-mix(in srgb, #0f7a58 22%, var(--line)); }
+.cleague { background: linear-gradient(160deg, color-mix(in srgb, var(--gold, #c39a45) 14%, var(--surface)), var(--surface) 65%); border-color: color-mix(in srgb, var(--gold, #c39a45) 30%, var(--line)); }
+/* actualité : chaque rubrique dans sa couleur, son symbole en filigrane */
+.actu { --ac: #1f3f86; position: relative; overflow: hidden; border-top: 4px solid var(--ac);
+  background: linear-gradient(170deg, color-mix(in srgb, var(--ac) 8%, var(--surface)), var(--surface) 55%); }
+.actu > *:not(.wm) { position: relative; z-index: 1; }
+.actu .wm { font-size: 90px; right: -6px; top: 6px; bottom: auto; opacity: .1; }
+.actu[data-cat="lois"] { --ac: #b5832a; } .actu[data-cat="justice"] { --ac: #1f3f86; } .actu[data-cat="institutions"] { --ac: #0f7a58; } .actu[data-cat="carrieres"] { --ac: #6a3fb5; } .actu[data-cat="jurisprudence"] { --ac: #b4472c; }
+.actu .tag { background: color-mix(in srgb, var(--ac) 14%, var(--surface)); color: color-mix(in srgb, var(--ac) 80%, var(--ink)); }
+.cs-row { background: linear-gradient(110deg, color-mix(in srgb, var(--sc, var(--accent)) 24%, var(--surface)) 0%, color-mix(in srgb, var(--sc, var(--accent)) 8%, var(--surface)) 75%); }
+.cs-row .wm { font-size: 60px; right: 38px; bottom: -8px; opacity: .2; }
+.esp-row { background: linear-gradient(110deg, color-mix(in srgb, var(--sc, var(--accent)) 20%, var(--surface)) 0%, color-mix(in srgb, var(--sc, var(--accent)) 5%, var(--surface)) 80%); }
+.esp-row .wm { font-size: 92px; right: 34px; bottom: -14px; opacity: .14; }
