@@ -781,7 +781,8 @@ function viewHome() {
     </section>${heroVideo(!fresh)}</div>`;
   // accueil de l'élève : où j'en suis, reprendre, mes espaces, objectifs, outils ; la présentation du Campus a sa propre page (#apropos)
   const campus = fresh ? `<div class="campus">${campusTop()}${campusResume()}</div>`
-    : `<div class="campus">${campusTop()}${campusResume()}${typeof campusSpaces === 'function' ? campusSpaces() : ''}${campusQuests()}${campusLeague()}${campusShortcuts()}</div>`;
+    : `<div class="campus duo"><div class="c-main">${campusResume()}${typeof campusSpaces === 'function' ? campusSpaces() : ''}${campusVideo()}</div>
+      <div class="c-side">${campusTop()}${campusQuests()}${campusLeague()}${campusShortcuts()}</div></div>`;
   // quatre portes d'aide, chacune dans sa couleur, avec son symbole en filigrane
   const hh = (href, cls, ic, t, sub) => `<a class="hh ${cls}" href="${href}"><span class="hh-ic" aria-hidden="true">${ic}</span><b>${t}</b><small>${sub}</small><span class="wm" aria-hidden="true">${ic}</span></a>`;
   const help = `<section class="home-help" aria-label="Aide et ressources">${hh('#apprendre', 'h-esp', '🧭', 'Tous les espaces', 'Arabe, anglais, Coran, islam, droit, IA')}${hh('#guide', 'h-vid', '🎬', 'Mode d’emploi en vidéo', `${GUIDE_DUR} pour tout comprendre`)}${hh('#bibliotheque', 'h-lib', '📚', 'Bibliothèque', 'Livres, cours, textes officiels')}${hh('#apropos', 'h-dec', '✨', 'Découvrir Lisân Campus', 'Les espaces, les outils, les certificats')}</section>`;
@@ -947,6 +948,12 @@ function heroVideo(noAuto) {
       <source src="media/campus-480.mp4" type="video/mp4"><source src="media/campus-480.webm" type="video/webm"></video>
     <div class="hv-ctrl"><button type="button" class="hv-btn hv-snd" id="hv-snd" aria-label="Activer le son" aria-pressed="false">${HV_ICON.mute}<span>Son</span></button>
     <button type="button" class="hv-btn" id="hv-btn" aria-label="${auto ? 'Mettre la vidéo en pause' : 'Lire la vidéo'}">${auto ? HV_ICON.pause : HV_ICON.play}</button></div></div></section>`;
+}
+// la vidéo de présentation sur le tableau de bord de l'élève (sans lecture automatique : affiche, puis lecture au toucher)
+function campusVideo() {
+  return `<section class="cvideo" aria-labelledby="cvideo-h"><div class="cv-head"><div><h2 id="cvideo-h">Lisân Campus en vidéo</h2>
+    <p>1 min 23 : les livres des Éditions Lisân, les six espaces, les outils pour apprendre, la bibliothèque et les certificats.</p></div>
+    <a class="cv-guide" href="#guide">Mode d’emploi (${GUIDE_DUR}) <span aria-hidden="true">→</span></a></div>${heroVideo(true)}</section>`;
 }
 function bindHeroVideo() {
   const v = document.getElementById('hv'), b = document.getElementById('hv-btn'); if (!v || !b) return;

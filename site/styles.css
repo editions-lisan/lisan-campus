@@ -1460,12 +1460,30 @@ body:not(.ready) .tabbar, body.no-tabbar .tabbar { transform: translateY(110%); 
 @media print { .tabbar { display: none !important; } }
 
 /* ---------- accueil : grille du campus */
-.campus { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "resume" "short" "quests" "path" "league"; align-items: start; }
+.campus { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "resume" "spaces" "short" "quests" "league" "video" "path"; align-items: start; }
 .campus > .ctop { grid-area: top; } .campus > .cresume { grid-area: resume; } .campus > .cquests { grid-area: quests; } .campus > .ccampus { grid-area: path; } .campus > .cleague { grid-area: league; } .campus > .cshort { grid-area: short; }
+/* élève qui a commencé : deux colonnes sur ordinateur (c-main : reprendre, mes espaces, vidéo ; c-side : chiffres, objectifs, division, outils) ;
+   sur téléphone, les deux enveloppes s'effacent (display: contents) et chaque bloc reprend sa place dans la colonne unique */
+.campus .c-main, .campus .c-side { display: contents; }
+.campus .ctop { grid-area: top; } .campus .cresume { grid-area: resume; } .campus .cspaces { grid-area: spaces; } .campus .cquests { grid-area: quests; }
+.campus .cleague { grid-area: league; } .campus .cshort { grid-area: short; } .campus .cvideo { grid-area: video; }
 @media (min-width: 980px) {
   .campus { grid-template-columns: minmax(0, 1fr) 340px; column-gap: 22px; row-gap: 16px; grid-template-rows: auto auto auto auto 1fr;
     grid-template-areas: "resume top" "path quests" "path league" "path short" "path ."; }
+  .campus.duo { grid-template-areas: none; grid-template-rows: none; }
+  .campus .c-main, .campus .c-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .campus .c-main > *, .campus .c-side > * { grid-area: auto; }
 }
+.cvideo { position: relative; overflow: hidden; border-radius: 22px; padding: 14px 16px 16px; border: 1px solid var(--line);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--night) 7%, var(--surface)), var(--surface) 60%); }
+.cv-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.cv-head > div { min-width: 0; flex: 1 1 260px; }
+.cv-head h2 { margin: 0 0 2px; }
+.cv-head p { margin: 0; color: var(--muted); font-size: 14px; }
+.cv-guide { font-weight: 600; font-size: 14px; white-space: nowrap; text-decoration: none; }
+.cv-guide:hover { text-decoration: underline; }
+.cvideo .hero-video { margin: 0; }
+.cvideo .hv-frame { border-radius: 16px; box-shadow: 0 12px 30px rgba(20, 28, 46, .16); }
 .campus h2 { font-size: 20px; }
 .campus > * { min-width: 0; }
 
