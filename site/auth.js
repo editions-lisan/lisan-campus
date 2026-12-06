@@ -9,11 +9,27 @@
                   set(k, v) { try { localStorage.setItem('lc.auth.' + k, JSON.stringify(v)); } catch (e) {} } };
   let fb = null, user = null, profile = cache.get('profile', null), timer = null, pending = true;
   const lastUser = cache.get('user', null);              // élève de la dernière visite (avant la réponse de Google)
-  // progression : jamais envoyée au compte avant d'avoir été lue sur le serveur (synced = uid lu) ; la progression gardée sur l'appareil
-  // appartient à un compte (lc.auth.owner) : si un autre compte se connecte sur cet appareil, elle est d'abord vidée
-  let synced = null, retryN = 0;
-  const PKEYS = ['done', 'quiz', 'known', 'words', 'time', 'days', 'rev', 'minis', 'xpb'];
-  function clearLocal() { PKEYS.forEach(k => { state[k] = {}; store.set(k, {}); }); state.last = null; store.set('last', null); }
+  // La progression appartient au COMPTE : elle est enregistrée dans Firestore (users/{uid}.progress) au fur et à mesure, et l'appareil n'en
+  // garde qu'une copie. Elle n'est jamais envoyée au compte avant d'avoir été lue sur le serveur (synced = uid lu), pour ne rien écraser.
+  // La déconnexion ne l'efface pas. La copie de l'appareil appartient à un compte (lc.auth.owner) : si un autre compte se connecte sur cet
+  // appareil, elle est mise de côté pour son propriétaire (lc.auth.bk.<uid>, réunie à son compte à sa prochaine connexion), puis l'appareil
+  // repart de la progression du nouveau compte.
+  let synced = null, retryN = 0, unsub = null, readAt = 0;
+  const MAPS = ['done', 'quiz', 'known', 'words', 'time', 'days', 'rev', 'minis', 'xpb'];
+  const PKEYS = MAPS.concat(['last', 'quest']);
+  function localCopy() {                                 // la progression de l'appareil, au format du compte
+    const o = {}; MAPS.forEach(k => { o[k] = state[k] || {}; });
+    if (state.last && state.last.route) o.last = state.last;
+    const q = store.get('quest', null); if (q && q.d) o.quest = { [q.d]: q };
+    return o;
+  }
+  function clearLocal() { MAPS.forEach(k => { state[k] = {}; store.set(k, {}); }); state.last = null; store.set('last', null); store.set('quest', null); }
+  const bkKey = uid => 'lc.auth.bk.' + uid;
+  function stash(uid) {                                  // copie de côté de la progression d'un autre compte (jamais perdue)
+    if (!uid) return;
+    try { const prev = JSON.parse(localStorage.getItem(bkKey(uid)) || 'null'); const cur = localCopy();
+      localStorage.setItem(bkKey(uid), JSON.stringify(prev ? mergeInto(prev, cur) : cur)); } catch (e) {}
+  }
   let acces = cache.get('acces', null);               // parcours ouverts par l'administrateur pour cet élève (acces/{uid})
   const me = () => user || (pending ? cache.get('user', null) : null);   // élève connu, même avant la réponse de Google
   const LisanAuth = {
@@ -36,18 +52,19 @@
         alertMsg('La connexion n’a pas abouti. Vérifiez votre connexion internet et réessayez.'); throw e;
       });
     },
+    // la déconnexion ferme seulement la session : dernier envoi de la progression au compte, sans rien effacer
+    // (la copie de l'appareil reste à son propriétaire ; si un autre compte se connecte ici, elle est mise de côté pour lui)
     async signOut() {
       if (!fb) return;
-      let ok = false;
-      if (user && synced === user.uid) {                 // dernier envoi de la progression avant de partir
+      if (user && synced === user.uid) {
         clearTimeout(timer); timer = null; dueAt = 0;
-        ok = await Promise.race([doc().set({ progress: progressData() }, { merge: true }).then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 10000))]);
+        await Promise.race([doc().set({ progress: progressData() }, { merge: true }).catch(() => {}), new Promise(r => setTimeout(r, 10000))]);
       }
+      if (unsub) { unsub(); unsub = null; }
       await fb.auth().signOut();
-      // envoi confirmé : la progression est en sécurité dans le compte, l'appareil repart de zéro (elle reviendra à la reconnexion) ;
-      // sinon (hors connexion) elle reste sur l'appareil et sera réunie au compte à la prochaine connexion
-      if (ok) { clearLocal(); cache.set('owner', ''); }
     },
+    // vrai tant que la progression du compte n'a pas encore été lue sur le serveur (accueil : « Récupération de votre progression… »)
+    syncing: () => !!(user && synced !== user.uid),
     enroll(id, info, reponses) {                         // fiche personnelle + inscription à un espace
       if (!user) return Promise.reject(new Error('non connecté'));
       const num = numero(id), date = new Date().toISOString();
@@ -213,7 +230,7 @@
     // temps d'étude), et envoyée aussitôt quand on quitte l'application : peu d'écritures, même avec beaucoup d'élèves en même temps
     onSave(k, v) {
       if (!user || synced !== user.uid || !PKEYS.includes(k)) return;   // pas encore lue sur le serveur : envoyée juste après la lecture
-      const due = Date.now() + (k === 'time' || k === 'days' ? 60000 : 3000);
+      const due = Date.now() + (k === 'time' || k === 'days' || k === 'last' ? 60000 : 3000);
       if (timer && due >= dueAt) return;                 // un envoi est déjà prévu plus tôt : il emportera aussi ce changement
       clearTimeout(timer); dueAt = due; timer = setTimeout(flush, due - Date.now());
     },
@@ -231,7 +248,11 @@
   const doc = () => fb.firestore().collection('users').doc(user.uid);
   let dueAt = 0;
   function flush() { clearTimeout(timer); timer = null; dueAt = 0; if (user && fb && synced === user.uid) doc().set({ progress: progressData() }, { merge: true }).catch(() => {}); }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && timer) flush(); });
+  // retour sur un onglet resté ouvert : la progression faite entre-temps sur un autre appareil est relue avant le prochain envoi
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { if (timer) flush(); return; }
+    if (user && fb && synced === user.uid && Date.now() - readAt > 5 * 60000) refresh();
+  });
   window.addEventListener('pagehide', () => { if (timer) flush(); });
   // une écriture sans réponse du serveur au bout de 10 s (hors connexion) reste en file d'attente : on continue
   const within = (p, ms = 10000) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
@@ -246,58 +267,88 @@
   function progressData() {
     const rev = Object.entries(state.rev || {}).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).slice(0, 400);
     const all = { done: state.done, quiz: state.quiz, known: state.known, words: state.words, time: state.time, days: state.days, minis: state.minis, xpb: state.xpb, rev: Object.fromEntries(rev) };
+    if (state.last && state.last.route) all.last = state.last;                 // « Reprendre » : la dernière page de leçon et sa position
+    const q = store.get('quest', null); if (q && q.d) all.quest = { [q.d]: q };   // objectifs du jour (historique jour par jour dans le compte)
     // une liste vide n'est jamais envoyée : avec « merge », elle remplacerait celle du compte (perte de la progression) ;
     // les listes non vides sont fusionnées entrée par entrée avec celles du compte
     const out = {}; Object.entries(all).forEach(([k, v]) => { if (v && typeof v === 'object' && Object.keys(v).length) out[k] = v; });
     out.at = fb.firestore.FieldValue.serverTimestamp();   // at : heure du dernier envoi (ordre de l'onglet Progression)
     return out;
   }
-  function mergeProgress(remote) {
-    if (!remote) return;
-    state.minis = Object.assign({}, remote.minis || {}, state.minis || {}); store.set('minis', state.minis);
-    const dy = Object.assign({}, remote.days || {});
-    Object.entries(state.days || {}).forEach(([k, v]) => { if (dy[k] === undefined || v > dy[k]) dy[k] = v; });
-    state.days = dy; store.set('days', dy);
-    const xb = Object.assign({}, remote.xpb || {});
-    Object.entries(state.xpb || {}).forEach(([k, v]) => { if (xb[k] === undefined || v > xb[k]) xb[k] = v; });
-    state.xpb = xb; store.set('xpb', xb);
-    const rv = Object.assign({}, remote.rev || {});
-    Object.entries(state.rev || {}).forEach(([k, v]) => { if (rv[k] === undefined || (v.t || 0) >= (rv[k].t || 0)) rv[k] = v; });
-    state.rev = rv; store.set('rev', rv);
-    ['done', 'known', 'words'].forEach(k => { state[k] = Object.assign({}, remote[k] || {}, state[k] || {}); store.set(k, state[k]); });
-    const tm = Object.assign({}, remote.time || {});
-    Object.entries(state.time || {}).forEach(([k, v]) => { if (tm[k] === undefined || v > tm[k]) tm[k] = v; });
-    state.time = tm; store.set('time', tm);
-    const q = Object.assign({}, remote.quiz || {});
-    Object.entries(state.quiz || {}).forEach(([k, v]) => { if (q[k] === undefined || v > q[k]) q[k] = v; });
-    state.quiz = q; store.set('quiz', q);
+  // réunion de deux progressions : on garde toujours la valeur la plus avancée (leçons et cartes : l'union ; scores, temps, minutes, XP :
+  // le maximum ; questions à revoir : la plus récente ; « Reprendre » : la plus récente ; objectifs du jour : le maximum, compteur par compteur)
+  const maxMap = (a, b) => { const o = Object.assign({}, a || {}); Object.entries(b || {}).forEach(([k, v]) => { if (o[k] === undefined || v > o[k]) o[k] = v; }); return o; };
+  function mergeInto(a, b) {
+    a = a || {}; b = b || {}; const o = {};
+    ['done', 'known', 'words', 'minis'].forEach(k => { o[k] = Object.assign({}, a[k] || {}, b[k] || {}); });
+    ['days', 'xpb', 'time', 'quiz'].forEach(k => { o[k] = maxMap(a[k], b[k]); });
+    const rv = Object.assign({}, a.rev || {}); Object.entries(b.rev || {}).forEach(([k, v]) => { if (rv[k] === undefined || (v && (v.t || 0) >= ((rv[k] && rv[k].t) || 0))) rv[k] = v; }); o.rev = rv;
+    const la = a.last && a.last.route ? a.last : null, lb = b.last && b.last.route ? b.last : null;
+    o.last = la && lb ? ((lb.at || 0) >= (la.at || 0) ? lb : la) : (la || lb);
+    const qs = Object.assign({}, a.quest || {});
+    Object.entries(b.quest || {}).forEach(([d, q]) => { const p = qs[d] || { d }; const m = Object.assign({}, p);
+      ['lecon', 'mini', 'rev', 'cel'].forEach(c => { m[c] = Math.max(+p[c] || 0, +(q && q[c]) || 0); }); m.d = d; qs[d] = m; });
+    o.quest = qs;
+    return o;
   }
-  // lecture du compte sur le serveur (jamais la copie de l'appareil) : fiche, inscriptions, certificats, avis, puis progression réunie
-  // (compte + appareil) et renvoyée ; en cas d'échec (réseau lent, hors connexion), nouvel essai à 20 s, 1 min, 3 min, puis toutes les 5 min,
-  // et rien n'est envoyé au compte d'ici là
-  async function syncAccount(u) {
-    let snap = null;
-    try { snap = await within(doc().get({ source: 'server' }), 15000); } catch (e) { snap = null; }
-    if (!user || user.uid !== u.uid) return;
-    if (!snap || !snap.data) {
-      try { const c = await doc().get({ source: 'cache' }); if (c && c.exists) readProfile(c.data() || {}); } catch (e) {}   // affichage des inscriptions en attendant
-      const wait = [20000, 60000, 180000][retryN] || 300000; retryN++;
+  // réunit une progression (le compte, ou une copie mise de côté) à celle de l'appareil ; vrai si l'appareil a changé
+  function mergeProgress(remote) {
+    if (!remote) return false;
+    const before = JSON.stringify(localCopy()), m = mergeInto(remote, localCopy());
+    MAPS.forEach(k => { state[k] = m[k]; store.set(k, m[k]); });
+    if (m.last) { state.last = m.last; store.set('last', m.last); }
+    const today = typeof dayKey === 'function' ? dayKey() : '';
+    if (today && m.quest[today]) store.set('quest', m.quest[today]);
+    return JSON.stringify(localCopy()) !== before;
+  }
+  function rerender() {
+    if (typeof route === 'function' && document.body.classList.contains('ready') && !document.querySelector('#view input:focus, #view textarea:focus')) setTimeout(route, 0);
+  }
+  // Lecture du compte sur le serveur : le site attend la réponse du serveur aussi longtemps qu'il le faut (réseau lent : écoute Firestore,
+  // sans délai coupé), en affichant entre-temps la copie gardée par l'appareil ; à la première réponse du serveur : fiche, inscriptions,
+  // certificats, avis, puis progression réunie (compte + appareil + copie mise de côté) et renvoyée au compte. Rien n'est envoyé avant.
+  function syncAccount(u) {
+    if (unsub) { unsub(); unsub = null; }
+    let shown = false;
+    unsub = doc().onSnapshot({ includeMetadataChanges: true }, snap => {
+      if (!user || user.uid !== u.uid) { if (unsub) { unsub(); unsub = null; } return; }
+      if (snap.metadata.fromCache) {                    // copie de l'appareil : affichage seulement, en attendant le serveur
+        if (!shown && snap.exists) { shown = true; const d = snap.data() || {}; readProfile(d); if (mergeProgress(d.progress)) rerender(); }
+        return;
+      }
+      if (unsub) { unsub(); unsub = null; }
+      if (synced === u.uid) return;
+      retryN = 0; accountRead(u, snap.exists ? (snap.data() || {}) : {});
+    }, () => {                                          // écoute refusée ou interrompue : nouvel essai (5 s, 15 s, 30 s, 1 min, puis toutes les 2 min)
+      if (unsub) { unsub(); unsub = null; }
+      const wait = [5000, 15000, 30000, 60000][retryN] || 120000; retryN++;
       setTimeout(() => { if (user && user.uid === u.uid && synced !== u.uid) syncAccount(u); }, wait);
-      return;
-    }
-    retryN = 0;
-    const d = snap.exists ? snap.data() : {};
-    readProfile(d);
+    });
+  }
+  function accountRead(u, d) {
+    const pb = JSON.stringify(profile); readProfile(d); readAt = Date.now();
     fb.firestore().collection('acces').doc(u.uid).get().then(s => {   // parcours ouverts par l'administrateur (une lecture)
       const was = JSON.stringify(acces); acces = s.exists ? { uid: u.uid, parcours: (s.data() || {}).parcours || {} } : null;
       cache.set('acces', acces); if (JSON.stringify(acces) !== was && typeof route === 'function') route();
     }).catch(() => {});
-    mergeProgress(d.progress);
+    let bk = null; try { bk = JSON.parse(localStorage.getItem(bkKey(u.uid)) || 'null'); } catch (e) {}
+    let changed = JSON.stringify(profile) !== pb;
+    if (bk && mergeProgress(bk)) changed = true;        // progression de ce compte mise de côté sur cet appareil
+    if (mergeProgress(d.progress)) changed = true;
     synced = u.uid; cache.set('owner', u.uid);
     doc().set({ name: u.displayName || '', email: u.email || '', photo: u.photoURL || '', lastLogin: fb.firestore.FieldValue.serverTimestamp(),
       ...(d.createdAt ? {} : { createdAt: fb.firestore.FieldValue.serverTimestamp() }),
-      progress: progressData() }, { merge: true }).catch(() => {});
-    if (typeof route === 'function' && d.progress && document.body.classList.contains('ready')) setTimeout(() => { if (!document.querySelector('#view input:focus, #view textarea:focus')) route(); }, 0);
+      progress: progressData() }, { merge: true }).then(() => { if (bk) try { localStorage.removeItem(bkKey(u.uid)); } catch (e) {} }).catch(() => {});
+    if (changed || /^#?(accueil)?$/.test(location.hash)) rerender();   // l'accueil retire aussi « Récupération de votre progression… »
+  }
+  // nouvelle lecture du compte (onglet resté ouvert pendant qu'on étudiait sur un autre appareil)
+  function refresh() {
+    readAt = Date.now();
+    doc().get({ source: 'server' }).then(snap => {
+      if (!user || synced !== user.uid || !snap.exists) return;
+      const d = snap.data() || {}; readProfile(d);
+      if (mergeProgress(d.progress)) rerender();
+    }).catch(() => { readAt = 0; });
   }
   function readProfile(d) {
     const sp = {};
@@ -326,13 +377,15 @@
         if (u) {
           if (synced && synced !== u.uid) synced = null;
           const owner = cache.get('owner', '') || (lastUser && lastUser.uid) || '';
-          if (owner && owner !== u.uid) clearLocal();      // progression d'un autre compte sur cet appareil : elle est déjà dans son compte
+          // progression d'un autre compte sur cet appareil : mise de côté pour lui (réunie à son compte à sa prochaine connexion),
+          // puis l'appareil repart de la progression du compte qui se connecte ; une progression faite sans compte est gardée et réunie à ce compte
+          if (owner && owner !== u.uid) { stash(owner); clearLocal(); }
+          cache.set('owner', u.uid);
           // le compte apparaît tout de suite dans l'administration, même si la suite est lente (réseau faible)
           doc().set({ name: u.displayName || '', email: u.email || '', photo: u.photoURL || '', lastLogin: fb.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
-          await syncAccount(u);
+          syncAccount(u);
         }
-
-        else { profile = null; cache.set('profile', null); acces = null; cache.set('acces', null); synced = null; }
+        else { profile = null; cache.set('profile', null); acces = null; cache.set('acces', null); synced = null; if (unsub) { unsub(); unsub = null; } }
         if (first) { first = false; res(); } else if (typeof route === 'function') route();
       });
     });

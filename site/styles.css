@@ -2015,3 +2015,9 @@ a.pg-st:hover { border-color: color-mix(in srgb, var(--k) 45%, var(--line)); }
 .cs-row .wm { font-size: 60px; right: 38px; bottom: -8px; opacity: .2; }
 .esp-row { background: linear-gradient(110deg, color-mix(in srgb, var(--sc, var(--accent)) 20%, var(--surface)) 0%, color-mix(in srgb, var(--sc, var(--accent)) 5%, var(--surface)) 80%); }
 .esp-row .wm { font-size: 92px; right: 34px; bottom: -14px; opacity: .14; }
+
+/* accueil : progression du compte en cours de lecture (réseau lent) */
+.ct-sync { position: relative; display: flex; align-items: center; gap: 8px; margin: 12px 2px 0; font-size: 13px; color: rgba(255, 255, 255, .85); }
+.ct-sync-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold, #c39a45); animation: ctsync 1s ease-in-out infinite alternate; }
+@keyframes ctsync { from { opacity: .3; transform: scale(.8); } to { opacity: 1; transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .ct-sync-dot { animation: none; } }

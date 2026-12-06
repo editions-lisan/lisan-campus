@@ -1516,7 +1516,7 @@ const PAGES = {
     { h: '1. Responsable du traitement' },
     { p: 'Éditions Lisân, représentées par Mouhamadou CISSEMA, Abidjan, Côte d’Ivoire. Contact : la page [Contact](#contact) du site.' },
     { h: '2. Les données que nous traitons' },
-    { ul: ['**Votre progression** (leçons terminées, mini-exercices réussis, temps de lecture de chaque leçon, temps d’étude de chaque jour, questions à revoir, scores, cartes sues, compteurs des objectifs du jour ; les distinctions de « Mes progrès » sont calculées à partir de ces données, rien de plus n’est enregistré), **vos réglages** et la liste de **vos dernières pages** (pour les flèches de retour et le menu « Reprendre où j’étais ») sont enregistrés **sur votre appareil**, dans le stockage du navigateur. Sans connexion, ils ne nous sont pas transmis ; si vous vous connectez, votre progression est aussi enregistrée dans votre compte pour la retrouver sur tous vos appareils.',
+    { ul: ['**Votre progression** (leçons terminées, mini-exercices réussis, temps de lecture de chaque leçon, temps d’étude de chaque jour, questions à revoir, scores, cartes sues, compteurs des objectifs du jour ; les distinctions de « Mes progrès » sont calculées à partir de ces données, rien de plus n’est enregistré), **vos réglages** et la liste de **vos dernières pages** (pour les flèches de retour et le menu « Reprendre où j’étais ») sont enregistrés **sur votre appareil**, dans le stockage du navigateur. Sans connexion, ils ne nous sont pas transmis ; si vous vous connectez, votre progression (y compris la dernière leçon ouverte, pour « Reprendre », et l’historique des objectifs du jour) est aussi enregistrée dans votre compte, au fur et à mesure, pour la retrouver sur tous vos appareils. La déconnexion ne l’efface pas : la copie reste sur l’appareil ; si un autre compte se connecte sur le même appareil, elle est mise de côté et rendue à votre compte à votre prochaine connexion.',
       '**Si vous vous connectez avec Google** : le nom, l’adresse e-mail et la photo de votre compte Google.',
       '**Si vous vous inscrivez à un espace** : votre fiche d’inscription (civilité, nom, prénoms, date de naissance, téléphone, pays de résidence, situation actuelle et, si vous choisissez de les indiquer, votre ville, votre établissement, votre filière, votre niveau d’études, votre classe, votre formation, votre profession, votre projet d’études et l’année prévue pour le commencer ou le reprendre, ainsi que la manière dont vous avez connu le site ; pour les moins de 18 ans, le nom et le téléphone d’un parent ou tuteur), vos réponses aux questions de l’espace, vos inscriptions et votre progression.',
       '**Si vous obtenez un certificat** : vos civilité, prénom et nom, le parcours réussi, le nombre de leçons, le score à l’évaluation et la date. Ces informations sont inscrites au registre des certificats : **toute personne qui connaît le numéro du certificat** (ou scanne son code QR) peut les consulter, afin de vérifier qu’il est authentique. Aucune autre donnée n’y figure.',
@@ -1714,7 +1714,7 @@ function route() {
   if (keep) {
     const saved = state.last && state.last.route === h ? state.last.y : 0;
     window.scrollTo(0, saved || 0);
-    state.last = { route: h, y: saved || 0 }; save('last');
+    state.last = { route: h, y: saved || 0, at: Date.now() }; save('last');
   } else window.scrollTo(0, 0);
   navAfter(h, keep);
 }
@@ -1948,7 +1948,7 @@ function confetti(from) {
     P.forEach(p => { p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; g.save(); g.globalAlpha = Math.max(0, 1 - k); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); });
     if (k < 1) requestAnimationFrame(frame); else c.remove(); })(t0);
 }
-window.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { if (state.last && location.hash.slice(1) === state.last.route) { state.last.y = Math.round(window.scrollY); save('last'); } }, 300); }, { passive: true });
+window.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { if (state.last && location.hash.slice(1) === state.last.route) { state.last.y = Math.round(window.scrollY); state.last.at = Date.now(); save('last'); } }, 300); }, { passive: true });
 
 // ---------- interactions
 document.addEventListener('click', e => {

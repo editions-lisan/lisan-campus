@@ -37,10 +37,12 @@ const plural = (n, s, p) => `${n} ${n > 1 ? (p || s + 's') : s}`;
 // l'étoile à huit branches (khatam), forme des étapes du parcours et des distinctions
 const KHATAM_SVG = (cls, inner) => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 2 63 15h22v22l13 13-13 13v22H63L50 98 37 85H15V63L2 50l13-13V15h22z"/>${inner || ''}</svg>`;
 
-// ---------- objectifs du jour : compteurs du jour sur cet appareil (leçons terminées, mini-exercices réussis, questions revues)
+// ---------- objectifs du jour : compteurs du jour (leçons terminées, mini-exercices réussis, questions revues), sur l'appareil et dans le compte
 function questDay() { const q = store.get('quest', null), k = dayKey(); return q && q.d === k ? q : { d: k, lecon: 0, mini: 0, rev: 0, cel: 0 }; }
+// les compteurs du jour suivent aussi le compte de l'élève connecté (progress.quest, un jour par clé)
+function questSave(q) { store.set('quest', q); if (window.LisanAuth && window.LisanAuth.onSave) window.LisanAuth.onSave('quest', q); }
 function questAdd(kind) {
-  const q = questDay(); q[kind] = (q[kind] || 0) + 1; store.set('quest', q);
+  const q = questDay(); q[kind] = (q[kind] || 0) + 1; questSave(q);
   setTimeout(questCheck, 900);
 }
 function quests() {
@@ -55,7 +57,7 @@ function quests() {
 }
 function questCheck() {                                // une seule célébration par jour, quand les trois objectifs sont atteints
   const q = questDay(); if (q.cel) return;
-  if (quests().every(x => x.cur >= x.goal)) { q.cel = 1; store.set('quest', q); campusToast('Objectifs du jour atteints · bravo !'); }
+  if (quests().every(x => x.cur >= x.goal)) { q.cel = 1; questSave(q); campusToast('Objectifs du jour atteints · bravo !'); }
 }
 function campusToast(t) {
   const e = document.createElement('div'); e.className = 'cm-toast'; e.setAttribute('role', 'status');
@@ -100,7 +102,7 @@ function campusTop() {
       ${typeof xpWeek === 'function' ? `<a class="ct-st" href="#classement" style="--k:#7c4dde">${ci('bolt')}<b>${nf(xpWeek())}</b><small>XP cette semaine</small></a>` : ''}
       <a class="ct-st${due ? ' on' : ''}" href="#revisions" style="--k:#1f7a5c">${ci('rev')}<b>${due}</b><small>${due > 1 ? 'questions à revoir' : 'question à revoir'}</small></a>
       <a class="ct-st ct-goal" href="#progression" style="--k:var(--gold);--p:${pct}"><span class="ct-ring"><i>${pct >= 100 ? ci('check') : ''}</i></span><b>${pct >= 100 ? Math.floor(t / 60) : Math.floor(t / 60) + '/' + DAY_GOAL / 60}</b><small>${pct >= 100 ? 'min · objectif atteint' : 'min aujourd’hui'}</small></a>
-    </div></section>`;
+    </div>${L.A && L.u && L.A.syncing && L.A.syncing() ? '<p class="ct-sync" role="status"><span class="ct-sync-dot" aria-hidden="true"></span>Récupération de votre progression depuis votre compte…</p>' : ''}</section>`;
 }
 
 // ---------- reprendre : la dernière leçon ouverte, sinon la prochaine étape de son espace ; les autres espaces en cours
