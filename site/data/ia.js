@@ -475,7 +475,7 @@ const M_IAE = {
 
 // ===== Parcours 4 : Enseigner et former avec Claude
 const M_IAEN = {
-  id: "iaen", space: "ia", title: "Enseigner et former avec Claude", subtitle: "Pour les enseignants, les oustaz, les formateurs et les parents", color: "i",
+  id: "iaen", space: "ia", title: "Enseigner et former avec Claude", subtitle: "Pour les enseignants, les formateurs, les encadreurs religieux et les parents", color: "i",
   lessons: [
     { id: "preparer", title: "Préparer une séance", body: [
       { p: "Un enseignant passe des heures à préparer. Claude peut lui faire gagner un temps précieux : premier jet du déroulement, idées d'activités, exemples adaptés au contexte ivoirien. L'enseignant garde ce qui compte : **sa connaissance de la classe et du programme**." },
@@ -487,8 +487,8 @@ const M_IAEN = {
         "« Quelles **erreurs fréquentes** les élèves font-ils sur cette notion ? Comment y remédier ? »",
         "« Propose une **évaluation de fin de séance** en 5 minutes. »",
       ] },
-      { h: "Pour l'enseignement religieux et coranique" },
-      { p: "Un oustaz peut demander un déroulement de séance, des idées d'activités ou des questions de révision. Mais **les textes** (versets, hadiths, règles de fiqh) se prennent dans les sources et se vérifient : l'IA ne remplace ni le Mouṣ-ḥaf, ni les livres de l'école mâlikite, ni la transmission du maître." },
+      { h: "Pour l'enseignement religieux" },
+      { p: "Un oustaz, un catéchiste ou tout encadreur religieux peut demander un déroulement de séance, des idées d'activités ou des questions de révision. Mais **les textes** (versets du Coran, hadiths, passages de la Bible, règles de culte) se prennent dans les sources et se vérifient : l'IA ne remplace ni les livres saints, ni les ouvrages de référence de sa tradition, ni la transmission du maître." },
       { box: "Donne toujours le **programme officiel** ou le passage du manuel : Claude adapte alors sa préparation à ce que tes élèves doivent vraiment apprendre.", title: "Conseil", kind: "marge" },
     ] },
     { id: "exercices", title: "Créer exercices, évaluations et corrigés", body: [
@@ -556,7 +556,7 @@ const M_IAEN = {
     { q: "Pour parler d'un élève à l'IA, on écrit…", a: ["« l'élève A », sans son nom", "son nom et sa note", "son numéro de téléphone", "son adresse"], c: 0, e: "Les données des élèves sont protégées." },
     { q: "Différencier, c'est…", a: ["proposer plusieurs niveaux d'une même activité", "donner la même chose à tous", "exclure les faibles", "supprimer les exercices"], c: 0, e: "Simplifiée, standard, approfondissement." },
     { q: "Les « détecteurs d'IA »…", a: ["se trompent souvent et peuvent accuser à tort", "sont infaillibles", "sont obligatoires", "corrigent les copies"], c: 0, e: "Mieux vaut faire expliquer le travail à l'oral." },
-    { q: "Pour un oustaz, les versets et les hadiths d'une séance doivent venir…", a: ["des sources, et être vérifiés", "de l'IA sans contrôle", "de mémoire approximative", "d'un réseau social"], c: 0, e: "L'IA ne remplace ni le Mouṣ-ḥaf ni les livres de référence." },
+    { q: "Pour un encadreur religieux, les textes sacrés cités dans une séance doivent venir…", a: ["des sources, et être vérifiés", "de l'IA sans contrôle", "de mémoire approximative", "d'un réseau social"], c: 0, e: "L'IA ne remplace ni les livres saints ni les ouvrages de référence." },
   ],
   cards: [
     ["Fiche de préparation", "Objectifs, prérequis, déroulement minuté, matériel, évaluation, trace écrite"],
@@ -900,7 +900,7 @@ const M_IAPR = {
       { p: "Choisis le projet qui correspond à ta situation (ou plusieurs). Pour chacun, adapte la consigne avec les cinq ingrédients, améliore le résultat par des relances, puis vérifie-le avec la grille de la leçon suivante." },
       { table: { h: ["Profil", "Projet", "Ta vérification"], r: [
         ["**Élève, étudiant**", "Une fiche de révision à partir de la photo de tes notes, puis un entraînement de dix questions", "Compare chaque définition avec ton cours ; note ton score"],
-        ["**Enseignant, oustaz**", "La préparation complète d'une séance, avec un exercice différencié en trois niveaux", "Résous toi-même les exercices ; vérifie les textes"],
+        ["**Enseignant, encadreur religieux**", "La préparation complète d'une séance, avec un exercice différencié en trois niveaux", "Résous toi-même les exercices ; vérifie les textes"],
         ["**Commerçant**", "Un mois de communication WhatsApp pour ta boutique", "Aucune promesse fausse ; prix et contacts exacts"],
         ["**Association**", "Le compte rendu d'une réunion et l'annonce d'une activité en français et en arabe", "Dates, lieux, noms ; relecture par un membre"],
         ["**Étudiant en droit**", "La préparation d'une recherche juridique sur un cas, sans la solution", "Lis chaque texte cité dans le Journal officiel ou le code"],

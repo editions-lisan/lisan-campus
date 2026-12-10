@@ -8,6 +8,8 @@ let reader = null;                                       // { doc, id, scale, ob
 
 function readTarget(h) {                                // « lire-<livre>~<k> » → { b, d, file }
   const [bid, k] = h.slice(5).split('~');
+  // fiche de révision personnelle (perso.js) : administration seulement, rangée comme un livret du maître
+  if (bid === 'perso-fiche' && k === 'maitre') return libAdmin() ? { b: { id: bid, title: 'Ma fiche de révision illustrée', space: 'droit', docs: [] }, d: { k: 'maitre', name: 'Ma fiche de révision illustrée' }, maitre: true, file: '', id: bid + '~maitre' } : null;
   const b = (window.LIVRES || []).find(x => x.id === bid), d = b && b.docs.find(x => x.k === k);
   if (!b || !d) return null;
   if (d.k === 'maitre') return libAdmin() ? { b, d, maitre: true, file: '', id: b.id + '~maitre' } : null;   // administration seulement (maitreRow)

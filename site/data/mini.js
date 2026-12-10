@@ -586,7 +586,7 @@ window.MINI = {
   "iaen/preparer": [
     { q: "Dans la préparation d'une séance, l'enseignant garde…", a: ["sa connaissance de la classe et du programme", "rien : l'IA fait tout", "seulement la correction"], c: 0, e: "Claude fournit un premier jet et des idées." },
     { q: "Pour que Claude prépare ce que les élèves doivent vraiment apprendre, on lui donne…", a: ["le programme officiel ou le passage du manuel", "le nom de l'école", "rien de particulier"], c: 0, e: "Il adapte alors sa préparation." },
-    { q: "En enseignement religieux, les textes (versets, hadiths, fiqh)…", a: ["se prennent dans les sources et se vérifient", "se prennent dans l'IA", "n'ont pas besoin de référence"], c: 0, e: "L'IA ne remplace ni le Mouṣ-ḥaf ni la transmission du maître." },
+    { q: "En enseignement religieux, les textes (versets, hadiths, passages de la Bible, règles de culte)…", a: ["se prennent dans les sources et se vérifient", "se prennent dans l'IA", "n'ont pas besoin de référence"], c: 0, e: "L'IA ne remplace ni les livres saints ni la transmission du maître." },
   ],
   "iaen/exercices": [
     { q: "Avant de distribuer des exercices créés par l'IA, l'enseignant…", a: ["les résout lui-même", "les distribue directement", "les fait corriger par les élèves"], c: 0, e: "Les corrigés de l'IA peuvent contenir des erreurs." },

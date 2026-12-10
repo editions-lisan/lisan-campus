@@ -2021,3 +2021,84 @@ a.pg-st:hover { border-color: color-mix(in srgb, var(--k) 45%, var(--line)); }
 .ct-sync-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold, #c39a45); animation: ctsync 1s ease-in-out infinite alternate; }
 @keyframes ctsync { from { opacity: .3; transform: scale(.8); } to { opacity: 1; transform: scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .ct-sync-dot { animation: none; } }
+
+/* ===== shadowing (shadow.js) : écouter, répéter phrase par phrase ou en même temps que la voix */
+.sh-head { position: relative; overflow: hidden; border-radius: 22px; padding: 18px 18px 14px; margin: 8px 0 16px; border: 1px solid var(--line);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--sc, var(--accent)) 12%, var(--surface)), var(--surface) 70%); }
+.sh-head h1 { margin: 4px 0 6px; }
+.sh-how { margin: 10px 0 0; padding-left: 20px; } .sh-how li { margin: 4px 0; }
+.sh-opts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.sh-sub { margin: 18px 0; } .sh-sub h2 { margin: 0 0 8px; }
+.sh-list { display: grid; gap: 8px; }
+.sh-row { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; }
+.sh-row:hover { border-color: var(--sc, var(--accent)); }
+.sh-row.locked { opacity: .65; }
+.sh-n { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; background: color-mix(in srgb, var(--sc, var(--accent)) 14%, var(--surface)); }
+.sh-t { flex: 1 1 auto; min-width: 0; } .sh-t b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sh-t small { color: var(--muted); }
+.sh-go { color: var(--muted); }
+.sh-items { display: grid; gap: 16px; }
+.sh-it { border: 1px solid var(--line); border-radius: 18px; padding: 14px; background: var(--surface); }
+.sh-it header { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.sh-best { font-size: 13px; font-weight: 700; color: var(--good); }
+.sh-segs { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+.sh-seg { position: relative; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 3%, var(--surface)); border: 1px solid transparent; }
+.sh-seg.sh-cur { border-color: var(--sc, var(--accent)); background: color-mix(in srgb, var(--sc, var(--accent)) 8%, var(--surface)); }
+.sh-seg.sh-ok { box-shadow: inset 4px 0 0 var(--good); } .sh-seg.sh-no { box-shadow: inset 4px 0 0 var(--saffron); }
+.sh-who { display: block; font-size: 13px; }
+.sh-en { display: block; font-size: 17px; line-height: 1.5; }
+.sh-fr { display: none; color: var(--muted); font-size: 14px; margin-top: 4px; }
+.sh-trad .sh-fr { display: block; }
+.sh-hide .sh-en { filter: blur(6px); user-select: none; transition: filter .2s; } .sh-hide .sh-seg:hover .sh-en, .sh-hide .sh-seg.sh-ok .sh-en { filter: none; }
+.sh-act { display: flex; gap: 6px; margin-top: 8px; }
+.sh-act .ib { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: 17px; cursor: pointer; }
+.sh-act .ib:hover { border-color: var(--sc, var(--accent)); }
+.sh-res:empty { display: none; } .sh-res { margin-top: 6px; } .sh-res p { margin: 4px 0; }
+.sh-live { font-weight: 700; color: var(--sc, var(--accent)); animation: shlive 1s ease-in-out infinite alternate; }
+@keyframes shlive { from { opacity: .55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sh-live { animation: none; } }
+.sh-r { margin-left: 6px; font-size: 13px; font-weight: 700; } .sh-r.ok { color: var(--good); } .sh-r.mid { color: var(--saffron); }
+.sh-sum:empty { display: none; } .sh-sum { margin: 8px 0 0; }
+.sh-link { margin-top: 18px; }
+
+/* ===== suggestion de prononciation en audio (prononce.js) */
+#pr-modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; }
+.pr-back { position: absolute; inset: 0; background: rgba(10, 16, 30, .55); }
+.pr-box { position: relative; width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--surface); color: var(--ink); border-radius: 20px; padding: 18px 18px 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
+.pr-box h2 { margin: 0 30px 4px 0; font-size: 20px; }
+.pr-x { position: absolute; top: 8px; right: 10px; width: 36px; height: 36px; border: 0; background: transparent; font-size: 26px; color: var(--muted); cursor: pointer; }
+.pr-f { display: block; margin: 12px 0; } .pr-f span { display: block; font-weight: 700; margin-bottom: 4px; }
+.pr-f input, .pr-f textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
+.pr-rec { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
+.pr-rec .btn.listening { background: var(--bad); border-color: var(--bad); color: #fff; }
+.pr-time { font-weight: 700; color: var(--muted); }
+#pr-play audio, .adm-card audio { width: 100%; margin: 6px 0; }
+.pr-priv { margin-top: 10px; }
+.pron-done { opacity: .75; }
+
+/* ===== espace de révision personnel (perso.js, administration seulement) */
+.perso-head { position: relative; overflow: hidden; border-radius: 24px; padding: 22px 20px 18px; margin: 8px 0 18px; color: #fff;
+  background: radial-gradient(120% 140% at 100% 0%, #2c4a8a 0%, #15213f 55%, #0d1530 100%); box-shadow: 0 14px 34px rgba(13, 21, 48, .25); }
+.perso-head::after { content: ""; position: absolute; right: -40px; bottom: -50px; width: 220px; height: 220px; opacity: .12; background: #fff;
+  -webkit-mask: var(--khatam) center / contain no-repeat; mask: var(--khatam) center / contain no-repeat; }
+.perso-head .eyebrow { color: #e9cf8f; } .perso-head h1 { color: #fff; margin: 6px 0 4px; } .perso-head .lead { color: rgba(255, 255, 255, .85); }
+.perso-head .meta { color: rgba(255, 255, 255, .75); }
+.perso-head .bar { background: rgba(255, 255, 255, .16); } .perso-head .bar i { background: linear-gradient(90deg, #e9cf8f, #c39a45); }
+.perso-head .btn.ghost { color: #fff; border-color: rgba(255, 255, 255, .45); }
+.perso-lock { position: absolute; top: 14px; right: 16px; font-size: 28px; }
+.perso-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.perso-card { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 14px 12px; border-radius: 18px; text-decoration: none; color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--sc, var(--accent)) 30%, var(--line)); background: linear-gradient(155deg, color-mix(in srgb, var(--sc, var(--accent)) 16%, var(--surface)), var(--surface) 75%); }
+.perso-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px color-mix(in srgb, var(--sc, var(--accent)) 18%, transparent); }
+.perso-num { position: absolute; right: 12px; top: 6px; font: 700 34px/1 var(--serif, serif); color: color-mix(in srgb, var(--sc, var(--accent)) 30%, transparent); }
+.perso-ic { font-size: 30px; } .perso-card b { font-size: 16px; line-height: 1.25; padding-right: 34px; } .perso-card small { color: var(--muted); }
+.perso-card .bar { margin-top: 6px; }
+.perso-up { margin: 22px 0; padding: 14px 16px; border-radius: 16px; border: 1px dashed var(--line); }
+.perso-up h2 { margin: 0 0 6px; font-size: 18px; }
+.perso-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.perso-list a { display: flex; gap: 12px; align-items: center; min-width: 0; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; }
+.perso-list a span { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; background: color-mix(in srgb, var(--sc, var(--accent)) 14%, var(--surface)); }
+.perso-list a.done span { background: var(--good); color: #fff; }
+.perso-fig { margin: 14px 0; text-align: center; } .perso-fig img { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+.perso-row { border-color: #c39a45 !important; background: linear-gradient(150deg, rgba(195, 154, 69, .16), var(--surface) 70%) !important; }
+.perso-ap { margin-bottom: 14px; }
+.perso-lib h2 { color: var(--ink); }

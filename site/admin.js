@@ -119,7 +119,8 @@ function loadAdmin() {
   adminRun.loading = true; adminRun.err = ''; drawAdmin(); adminStop();
   AUTH().adminList().then(async list => { adminRun.list = list; adminRun.rulesOk = await AUTH().certRulesOk(); adminLive();
     adminRun.registry = null; try { adminRun.registry = await AUTH().adminRegistry(); } catch (e) {}
-    adminRun.msgs = []; if (AUTH().adminMessages) { try { adminRun.msgs = await AUTH().adminMessages(); } catch (e) {} } await felicLoad(); adminRun.acces = {}; adminRun.accesOk = false; if (AUTH().adminAcces) { try { adminRun.acces = await AUTH().adminAcces(); adminRun.accesOk = true; } catch (e) {} } adminRun.loading = false; setAdminCached(true); drawAdmin(); if (typeof renderDrawer === 'function') renderDrawer(); })
+    adminRun.msgs = []; if (AUTH().adminMessages) { try { adminRun.msgs = await AUTH().adminMessages(); } catch (e) {} }
+    adminRun.prons = []; if (AUTH().adminPron) { try { adminRun.prons = await AUTH().adminPron(); } catch (e) {} } await felicLoad(); adminRun.acces = {}; adminRun.accesOk = false; if (AUTH().adminAcces) { try { adminRun.acces = await AUTH().adminAcces(); adminRun.accesOk = true; } catch (e) {} } adminRun.loading = false; setAdminCached(true); drawAdmin(); if (typeof renderDrawer === 'function') renderDrawer(); })
     .catch(e => { adminRun.loading = false; adminRun.list = null;
       adminRun.err = e && /permission/.test(e.code || e.message || '') ? 'denied' : 'network'; if (adminRun.err === 'denied') setAdminCached(false); drawAdmin(); });
 }
@@ -207,9 +208,28 @@ service cloud.firestore {
     match /felicitations/{uid} {
       allow read, write: if isAdmin();
     }
+    // Suggestions de prononciation en audio (30 s au plus) : l'élève connecté envoie la sienne, l'administrateur seul les écoute
+    match /prononciations/{id} {
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'nom', 'lieu', 'route', 'mot', 'note', 'audio', 'mime', 'dur', 'date'])
+        && request.resource.data.nom is string && request.resource.data.nom.size() <= 100
+        && request.resource.data.lieu is string && request.resource.data.lieu.size() <= 200
+        && request.resource.data.route is string && request.resource.data.route.size() <= 200
+        && request.resource.data.mot is string && request.resource.data.mot.size() > 0 && request.resource.data.mot.size() <= 200
+        && request.resource.data.note is string && request.resource.data.note.size() <= 600
+        && request.resource.data.audio is string && request.resource.data.audio.size() > 100 && request.resource.data.audio.size() <= 700000
+        && request.resource.data.mime is string && request.resource.data.mime.matches('audio/[a-z0-9.+-]+')
+        && request.resource.data.dur is number && request.resource.data.dur > 0 && request.resource.data.dur <= 31
+        && request.resource.data.date == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+    // Espace de révision personnel de l'administrateur (contenu et fiche déposés depuis #admin) : administrateur seul
+    match /perso/{doc=**} {
+      allow read, write: if isAdmin();
+    }
     // repère de version des règles (vérifié par la page d'administration)
     match /regles/{v} {
-      allow get: if v == 'v8';
+      allow get: if v == 'v9';
     }
   }
 }`;
@@ -249,17 +269,20 @@ function drawAdmin() {
     <button type="button" class="chip" data-admin-tab="maj" aria-pressed="${R.tab === 'maj'}">📬 Mises à jour${majTodo ? ` (${majTodo} à envoyer)` : ''}</button>
     <button type="button" class="chip" data-admin-tab="avis" aria-pressed="${R.tab === 'avis'}">⭐ Avis (${avis.length})</button>
     <button type="button" class="chip" data-admin-tab="sugg" aria-pressed="${R.tab === 'sugg'}">💡 Suggestions (${suggs.length})</button>
-    <button type="button" class="chip" data-admin-tab="msg" aria-pressed="${R.tab === 'msg'}">✉️ Messages (${(R.msgs || []).length})</button></div>`;
+    <button type="button" class="chip" data-admin-tab="msg" aria-pressed="${R.tab === 'msg'}">✉️ Messages (${(R.msgs || []).length})</button>
+    <button type="button" class="chip" data-admin-tab="pron" aria-pressed="${R.tab === 'pron'}">🎙️ Prononciations${(R.prons || []).filter(x => !x.fait).length ? ` (${(R.prons || []).filter(x => !x.fait).length} à écouter)` : ''}</button></div>`;
   const head = `<span class="eyebrow">Éditions Lisân</span><h1>Administration</h1>
-    ${R.rulesOk === true ? '' : `<div class="notice bad-n">${R.rulesOk === false ? 'Les règles Firebase doivent être mises à jour (certificats, parcours ouverts à un élève, livrets du maître, classement de la semaine, félicitations et mises à jour envoyées)' : 'Impossible de vérifier les règles Firebase pour le moment (connexion) : par précaution, republiez-les'} : copiez-les et publiez-les dans la console Firebase.</div>${rulesBox(A, { title: 'Mettre à jour les règles', open: true })}`}
+    ${R.rulesOk === true ? '' : `<div class="notice bad-n">${R.rulesOk === false ? 'Les règles Firebase doivent être mises à jour (certificats, parcours ouverts à un élève, livrets du maître, classement de la semaine, félicitations, mises à jour envoyées, suggestions de prononciation et espace de révision personnel)' : 'Impossible de vérifier les règles Firebase pour le moment (connexion) : par précaution, republiez-les'} : copiez-les et publiez-les dans la console Firebase.</div>${rulesBox(A, { title: 'Mettre à jour les règles', open: true })}`}
     <div class="stats">${stat(list.length, 'comptes créés')}${stat(all.length, 'inscriptions')}${stat(fresh, 'nouvelles (7 jours)')}${stat(noIns, 'comptes sans inscription')}${stat(today, 'connectés aujourd’hui')}${stat(active, 'actifs (7 jours)')}
       ${stat(certs.length, 'certificats délivrés')}${stat(avis.length ? (avis.reduce((a, r) => a + r.x.note, 0) / avis.length).toFixed(1).replace('.', ',') + ' ★' : '—', avis.length + ' avis')}${stat(suggs.length, 'suggestions')}
       </div><p class="adm-spc">${SPACES.map(sp => `<span class="tag">${sp.icon} ${esc(sp.title)} : <b>${count(sp.id)}</b></span>`).join(' ')}</p>${tabs}
     <p class="meta adm-live" id="adm-live" aria-live="polite">${adminLiveLine()}</p>
     <div class="actions"><button type="button" class="btn small" data-admin="xlsx">⬇ Télécharger en Excel</button>${R.tab === 'sugg' ? '<button type="button" class="btn ghost small" data-admin="sugdoc">⬇ Document des suggestions</button>' : ''}${R.tab === 'ins' ? '<button type="button" class="btn ghost small" data-admin="csv">⬇ CSV</button>' : ''}
       <button type="button" class="btn ghost small" data-admin="reload">↻ Actualiser</button></div>
-    ${R.rulesOk === true ? rulesBox(A, { title: '🔐 Règles Firebase : à jour (version v8) — les copier pour les republier' }) : ''}`;
+    ${R.rulesOk === true ? rulesBox(A, { title: '🔐 Règles Firebase : à jour (version v9) — les copier pour les republier' }) : ''}`;
   if (R.tab === 'cert') { box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite">${certs.length} certificat${certs.length > 1 ? 's' : ''} délivré${certs.length > 1 ? 's' : ''}.</p><div class="adm-list">${certCards(certs)}</div>`; return; }
+  if (R.tab === 'pron') { const ps = R.prons || [];
+    box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite">${ps.length} suggestion${ps.length > 1 ? 's' : ''} de prononciation en audio, de la plus récente à la plus ancienne. Après correction de la voix du site, supprimez l’enregistrement (la politique de confidentialité le prévoit).</p><div class="adm-list">${pronCards(ps)}</div>`; pronHydrate(ps); return; }
   if (R.tab === 'msg') { const ms = R.msgs || [];
     box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite">${ms.length} message${ms.length > 1 ? 's' : ''} reçu${ms.length > 1 ? 's' : ''} par le formulaire de contact.</p><div class="adm-list">${msgCards(ms)}</div>`; return; }
   if (R.tab === 'acc') {
@@ -467,6 +490,24 @@ function certCards(rows) {
     <div class="actions" id="rv-${esc(c.num)}"><a class="btn ghost small" href="#verifier-${esc(c.num)}">Voir le certificat</a>${waLink(u.info) ? `<a class="btn ghost small" href="${waLink(u.info)}" target="_blank" rel="noopener">Féliciter sur WhatsApp</a>` : ''}
       ${revoked || !adminRun.registry ? '' : `<button type="button" class="linkbtn small-l" data-revoke="${esc(c.num)}">Annuler ce certificat</button>`}</div></article>`; }).join('');
 }
+function pronCards(ps) {
+  if (!ps.length) return '<p class="meta">Aucune suggestion de prononciation pour le moment.</p>';
+  return ps.map(x => `<article class="adm-card ${x.fait ? 'c-g pron-done' : 'c-e'}" id="pron-${esc(x.id)}"><div class="adm-top"><b>« ${esc(x.mot)} »</b><small>${x.date ? dateFr(x.date) : ''}${x.fait ? ' · traitée ✓' : ''}</small></div>
+    <small>${x.route ? `<a href="#${esc(x.route)}">${esc(x.lieu || x.route)}</a>` : esc(x.lieu || '')}</small>
+    ${x.note ? `<p class="sugg-text">${esc(x.note)}</p>` : ''}
+    ${/^data:audio\/[a-z0-9.+-]+(;[^,]*)?;base64,/.test(x.audio || '') ? `<audio controls preload="none" data-pron-a="${esc(x.id)}"></audio>` : '<p class="meta">Enregistrement illisible.</p>'}<small>${esc(String(x.dur || ''))} s · de ${esc(x.nom || 'un élève')}</small>
+    <div class="actions"><button type="button" class="btn small${x.fait ? ' ghost' : ''}" data-pron-done="${esc(x.id)}" data-v="${x.fait ? '' : '1'}">${x.fait ? 'Remettre à traiter' : 'Marquer traitée'}</button>
+      <button type="button" class="linkbtn small-l" data-pron-del="${esc(x.id)}">Supprimer</button></div></article>`).join('');
+}
+// la politique de sécurité n'autorise pas les sons « data: » : chaque enregistrement est recopié dans un fichier local au navigateur (blob:)
+const pronUrls = {};
+function pronHydrate(ps) {
+  ps.forEach(x => { const el = document.querySelector(`[data-pron-a="${CSS.escape(x.id)}"]`); if (!el) return;
+    if (!pronUrls[x.id]) { try { const [h, b64] = String(x.audio).split(','), bin = atob(b64), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      pronUrls[x.id] = URL.createObjectURL(new Blob([u8], { type: (h.match(/^data:([^;,]+)/) || [])[1] || 'audio/webm' })); } catch (e) { return; } }
+    el.src = pronUrls[x.id]; });
+}
 function msgCards(ms) {
   if (!ms.length) return '<p class="meta">Aucun message pour le moment.</p>';
   return ms.map(m => `<article class="adm-card c-h" id="msg-${esc(m.id)}"><div class="adm-top"><b>${esc(m.sujet || 'Message')}</b><small>${m.date ? dateFr(m.date) : ''}</small></div>
@@ -633,6 +674,11 @@ function exportCsv() {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-admin]'), c = e.target.closest('[data-admin-sp]');
   if (c) { adminRun.sp = c.dataset.adminSp; drawAdmin(); return; }
+  const pd = e.target.closest('[data-pron-done]'), px = e.target.closest('[data-pron-del]');
+  if (pd) { const id = pd.dataset.pronDone, v = !!pd.dataset.v; pd.disabled = true;
+    AUTH().adminPronDone(id, v).then(() => { (adminRun.prons || []).forEach(x => { if (x.id === id) x.fait = v; }); drawAdmin(); }, () => { pd.disabled = false; }); return; }
+  if (px) { const id = px.dataset.pronDel; px.disabled = true;
+    AUTH().adminPronDel(id).then(() => { adminRun.prons = (adminRun.prons || []).filter(x => x.id !== id); drawAdmin(); }, () => { px.disabled = false; }); return; }
   const md_ = e.target.closest('[data-msg-del]');
   if (md_) { const id = md_.dataset.msgDel; md_.disabled = true;
     AUTH().adminDeleteMessage(id).then(() => { adminRun.msgs = (adminRun.msgs || []).filter(m => m.id !== id); drawAdmin(); }, () => { md_.disabled = false; });

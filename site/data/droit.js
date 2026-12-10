@@ -32,7 +32,7 @@ const M_INTRO = {
         ["**Enseignant-chercheur**", "Doctorat, puis recrutement universitaire", "Enseigner, faire avancer la doctrine"],
         ["**Organisations internationales**", "Master, langues, expérience", "CEDEAO, UEMOA, BCEAO, Banque africaine de développement"],
       ] } },
-      { box: "Choisis tôt une spécialisation, multiplie les stages et travaille ton anglais. Un double profil charia et droit positif est un atout rare en droit de la famille, en droit comparé, en médiation et en finance islamique.", title: "Conseil", kind: "cle" },
+      { box: "Choisis tôt une spécialisation, multiplie les stages et travaille ton anglais, très demandé dans les organisations internationales et le droit des affaires. Un **double profil** est un atout : le droit associé à l'économie, à la gestion, à l'informatique, à une langue étrangère ou à un autre système juridique (droit comparé, droit musulman, droit international) ouvre des postes en entreprise, en médiation, en finance et dans les institutions régionales.", title: "Conseil", kind: "cle" },
     ] },
 
     // ---------- PREMIÈRE PARTIE
@@ -1983,7 +1983,7 @@ const TEE_N1 = [
       ["Les **institutions uniques** : le Parlement, le Sénat, la Cour de cassation, le Conseil constitutionnel", "les tribunaux, une cour d'appel, le tribunal de première instance de Yopougon"],
       ["Le **premier mot** des titres d'œuvres : *Les Fables*, *Le Code civil*", "Les **jours et mois** : lundi, octobre"],
       ["Les **régions** : l'Afrique de l'Ouest, le Nord ivoirien", "Les **points cardinaux** comme direction : au nord de Bouaké"],
-      ["**Dieu**, le Prophète, le Coran", "Les **religions et fidèles** : l'islam, les musulmans, le christianisme"],
+      ["**Dieu**, la Bible, le Coran", "Les **religions et fidèles** : le christianisme, les chrétiens, l'islam, les musulmans"],
       ["Le **ministère de la Justice** (le domaine prend la majuscule)", "Les **titres et fonctions** : le président de la République, le ministre, le procureur"],
     ] } },
     { box: "**Le président de la République** : *président* en minuscule (fonction), *République* en majuscule (l'État). Mais **le Président** employé seul pour désigner le chef de l'État prend souvent la majuscule par déférence.", title: "Cas usuel", kind: "cle" },

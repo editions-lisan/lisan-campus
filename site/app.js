@@ -8,7 +8,7 @@ const state = {
   done: store.get('done', {}), quiz: store.get('quiz', {}), known: store.get('known', {}),
   words: store.get('words', {}), time: store.get('time', {}), rate: store.get('rate', 1), last: store.get('last', null),
   theme: store.get('theme', 'auto'), size: store.get('size', 'm'),
-  rev: store.get('rev', {}), days: store.get('days', {}), minis: store.get('minis', {}), xpb: store.get('xpb', {}),
+  rev: store.get('rev', {}), days: store.get('days', {}), minis: store.get('minis', {}), xpb: store.get('xpb', {}), shadow: store.get('shadow', {}), perso: store.get('perso', {}),
 };
 const save = k => { store.set(k, state[k]); if (window.LisanAuth && window.LisanAuth.onSave) window.LisanAuth.onSave(k, state[k]); };
 
@@ -212,6 +212,9 @@ const numFr = n => n <= 16 ? NUM_FR[n] : n < 20 ? 'dix-' + NUM_FR[n - 10] : n ==
 const ordFr = n => n === 1 ? 'premier' : numFr(n).replace(/e$/, '').replace(/cinq$/, 'cinqu').replace(/neuf$/, 'neuv') + 'ième';
 const romain = r => { const v = { I: 1, V: 5, X: 10, L: 50 }; let n = 0; for (let i = 0; i < r.length; i++) n += v[r[i]] < (v[r[i + 1]] || 0) ? -v[r[i]] : v[r[i]]; return n; };
 const frNorm = t => String(t)
+  // titres de civilité lus d'un seul trait avec le nom (sans la pause du point) : M. Yao, Mme Konan, Dr Kouadio, Me Bamba
+  .replace(/\bMM\.\s/g, 'messieurs ').replace(/\bM\.\s(?=\p{Lu})/gu, 'monsieur ').replace(/\bMmes\b/g, 'mesdames').replace(/\bMme\b/g, 'madame').replace(/\bMlle\b/g, 'mademoiselle')
+  .replace(/\bDr\.?\s(?=\p{Lu})/gu, 'docteur ').replace(/\bPr\.?\s(?=\p{Lu})/gu, 'professeur ').replace(/\bMe\s(?=\p{Lu}\p{L})/gu, 'maître ')
   .replace(/\bIer(?=[\s,.;:!?)-]|$)/g, 'premier')
   .replace(/\b1ᵉʳ/g, 'premier').replace(/(\d)ᵉ/g, '$1e').replace(/\b([IVXL]{1,6})(e|ème|ᵉ)(?=[\s,.;:!?)-]|$)/g, (m, r) => romain(r) < 30 ? ordFr(romain(r)) : m)
   .replace(/\b(Chapitre|Titre|Partie|Section|Livre|Tome|Leçon|Unité|Annexe|Niveau)\s+([IVX]{1,5})\b/g, (m, w, r) => w + ' ' + numFr(romain(r)))
@@ -230,7 +233,28 @@ const pronLex = t => String(t).replace(/[^\s()«»"“”,.;:!?]+/g, w => { cons
   return lx ? pre + (/^['’‘ʿʾ]?\p{Lu}/u.test(x0) ? lx.charAt(0).toUpperCase() + lx.slice(1) : lx) : w; });
 const pronFr = t => frNorm(pronLex(String(t).replace(/\s+·\s+/g, ', '))).replace(/(\p{L})\s+([a-z]{1,2})-(?=\p{L})/gu, '$1$2 ').replace(/[^\s()«»"“”,.;:!?]+/g, pronWord);
 // découpe en morceaux : [{ lang, text }] ; l'arabe entre [[...]] devient un morceau arabe (ou une formule transcrite)
+// ---------- voix anglaise : titres lus d'un seul trait avec le nom (Mr. Gnagne → « Mister Gnagne », sans pause après le point)
+// et noms ivoiriens, d'Afrique de l'Ouest ou français réécrits pour que la voix anglaise les dise comme en français
+// (orthographe vérifiée avec espeak-ng, le phonétiseur des voix Piper) ; compléter EN_NAMES pour tout nouveau nom.
+const EN_TITLES = [[/\bMrs\.?(?=\s)/g, 'Missus'], [/\bMr\.?(?=\s)/g, 'Mister'], [/\bMs\.?(?=\s)/g, 'Miz'], [/\bDr\.?(?=\s)/g, 'Doctor'], [/\bProf\.(?=\s)/g, 'Professor'], [/\bSt\.(?=\s)/g, 'Saint']];
+const EN_NAMES = {
+  "Côte d’Ivoire": 'Kote deevwahr', "Côte d'Ivoire": 'Kote deevwahr', 'Grand-Bassam': 'Grahn Bahsahm', 'Abidjan-Plateau': 'Ahbeejahn Plahtoh', 'Marie-Claire': 'Mahree Klair',
+  "N’Guessan": 'Engaysahn', "N'Guessan": 'Engaysahn', 'Abidjan': 'Ahbeejahn', 'Yopougon': 'Yopoogon', 'Bouaké': 'Boo-ahkay', 'Yamoussoukro': 'Yahmoosookro',
+  'Cocody': 'Kokodee', 'Adjamé': 'Ahjahmay', 'Angré': 'Ahngray', 'Anyama': 'Ahn yahma', 'Abobo': 'Ahbobo', 'Koumassi': 'Koomahsee', 'Plateau': 'Plahtoh',
+  'Korhogo': 'Korhohgo', 'Tiébissou': 'Tee-aybeesoo', 'Dimbokro': 'Deembokro', 'Ébrié': 'Eh-breeyay', 'Baoulé': 'Bahoolay', 'Dioula': 'Joola', 'Tonkpi': 'Tonkpee',
+  'Attiéké': 'Ahchaykay', 'attiéké': 'ahchaykay', 'Placali': 'Plahkahlee', 'placali': 'plahkahlee', 'alloco': 'ahlokoh',
+  'Awa': 'Ahwah', 'Koffi': 'Koffee', 'Moussa': 'Moosa', 'Ibrahim': 'Ibraheem', 'Traoré': 'Trah-oray', 'Yao': 'Yah-o', 'Ama': 'Ahma', 'Gnagne': 'Nyang-yeh',
+  'Adjoua': 'Ahjwah', 'Adjo': 'Ahjo', 'Gervais': 'Zhairveh', 'Akissi': 'Ahkeesee', 'Konan': 'Kohnahn', 'Serge': 'Sairzh', 'Kouassi': 'Kwahsee', 'Ehui': 'Ehwee',
+  'Sékou': 'Saykoo', 'Kouamé': 'Kwahmay', 'Koné': 'Kohnay', 'Brou': 'Broo', 'Diby': 'Deebee', 'Yapo': 'Yahpo', 'Nanan': 'Nahnahn', 'Gbané': 'Guh-bahnay',
+  'Espérance': 'Esspayrahnss', 'Mariam': 'Mahreeyam', 'Bintou': 'Beentoo', 'Ahou': 'Ahoo', 'Bertin': 'Bairtan', 'Bamba': 'Bahmba', 'Fatou': 'Fahtoo',
+  'Kouadio': 'Kwahdeeoh', 'Henriette': 'Ahnreeyet', 'Fofana': 'Fofahnah', 'Seydou': 'Saydoo', 'Issa': 'Eessa', 'Didier': 'Deed-yay', 'Diarra': 'Deeyarra',
+  'Ernest': 'Airnest', 'Assi': 'Ahsee', 'Bakary': 'Bahkahree', 'Aïcha': 'Aheesha', 'Cissé': 'Seessay', 'Odile': 'Odeel', 'Yacouba': 'Yahkooba', 'Aka': 'Ahkah',
+  'Sylvie': 'Seelvee', 'Maître': 'Metruh', 'Gnangbo': 'Nyang-bo', 'Gban': 'Guh-bahn', 'Salimata': 'Sahleemahtah', 'Mamadou': 'Mahmahdoo', 'Aminata': 'Ahmeenahtah',
+};
+const EN_NAME_RE = new RegExp('(?<![\\p{L}])(' + Object.keys(EN_NAMES).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}])', 'gu');
+const enSay = t => EN_TITLES.reduce((x, [re, r]) => x.replace(re, r), String(t)).replace(EN_NAME_RE, m => EN_NAMES[m]);
 function speechParts(text, lang) {
+  if (lang === 'en') return [{ lang, text: enSay(text) }];
   if (lang !== 'fr') return [{ lang, text: lang === 'ar' ? arSpeak(text) : text }];
   const out = []; let last = 0; const t = String(text);
   for (const m of t.matchAll(/\[\[(.+?)\]\]/g)) {
@@ -984,7 +1008,7 @@ function viewSpace(sp) {
     : `<div class="next-step done-all"><span class="eyebrow">Espace terminé</span><b>Tous les parcours de cet espace sont réussis. Bravo !</b></div>`;
   const S = typeof spaceStatus === 'function' ? spaceStatus(sp) : null;
   // ressources propres à l'espace : Mouss-haf (Coran), vidéo de révision et actualité (Droit), documents, certificat
-  const res = [sp.id === 'coran' && typeof mushafCard === 'function' ? mushafCard() : '', sp.id === 'droit' ? droitRevisions() : '',
+  const res = [sp.id === 'coran' && typeof mushafCard === 'function' ? mushafCard() : '', sp.id === 'droit' ? droitRevisions() : '', window.lcShadow ? lcShadow.spaceCard(sp.id) : '',
     sp.id === 'droit' && window.ACTUS ? `<a class="lib-link" href="#actualites"><span aria-hidden="true">📰</span><span><b>L’actualité juridique</b><small>Les nouvelles du droit en Côte d’Ivoire, expliquées pas à pas</small></span></a>` : '',
     libLink(sp.id), certPanelSpace(sp)].filter(Boolean).join('');
   return `${crumbs([sp.title])}
@@ -1042,7 +1066,7 @@ function maitreRow(d) {
   const m = MAITRE.info[d.book], up = MAITRE.up[d.book];
   const pick = label => `<label class="btn ghost small lib-up">${label}<input type="file" accept="application/pdf,.pdf" data-maitre-up="${esc(d.book)}" hidden></label>`;
   const info = up ? `Envoi en cours : ${up}` : m ? `Réservé au compte d’administration · ${(m.size / 1048576).toFixed(1).replace('.', ',')} Mo${m.at ? ' · déposé le ' + new Date(m.at).toLocaleDateString('fr-FR') : ''}`
-    : 'Réservé au compte d’administration : déposez le PDF du livret depuis votre appareil ; il restera invisible pour les élèves.';
+    : `Réservé au compte d’administration : déposez le PDF ${d.book === 'perso-fiche' ? 'de la fiche' : 'du livret'} depuis votre appareil ; il restera invisible pour les élèves.`;
   const act = up ? '' : m ? `<a class="btn small" href="#lire-${esc(d.book)}~maitre">Lire en ligne</a><button type="button" class="btn ghost small" data-maitre-dl="${esc(d.book)}">Télécharger</button>${pick('Remplacer')}` : pick('Déposer le PDF');
   return `<div class="lib-doc">${lock}<div class="lib-dt"><span class="tag">Administration</span>${name}<small>${esc(info)}</small></div><div class="lib-act">${act}</div></div>`;
 }
@@ -1052,7 +1076,7 @@ function maitreDownload(id, btn) {
   A.adminMaitreGet(id).then(buf => {
     if (!buf) throw new Error('absent');
     const url = URL.createObjectURL(new Blob([buf], { type: 'application/pdf' })), a = document.createElement('a');
-    a.href = url; a.download = `Lisan_${id}_maitre.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    a.href = url; a.download = id === 'perso-fiche' ? 'Fiche_de_revision_L1_Droit_illustree.pdf' : `Lisan_${id}_maitre.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   }).catch(() => { if (typeof adminToast === 'function') adminToast('Le livret n’a pas pu être téléchargé. Réessayez.'); })
     .then(() => { if (btn) { btn.disabled = false; btn.textContent = 'Télécharger'; } });
 }
@@ -1064,7 +1088,7 @@ document.addEventListener('change', e => {
   if (f.size > 40 * 1048576) { if (typeof adminToast === 'function') adminToast('Fichier trop lourd (40 Mo au plus).'); return; }
   MAITRE.up[id] = 'lecture du fichier…'; route();
   f.arrayBuffer().then(ab => A.adminMaitrePut(id, new Uint8Array(ab), f.name, (i, n) => { MAITRE.up[id] = `${i} / ${n}`; if (/^#bibliotheque/.test(location.hash)) route(); }))
-    .then(() => { delete MAITRE.up[id]; MAITRE.state = 'idle'; if (typeof adminToast === 'function') adminToast('Livret du maître déposé.'); })
+    .then(() => { delete MAITRE.up[id]; MAITRE.state = 'idle'; if (typeof adminToast === 'function') adminToast(id === 'perso-fiche' ? 'Fiche de révision déposée.' : 'Livret du maître déposé.'); })
     .catch(() => { delete MAITRE.up[id]; if (typeof adminToast === 'function') adminToast('L’envoi a échoué. Vérifiez la connexion, puis réessayez.'); })
     .then(() => { if (/^#bibliotheque/.test(location.hash)) route(); else maitreLoad(); });
 });
@@ -1119,7 +1143,7 @@ function viewLibrary(tab = 'tout') {
     <div class="subject-head c-a"><span class="eyebrow">Éditions Lisân</span><h1>📚 Bibliothèque</h1>
       <p class="lead">${LEAD[tab]}</p>
       ${A && !u && tab !== 'conseils' ? `<p class="meta">La lecture demande la connexion Google et l’inscription à l’espace concerné. <button type="button" class="linkbtn" data-auth="signin">Se connecter</button></p>` : ''}</div>
-    ${tabs}${body}`;
+    ${tabs}${tab !== 'conseils' && window.lcPerso ? lcPerso.libRow() : ''}${body}`;
 }
 function findLesson(key) {
   const [sid, lid] = key.split('.');
@@ -1183,11 +1207,13 @@ function viewLesson(found) {
       ${!s.noLessonVoice && s.id !== 'en' ? `<div class="actions"><button type="button" class="btn ghost small" data-say="${esc(text)}" data-lang="fr">${ICON}Écouter la leçon <small>· ${mins} min</small></button></div><p class="meta listen-tip">▶ à côté d’un titre : écouter à partir de là. Pendant l’écoute, touchez un paragraphe pour y aller ; l’écoute continue si vous changez de page.</p>` : ''}
       ${l.body.map((b, bi) => renderBlock(b, s).replace(/^(\s*<[a-zA-Z][\w-]*)/, `$1 data-bi="${bi}"`)).join('')}
       ${typeof mushafLessonLinks === 'function' ? mushafLessonLinks(s, l) : ''}
+      ${window.lcShadow ? `<div class="actions sh-link">${lcShadow.lessonLink(s, l)}</div>`.replace('<div class="actions sh-link"></div>', '') : ''}
       ${viewMini(key)}
       <div class="lesson-foot">
         <button type="button" class="btn done-toggle" data-done="${key}" data-need="${needFor(l)}" aria-pressed="${d}">${d ? '✓ Leçon terminée' : 'Marquer comme terminée'}</button>
         <p class="meta done-msg" id="done-msg" aria-live="polite"></p>
         <button type="button" class="linkbtn sugg-link" data-suggest="${esc(s.title + ' · ' + l.title)}">💡 Suggérer une amélioration</button>
+        ${window.lcPron ? lcPron.button(s.title + ' · ' + l.title) : ''}
         <div class="actions">${prev ? `<a class="btn ghost small" href="#l-${s.id}.${prev.id}">← Précédente</a>` : ''}<a class="btn small${d ? '' : ' is-locked'}" data-next="1" href="${next ? `#l-${s.id}.${next.id}` : `#q-${s.id}`}">${next ? 'Suivante →' : 'Passer l’évaluation →'}</a></div>
       </div>
     </article>${side}</div>`;
@@ -1525,6 +1551,8 @@ const PAGES = {
       '**Si vous activez les rappels d’étude** : l’heure choisie et le jour de votre dernière étude restent **sur votre appareil** (le téléphone affiche lui-même le rappel) ; le rappel ajouté à votre agenda est un fichier que vous enregistrez vous-même. Rien n’est transmis aux Éditions Lisân.',
       '**Si vous utilisez le micro** dans l’espace Anglais (exercices « Répéter » et « Jouer le dialogue ») : votre navigateur vous demande d’abord l’autorisation d’utiliser le micro. Ce que vous dites est transcrit par le **service de reconnaissance vocale de votre navigateur** (celui de Google pour Chrome, d’Apple pour Safari) ; le texte reconnu est comparé à la phrase attendue **sur votre appareil**. Lisân Campus ne reçoit, n’enregistre et ne conserve **ni votre voix, ni ce texte**. Les réponses écrites des dictées restent elles aussi sur votre appareil.',
       '**Si vous récitez au micro dans le Mouss-haf en couleurs** (bouton « Réciter ») : votre récitation est transcrite de la même façon par le service de reconnaissance vocale de votre navigateur, puis comparée au verset **sur votre appareil**. Votre rythme est estimé à partir du temps de parole que signale cette reconnaissance. Si vous choisissez de vous enregistrer pour vous réécouter (bouton « M’enregistrer »), l’enregistrement reste **en mémoire sur votre appareil, le temps de la page** : il n’est jamais envoyé ni conservé, et disparaît quand vous quittez la page. Seule la liste des versets récités sans faute est gardée, sur votre appareil.',
+      '**Si vous faites du shadowing** (espaces Parler anglais et Anglais juridique) : la reconnaissance de la voix fonctionne comme pour les exercices « Répéter » ; seul votre meilleur score de chaque texte est gardé, avec votre progression.',
+      '**Si vous proposez une meilleure prononciation** (bouton « 🎙️ Proposer une meilleure prononciation », compte connecté) : votre enregistrement (30 secondes au plus), le mot ou le passage concerné, votre précision éventuelle, votre nom et la page d’où vous l’envoyez sont enregistrés dans notre base Firebase. Ils ne sont écoutés que par l’administration de Lisân Campus, pour corriger les voix du site, et sont supprimés une fois la suggestion traitée, ou à votre demande (page Contact).',
       '**Si vous donnez votre avis** à la fin d’un parcours ou d’un espace : votre note (de 1 à 5 étoiles), vos impressions et vos suggestions d’amélioration, enregistrées avec votre fiche. Elles servent à améliorer les cours ; la note n’a aucune incidence sur le certificat.',
       '**Qui y a accès** : seuls les Éditions Lisân, administrateur du site, consultent les comptes, les fiches d’inscription et la progression enregistrée dans les comptes (leçons terminées, résultats aux évaluations, temps d’étude), pour gérer les inscriptions, suivre et encourager les élèves et les contacter au sujet de leurs cours.',
       '**Si vous nous écrivez** par le formulaire de contact : votre nom, votre adresse e-mail et votre message, uniquement pour vous répondre.'] },
@@ -1701,6 +1729,8 @@ function route() {
   else if (h === 'actualites') { html = viewActus(); after = bindActus; }
   else if (h.startsWith('actu-')) { const id = h.slice(5); html = viewActu(id); after = actuFind(id) ? bindActu : bindActus; }
   else if (typeof isMushafRoute === 'function' && isMushafRoute(h)) { html = viewMushaf(h); after = () => bindMushaf(h); }
+  else if (window.lcShadow && lcShadow.is(h)) { html = lcShadow.view(h); after = () => lcShadow.bind(h); }
+  else if (window.lcPerso && lcPerso.is(h)) { html = lcPerso.view(h); }
   else { html = viewHome(); after = () => { bindHeroVideo(); bindGuide(); }; }
   V.innerHTML = html;
   V.classList.remove('enter', 'leave'); void V.offsetWidth; if (V.firstElementChild && !V.querySelector('.home-hero')) V.classList.add('enter');
@@ -1855,6 +1885,7 @@ function renderDrawer() {
       ${item('verifier', '✅', 'Vérifier un certificat')}
       ${item('suggestion', '💡', 'Suggérer une idée')}
       ${A && u && isAdminCached() ? item('admin', '📋', 'Administration') : ''}
+      ${A && u && isAdminCached() ? item('perso', '🔐', 'Ma révision') : ''}
       <div class="dr-sec">Aide et informations</div>
       ${item('guide', '🎬', 'Mode d’emploi (vidéo)')}
       ${item('apropos', 'ℹ️', 'À propos')}

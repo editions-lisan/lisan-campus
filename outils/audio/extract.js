@@ -7,7 +7,7 @@ eval(src);
 const app=fs.readFileSync(D+'app.js','utf8');
 const a=app.indexOf('const ARV ='), b=app.indexOf('function speak(');
 const ls=app.match(/const lessonSpeech = .*\n/)[0];
-eval('var voices={ar:true,fr:true,en:true};\n'+app.slice(a,app.indexOf('// ---------- écoute : vitesses'))+'\n'+ls+'\nglobal.speechParts=speechParts;global.lessonSpeech=lessonSpeech;');
+eval('var voices={ar:true,fr:true,en:true};\n'+app.slice(a,app.indexOf('// ---------- écoute : vitesses'))+'\n'+ls+'\nglobal.speechParts=speechParts;global.lessonSpeech=lessonSpeech;global.enSay=enSay;');
 const hash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h.toString(36);};
 const chunks=(text,lang)=>{const out=[];speechParts(text,lang).forEach(p=>(p.text.match(/(?:[^.!?;:؟،]|\.(?=\d))+[.!?;:؟،]*/g)||[p.text]).forEach(c=>{if(/[\p{L}\p{N}]/u.test(c))out.push({lang:p.lang,text:c.trim()})}));return out;};
 const jobs=[];
@@ -19,11 +19,14 @@ for(const l of SUBJECTS.find(x=>x.id==='en').lessons) l.body.forEach((bl,i)=>{ i
   jobs.push({key:'en/'+l.id+'#'+i,h:hash(all),dialog:true,chunks:L.map(x=>({lang:FEM.test(x[0])?'enf':'enm',text:x[2]}))}); });
 // romans juridiques en anglais : le chapitre entier (narrateur + voix des personnages) et chaque dialogue
 const LITF=/^(Akissi|Mariam|The victim|Awa|Apprentice|Judge$)/, voice=w=>w==='Aïcha'?'enf':LITF.test(w)?'enl':'enm';
-const sent=t=>{const u=t.replace(/\b(Mr|Mrs|Dr)\./g,'$1§');return (u.match(/[^.!?]+[.!?]+["”]?|[^.!?]+$/g)||[u]).map(x=>x.trim().replace(/§/g,'.')).filter(Boolean);};
+const sent=t=>{const u=t.replace(/\b(Mr|Mrs|Ms|Dr|Prof|St)\./g,'$1§');return (u.match(/[^.!?]+[.!?]+["”]?|[^.!?]+$/g)||[u]).map(x=>x.trim().replace(/§/g,'.')).filter(Boolean);};
 for(const lit of SUBJECTS.filter(x=>x.id==='lit'||x.id==='lit2')) for(const l of lit.lessons){ const B=l.body, li=B.findIndex(b=>b.listen);
   if(li>=0){ const ch=[]; B.forEach(b=>{ if(b.enstory) b.enstory.forEach(p=>{sent(p[0]).forEach(x=>ch.push({lang:'enn',text:x}));ch[ch.length-1].gap=0.8;}); if(b.endialog) b.endialog.lines.forEach(x=>ch.push({lang:voice(x[0]),text:x[2]})); });
     jobs.push({key:lit.id+'/'+l.id+'#c',h:hash(B[li].listen),chunks:ch}); }
   B.forEach((b,i)=>{ if(!b.endialog) return; const L=b.endialog.lines; jobs.push({key:lit.id+'/'+l.id+'#'+i,h:hash(L.map(x=>x[2]).join(' ')),dialog:true,chunks:L.map(x=>({lang:voice(x[0]),text:x[2]}))}); }); }
+// romans juridiques : chaque paragraphe aussi (réécoute du paragraphe, shadowing ; narrateur ryan, empreinte du texte brut)
+for(const lit of SUBJECTS.filter(x=>x.id==='lit'||x.id==='lit2')) for(const l of lit.lessons) l.body.forEach((b,i)=>{ if(!b.enstory) return;
+  b.enstory.forEach((p,k)=>jobs.push({key:lit.id+'/'+l.id+'~'+i+'-'+k,h:hash(p[0]),chunks:sent(String(p[0]).replace(/\*\*|\*/g,'')).map(x=>({lang:'enn',text:x}))})); });
 // textes de cours de l'anglais juridique (blocs enstory) : chaque paragraphe (bouton du paragraphe ; empreinte du texte brut)
 const unmd=t=>String(t).replace(/\*\*|\*/g,'');
 for(const l of SUBJECTS.find(x=>x.id==='en').lessons) l.body.forEach((b,i)=>{ if(!b.enstory) return;
@@ -52,6 +55,8 @@ for(const s of SUBJECTS.filter(x=>x.space==='anglais')){ const V=s.voices||{}, v
   }
   s.cards.forEach(c=>{ const t=plain(c[0]); anJob(t,[{lang:'enm',text:t,gap:0.25}],{card:true}); });
 }
+// voix anglaise : titres lus d'un seul trait avec le nom (« Mister Gnagne ») et noms locaux dits comme en français (enSay() du site)
+for(const j of jobs) for(const c of j.chunks) if(c.lang.startsWith('en')) c.text=enSay(c.text);
 if(process.argv[3]==='anglais'){ const out=jobs.filter(j=>j.key.startsWith('anglais/')); jobs.length=0; jobs.push(...out); }
 if(process.argv[3]==='cartes'){ const out=jobs.filter(j=>j.card); jobs.length=0; jobs.push(...out); }
 fs.writeFileSync(process.argv[2],JSON.stringify(jobs));

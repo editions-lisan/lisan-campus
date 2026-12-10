@@ -22,6 +22,10 @@ const S = ctx.S;
 const ctxA = { window: {}, console }; vm.createContext(ctxA);
 vm.runInContext(fs.readFileSync(path.join(SITE, 'data/anglais.js'), 'utf8') + ';this.A=ANGLAIS;', ctxA);
 const ANG = Object.fromEntries(ctxA.A.map(x => [x.id, x]));
+// questions des mini-exercices du site (data/mini.js) : « Je vérifie mes connaissances » à la fin de chaque partie
+const ctxM = { window: {}, console }; vm.createContext(ctxM);
+vm.runInContext(fs.readFileSync(path.join(SITE, 'data/mini.js'), 'utf8'), ctxM);
+const MINI = ctxM.window.MINI || {};
 const angDoc = (n, lvl, nov, sub, cn) => { const L = ANG['ang' + n], R = ANG['angr' + n];
   return { id: 'ang' + n, m: { lessons: [...L.lessons, ...R.lessons], cards: [...L.cards, ...R.cards] }, dir: 'livres/anglais', file: `parler-anglais-niveau-${n}.pdf`,
     title: 'Parler anglais · Niveau ' + n, sub,  year: "Édition 2026-2027", lvl: 'Parler anglais · ' + lvl, foot: 'Lisân Campus · Parler anglais', cn, lexT: 'Les mots du niveau et du mini-roman, par ordre alphabétique.',
@@ -166,10 +170,26 @@ function block(b) {
 }
 
 // ---------- document
-let uid = 0;
+let uid = 0, lnum = 0;
+const BOXI = { marge: '✎', cle: '★', piege: '!' };
 function lessonHTML(d, l, level) {
-  const id = 'l' + (++uid), t = d.strip ? l.title.replace(d.strip, '') : l.title;
-  return { id, t, html: emo(`<section class="lesson"><h3 id="${id}" class="lv${level}">${mt(t)}</h3>${l.body.map(block).join('')}</section>`) };
+  const id = 'l' + (++uid), t = d.strip ? l.title.replace(d.strip, '') : l.title, n = ++lnum;
+  return { id, t, n, html: emo(`<section class="lesson"><h3 id="${id}" class="lv${level}"><span class="lnum">${n}</span><span class="ltt">${mt(t)}</span></h3>${l.body.map(block).join('')}</section>`) };
+}
+// fin de partie : l'essentiel (les encadrés « à retenir » des leçons de la partie, tels quels) et des questions des mini-exercices du site,
+// corrigées à la fin du document ; rien n'est ajouté qui ne soit déjà dans les leçons
+const seedSort = (arr, key) => arr.map((x, i) => [x, [...(key + i)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+function partEnd(d, lessons, partNo, answers) {
+  const keys = lessons.filter(l => l.body).flatMap(l => l.body.filter(b => b.box && b.kind === 'cle').map(b => ({ t: b.title, x: b.box, l: l.title })));
+  const sid = d.m.id, qs = [];
+  if (sid) lessons.forEach(l => { const M = MINI[sid + '/' + l.id] || []; M.slice(0, 2).forEach(q => { if (q && q.a && q.a.length >= 2) qs.push(q); }); });
+  let out = '';
+  if (keys.length) out += `<section class="ess"><p class="ess-k">L’essentiel de la partie</p><ul>${keys.slice(0, 14).map(k => `<li><b>${mt(k.t && !/^(à retenir|le fil conducteur)$/i.test(k.t) ? k.t + ' · ' : '')}</b>${md(k.x)}</li>`).join('')}</ul></section>`;
+  if (qs.length) { const Q = qs.slice(0, 10), base = answers.length;
+    out += `<section class="qz"><p class="qz-k">Je vérifie mes connaissances</p><ol start="${base + 1}">${Q.map((q, i) => { const opts = seedSort(q.a.map((a, j) => ({ a, ok: j === (q.c || 0) })), q.q);
+      answers.push({ n: base + i + 1, r: 'abcdef'[opts.findIndex(o => o.ok)], a: q.a[q.c || 0], e: q.e || '', part: partNo });
+      return `<li><p>${md(q.q)}</p><p class="qopts">${opts.map((o, j) => `<span><b>${'abcdef'[j]})</b> ${md(o.a)}</span>`).join('')}</p></li>`; }).join('')}</ol><p class="qz-n">Réponses à la fin du document.</p></section>`; }
+  return out;
 }
 function build(d) {
   uid = 0;
@@ -182,8 +202,15 @@ function build(d) {
     if (!l) throw new Error(d.id + ' : leçon inconnue ' + x);
     used.add(x); const r = lessonHTML(d, l, level); toc.push({ lvl: level, id: r.id, t: r.t }); return r.html;
   }).join('');
-  d.parts.forEach(([t, ids]) => { const id = 'p' + (++uid); toc.push({ lvl: 1, id, t });
-    body += `<div class="part"><h1 id="${id}">${mt(t)}</h1>${items(ids, 2)}</div>`; });
+  lnum = 0; const answers = [];
+  const flat = ids => ids.flatMap(x => Array.isArray(x) ? flat(x[1]) : [x.startsWith('x:') ? EXTRA[x.slice(2)] : byId[x]]).filter(Boolean);
+  const mapOf = ids => `<ol class="pmap">${ids.map(x => Array.isArray(x) ? `<li class="pm-c"><b>${mt(x[0])}</b>${mapOf(x[1])}</li>` : `<li>${mt(((x.startsWith('x:') ? EXTRA[x.slice(2)] : byId[x]) || {}).title || '')}</li>`).join('')}</ol>`;
+  d.parts.forEach(([t, ids], pi) => { const id = 'p' + (++uid); toc.push({ lvl: 1, id, t });
+    const L = flat(ids), big = L.length >= 3 && d.parts.length > 1;
+    const head = big ? `<header class="popen${L.length > 9 ? ' long' : ''}"><p class="pk">${d.parts.length > 1 ? `Partie ${pi + 1} sur ${d.parts.length}` : ''}</p><h1 id="${id}">${mt(t)}</h1><p class="pc">${L.length} leçon${L.length > 1 ? 's' : ''} dans cette partie</p>${mapOf(ids)}${KHATAM}</header>` : `<h1 id="${id}">${mt(t)}</h1>`;
+    body += `<div class="part${big ? ' big' : ''}">${head}${items(ids, 2)}${partEnd(d, L, pi + 1, answers)}</div>`; });
+  if (answers.length) { toc.push({ lvl: 1, id: 'rep', t: 'Réponses aux questions' });
+    body += `<div class="part"><h1 id="rep">Réponses aux questions</h1><ol class="ans">${answers.map(a => `<li value="${a.n}"><b>${a.r})</b> ${md(a.a)}${a.e ? `<span> — ${md(a.e)}</span>` : ''}</li>`).join('')}</ol></div>`; }
   const miss = d.m.lessons.filter(l => !used.has(l.id)).map(l => l.id);
   if (miss.length) throw new Error(d.id + ' : leçons non placées ' + miss.join(', '));
   // lexique : cartes de révision de la matière
@@ -346,6 +373,36 @@ table.voc{font-size:9pt} table.voc td{vertical-align:middle} .voc .ve{width:9mm;
 .tcol p{margin:0 0 1.4mm;text-align:center} .tcol .th{font:700 9.6pt Atk;color:var(--acc)} .tcol .th small{display:block;font:400 7.8pt Atk;color:var(--mut)}
 .tcol .tn{background:var(--soft);border:.3mm solid var(--line);border-radius:1.5mm;padding:1.4mm;font:700 8.8pt Atk;color:var(--navy)}
 ${d.id === 'en' ? 'figure.ill img{max-height:62mm}' : ''}
+/* ---- mise en page 2026-12 : ouvertures de partie, leçons numérotées, encadrés à pictogramme, l'essentiel, questions */
+.part.big{break-before:page}
+.popen{position:relative;overflow:hidden;min-height:228mm;box-sizing:border-box;padding:34mm 10mm 10mm;margin:-2mm -4mm 0;background:linear-gradient(160deg,#f3f5fb,#fff 60%);border-radius:3mm;break-after:page}
+.popen .kh{position:absolute;right:-30mm;bottom:-30mm;width:120mm;height:120mm;color:rgba(185,138,46,.16)}
+.popen .pk{font:700 10pt Atk;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 4mm;text-align:left}
+.popen h1{string-set:part content(text);font:700 26pt/1.15 Lit;color:var(--navy);margin:0 0 4mm;border:0;padding:0;max-width:150mm}
+.popen .pc{font:400 10pt Atk;color:var(--mut);margin:0 0 9mm;text-align:left}
+.pmap{list-style:none;counter-reset:pm;margin:0;padding:0;max-width:150mm;position:relative;z-index:1}
+.pmap li{counter-increment:pm;position:relative;padding:1.6mm 0 1.6mm 11mm;font:400 10.6pt/1.35 Lit;border-bottom:.25mm solid var(--line);text-align:left}
+.pmap li::before{content:counter(pm);position:absolute;left:0;top:1.3mm;width:7mm;height:7mm;border-radius:50%;background:var(--navy);color:#fff;font:700 8.4pt/7mm Atk;text-align:center}
+.pmap li.pm-c{counter-increment:none;padding-left:0;border:0} .pmap li.pm-c::before{content:none} .pmap li.pm-c>b{display:block;font:700 10pt Atk;color:var(--acc);margin:3mm 0 1mm}
+.pmap .pmap{counter-reset:none}
+.popen.long{padding-top:24mm}.popen.long h1{font-size:22pt}.popen.long .pc{margin-bottom:5mm}
+.popen.long .pmap{column-count:2;column-gap:8mm;max-width:none}.popen.long .pmap .pmap{column-count:1}.popen.long .pmap li.pm-c{break-inside:avoid-column}.popen.long .pmap li{font-size:9.2pt;padding:1mm 0 1mm 8.5mm;break-inside:avoid}
+.popen.long .pmap li::before{width:6mm;height:6mm;font-size:7.6pt;line-height:6mm;top:.9mm}.popen.long .pmap li.pm-c{padding-left:0}.popen.long .pmap li.pm-c>b{font-size:9pt;margin:2mm 0 .5mm}
+.lesson h3{display:flex;align-items:baseline;gap:3mm;border-left:0;padding-left:0}
+.lnum{flex:0 0 auto;min-width:8mm;height:8mm;padding:0 1.5mm;box-sizing:border-box;border-radius:2mm;background:var(--navy);color:#fff;font:700 9.5pt/8mm Atk;text-align:center;transform:translateY(-.6mm)}
+.ltt{border-bottom:.5mm solid var(--gold);padding-bottom:1mm}
+.box{position:relative;padding-left:11mm}
+.box::before{position:absolute;left:3mm;top:2.4mm;width:5.4mm;height:5.4mm;border-radius:50%;color:#fff;font:700 8.4pt/5.4mm Atk;text-align:center}
+.box.marge::before{content:"✎";background:#c2841a} .box.cle::before{content:"★";background:var(--acc)} .box.piege::before{content:"!";background:#a2301f}
+.ess{margin:6mm 0 4mm;padding:3.5mm 4.5mm 1.5mm;border:.4mm solid var(--navy);border-radius:2.5mm;background:#fbfcfe;break-inside:auto}
+.ess-k,.qz-k{font:700 9.5pt Atk;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);margin:0 0 2.5mm;break-after:avoid}
+.ess-k::before{content:"★ ";color:var(--gold)} .qz-k::before{content:"? ";color:var(--gold)}
+.ess li{font-size:9.6pt;break-inside:avoid}
+.qz{margin:5mm 0 3mm;padding:3.5mm 4.5mm 1mm;background:var(--soft);border-radius:2.5mm}
+.qz ol{padding-left:7mm} .qz li{break-inside:avoid;margin-bottom:2.4mm} .qz li p{margin:0;text-align:left}
+.qopts{display:flex;flex-wrap:wrap;gap:1mm 5mm;font:400 9.2pt Atk;color:#2c3446;margin-top:.8mm!important} .qopts b{color:var(--acc)}
+.qz-n{font:400 8.4pt Atk;font-style:italic;color:var(--mut)}
+.ans{columns:2;column-gap:7mm;font-size:9pt;padding-left:8mm} .ans li{break-inside:avoid;margin-bottom:1.6mm;text-align:left} .ans li b{color:var(--acc)} .ans span{color:var(--mut)}
 `;
 
 // ---------- PDF

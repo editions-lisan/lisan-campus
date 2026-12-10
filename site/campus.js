@@ -260,7 +260,7 @@ document.addEventListener('click', e => {
 // L'organisation du Campus a quatre niveaux, une seule page par niveau : Apprendre (les espaces) › l'espace (ses parcours,
 // ses ressources) › le parcours (ses leçons) › la leçon. L'ancienne adresse #apprendre-<espace> mène à la page de l'espace.
 function viewApprendre() {
-  const A = AUTH();
+  const A = AUTH(), persoCard = window.lcPerso ? lcPerso.card() : '';
   const row = sp => { const p = spaceProgress(sp), ns = nextStep(sp.id), ss = SUBJECTS.filter(s => spaceOf(s) === sp.id);
     const ins = A && A.user() ? (A.enrolled(sp.id) ? '<span class="tag ok">Inscrit</span>' : '<span class="tag">Non inscrit</span>') : '';
     return `<a class="esp-row c-${sp.color}" href="#espace-${sp.id}"><span class="esp-ic" aria-hidden="true">${sp.icon}</span>
@@ -273,6 +273,7 @@ function viewApprendre() {
   return `${crumbs(['Apprendre'])}<div class="appr">
     <div class="appr-h"><h1>Apprendre</h1><p class="lead">Six espaces. Chacun propose ses parcours ; chaque parcours a ses leçons, son évaluation et son certificat. Touchez un espace pour y entrer.</p></div>
     <ol class="org" aria-label="Comment le Campus est rangé"><li><span aria-hidden="true">🧭</span><b>Espace</b><small>une matière, une langue</small></li><li><span aria-hidden="true">📚</span><b>Parcours</b><small>les étapes de l’espace</small></li><li><span aria-hidden="true">📖</span><b>Leçons</b><small>une à une, dans l’ordre</small></li><li><span aria-hidden="true">🎓</span><b>Évaluation</b><small>puis le certificat</small></li></ol>
+    ${persoCard ? `<div class="esp-list perso-ap">${persoCard}</div>` : ''}
     ${started.length ? `<h2 class="esp-h">Mes espaces</h2><div class="esp-list">${started.map(row).join('')}</div>` : ''}
     ${others.length ? `<h2 class="esp-h">${started.length ? 'Les autres espaces' : 'Les six espaces'}</h2><p class="meta">La première leçon de chaque espace est en accès libre.</p><div class="esp-list">${others.map(row).join('')}</div>` : ''}
   </div>`;

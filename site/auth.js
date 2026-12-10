@@ -15,7 +15,7 @@
   // appareil, elle est mise de côté pour son propriétaire (lc.auth.bk.<uid>, réunie à son compte à sa prochaine connexion), puis l'appareil
   // repart de la progression du nouveau compte.
   let synced = null, retryN = 0, unsub = null, readAt = 0;
-  const MAPS = ['done', 'quiz', 'known', 'words', 'time', 'days', 'rev', 'minis', 'xpb'];
+  const MAPS = ['done', 'quiz', 'known', 'words', 'time', 'days', 'rev', 'minis', 'xpb', 'shadow', 'perso'];
   const PKEYS = MAPS.concat(['last', 'quest']);
   function localCopy() {                                 // la progression de l'appareil, au format du compte
     const o = {}; MAPS.forEach(k => { o[k] = state[k] || {}; });
@@ -131,7 +131,7 @@
       catch (e) { if (/permission/.test((e && (e.code || e.message)) || '')) return false; throw e; }
     },
     async certRulesOk() {                                // les règles Firestore autorisent-elles déjà les certificats ?
-      try { await fb.firestore().collection('regles').doc('v8').get({ source: 'server' }); return true; }
+      try { await fb.firestore().collection('regles').doc('v9').get({ source: 'server' }); return true; }
       catch (e) { return /permission/.test((e && (e.code || e.message)) || '') ? false : null; }   // null : vérification impossible (réseau)
     },
     // classement de la semaine (collection classement/{uid}) : lu par les élèves connectés, écrit par chacun pour sa ligne
@@ -153,6 +153,20 @@
       return snap.docs.map(d => Object.assign({ id: d.id }, d.data(), { date: iso(d.data().date) })).sort((a, b) => String(b.date).localeCompare(String(a.date)));
     },
     adminDeleteMessage: id => within(fb.firestore().collection('messages').doc(id).delete()),
+    // suggestions de prononciation en audio (prononce.js, règles v9) : l'élève connecté envoie, l'administrateur seul écoute
+    sendPron(x) {
+      if (!user) return Promise.reject(new Error('non connecté'));
+      const rec = { uid: user.uid, nom: String(user.displayName || '').slice(0, 100), lieu: String(x.lieu || '').slice(0, 200), route: String(x.route || '').slice(0, 200),
+        mot: String(x.mot || '').slice(0, 200), note: String(x.note || '').slice(0, 600), audio: String(x.audio || ''), mime: String(x.mime || '').slice(0, 40),
+        dur: Math.max(0.1, Math.min(31, +x.dur || 0)), date: fb.firestore.FieldValue.serverTimestamp() };
+      return within(fb.firestore().collection('prononciations').add(rec), 30000);
+    },
+    async adminPron() {
+      const snap = await fb.firestore().collection('prononciations').get({ source: 'server' });
+      return snap.docs.map(d => Object.assign({ id: d.id }, d.data(), { date: iso(d.data().date) })).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    },
+    adminPronDone: (id, v) => within(fb.firestore().collection('prononciations').doc(id).update({ fait: !!v })),
+    adminPronDel: id => within(fb.firestore().collection('prononciations').doc(id).delete()),
     // Livrets du maître (administrateur seul, règles v6) : le PDF est rangé dans Firestore en morceaux de 700 Ko,
     // maitre/{livre} (parts, size, name, at) et maitre/{livre}/parts/{i} (d : octets) ; il n'est jamais déposé sur le site public.
     async adminMaitreInfo() {
@@ -266,7 +280,7 @@
   // tout ce qui suit l'élève d'un appareil à l'autre (les questions à revoir sont limitées aux 400 plus récentes)
   function progressData() {
     const rev = Object.entries(state.rev || {}).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).slice(0, 400);
-    const all = { done: state.done, quiz: state.quiz, known: state.known, words: state.words, time: state.time, days: state.days, minis: state.minis, xpb: state.xpb, rev: Object.fromEntries(rev) };
+    const all = { done: state.done, quiz: state.quiz, known: state.known, words: state.words, time: state.time, days: state.days, minis: state.minis, xpb: state.xpb, shadow: state.shadow || {}, perso: state.perso || {}, rev: Object.fromEntries(rev) };
     if (state.last && state.last.route) all.last = state.last;                 // « Reprendre » : la dernière page de leçon et sa position
     const q = store.get('quest', null); if (q && q.d) all.quest = { [q.d]: q };   // objectifs du jour (historique jour par jour dans le compte)
     // une liste vide n'est jamais envoyée : avec « merge », elle remplacerait celle du compte (perte de la progression) ;
@@ -280,8 +294,8 @@
   const maxMap = (a, b) => { const o = Object.assign({}, a || {}); Object.entries(b || {}).forEach(([k, v]) => { if (o[k] === undefined || v > o[k]) o[k] = v; }); return o; };
   function mergeInto(a, b) {
     a = a || {}; b = b || {}; const o = {};
-    ['done', 'known', 'words', 'minis'].forEach(k => { o[k] = Object.assign({}, a[k] || {}, b[k] || {}); });
-    ['days', 'xpb', 'time', 'quiz'].forEach(k => { o[k] = maxMap(a[k], b[k]); });
+    ['done', 'known', 'words', 'minis', 'perso'].forEach(k => { o[k] = Object.assign({}, a[k] || {}, b[k] || {}); });
+    ['days', 'xpb', 'time', 'quiz', 'shadow'].forEach(k => { o[k] = maxMap(a[k], b[k]); });
     const rv = Object.assign({}, a.rev || {}); Object.entries(b.rev || {}).forEach(([k, v]) => { if (rv[k] === undefined || (v && (v.t || 0) >= ((rv[k] && rv[k].t) || 0))) rv[k] = v; }); o.rev = rv;
     const la = a.last && a.last.route ? a.last : null, lb = b.last && b.last.route ? b.last : null;
     o.last = la && lb ? ((lb.at || 0) >= (la.at || 0) ? lb : la) : (la || lb);
