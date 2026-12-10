@@ -2022,7 +2022,7 @@ a.pg-st:hover { border-color: color-mix(in srgb, var(--k) 45%, var(--line)); }
 @keyframes ctsync { from { opacity: .3; transform: scale(.8); } to { opacity: 1; transform: scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .ct-sync-dot { animation: none; } }
 
-/* ===== shadowing (shadow.js) : écouter, répéter phrase par phrase ou en même temps que la voix */
+/* ===== shadowing (shadow.js) : écouter, puis répéter seul, phrase par phrase */
 .sh-head { position: relative; overflow: hidden; border-radius: 22px; padding: 18px 18px 14px; margin: 8px 0 16px; border: 1px solid var(--line);
   background: linear-gradient(150deg, color-mix(in srgb, var(--sc, var(--accent)) 12%, var(--surface)), var(--surface) 70%); }
 .sh-head h1 { margin: 4px 0 6px; }

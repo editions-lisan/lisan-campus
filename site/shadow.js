@@ -1,6 +1,7 @@
 // ===== Lisân Campus · le shadowing (espaces « Parler anglais » et « Anglais juridique »)
-// L'élève écoute un paragraphe ou un dialogue enregistré, phrase par phrase, et le redit : juste après (« Écouter puis
-// répéter ») ou en même temps que la voix, avec des écouteurs (« En même temps »). La reconnaissance vocale du navigateur
+// L'élève écoute un paragraphe ou un dialogue enregistré, phrase par phrase, puis le redit seul, une fois la voix arrêtée
+// (« Écouter puis répéter », ou « Répéter seul » après avoir écouté autant de fois qu'il le veut ; jamais en même temps que
+// la voix). La reconnaissance vocale du navigateur
 // (en-US) transcrit ce qu'il dit ; chaque mot attendu s'affiche en vert (reconnu) ou en rouge (à retravailler), avec le
 // pourcentage et le rythme (durée de sa phrase comparée à celle du modèle). Rien n'est enregistré : comme pour « Écouter et
 // répéter » (oral.js), le site ne reçoit que le texte reconnu et le compare sur l'appareil. Meilleur score par paragraphe :
@@ -36,8 +37,8 @@
     const S = space(sp), subs = subjOf(sp).filter(s => lessonsWith(s).length);
     return `${crumbs([S.title, 'espace-' + sp], ['Shadowing'])}
       <section class="sh-head c-${S.color}"><span class="eyebrow">${esc(S.title)} · Pratique de l’oral</span><h1>Le shadowing</h1>
-        <p class="lead">Écoutez une voix anglaise et redites ce qu’elle dit, phrase par phrase : juste après elle, ou en même temps qu’elle. C’est la méthode des interprètes pour prendre l’accent, le rythme et l’intonation. Le site vous écoute et vérifie chaque mot.</p>
-        <ol class="sh-how"><li><b>Écoutez</b> la phrase une ou deux fois, en lisant le texte.</li><li><b>Répétez</b> juste après (🎤), en imitant la mélodie et les liaisons.</li><li><b>Passez en même temps</b> (🎧, avec des écouteurs) quand la phrase devient facile, puis cachez le texte.</li></ol></section>
+        <p class="lead">Écoutez une voix anglaise, puis redites seul ce qu’elle a dit, phrase par phrase, quand elle s’est arrêtée. C’est la méthode des interprètes pour prendre l’accent, le rythme et l’intonation. Le site vous écoute et vérifie chaque mot.</p>
+        <ol class="sh-how"><li><b>Écoutez</b> la phrase (▶) une ou plusieurs fois, en lisant le texte.</li><li><b>Répétez seul</b> (🎙️), en imitant la mélodie et les liaisons, ou laissez le site enchaîner l’écoute et votre tour (🎤).</li><li><b>Cachez le texte</b> quand la phrase devient facile, et répétez de mémoire.</li></ol></section>
       ${subs.map(s => `<section class="sh-sub c-${s.color}"><h2>${esc(s.title)}</h2><div class="sh-list">${lessonsWith(s).map(({ l, i, n }) => {
         const ks = items(s, l).map(x => x.key), sc = ks.map(best), done = sc.filter(x => x >= 80).length, ok = open(s, i);
         return `<a class="sh-row${ok ? '' : ' locked'}" href="#shadowing~${s.id}.${l.id}"><span class="sh-n">${ok ? (done === n ? '✓' : '🎧') : '🔒'}</span><span class="sh-t"><b>${esc(l.title)}</b><small>${n} texte${n > 1 ? 's' : ''} · ${done} réussi${done > 1 ? 's' : ''} à 80 % ou plus</small></span><span class="sh-go" aria-hidden="true">→</span></a>`; }).join('')}</div></section>`).join('')}`;
@@ -52,13 +53,13 @@
     return `${head}<section class="sh-head c-${s.color}"><span class="eyebrow">${esc(s.title)} · Shadowing</span><h1>${esc(l.title)}</h1>
       <div class="sh-opts" role="group" aria-label="Réglages"><button type="button" class="chip" data-shopt="hide" aria-pressed="false">Cacher le texte</button><button type="button" class="chip" data-shopt="fr" aria-pressed="false">Traduction</button><button type="button" class="chip" data-shopt="slow" aria-pressed="false">Voix ralentie</button></div>
       ${SR ? '' : '<p class="notice">Votre navigateur ne sait pas reconnaître la voix : utilisez <b>Chrome</b> (Android, ordinateur) ou <b>Safari</b> (iPhone, avec la dictée activée). Vous pouvez quand même écouter et répéter à voix haute.</p>'}
-      <p class="meta">🎤 : écoutez, puis répétez quand la voix s’arrête. 🎧 : la voix et vous en même temps, <b>avec des écouteurs</b> (sinon le micro entend la voix du téléphone).</p></section>
+      <p class="meta">▶ : écouter la phrase, autant de fois que vous voulez. 🎙️ : répéter seul, sans la voix. 🎤 : la phrase est lue, puis c’est à vous quand elle s’arrête.</p></section>
       <div class="sh-items">${its.map((it, n) => `<article class="sh-it" data-sh="${n}" id="sh-${n}"><header><span class="eyebrow">${it.kind === 'd' ? 'Dialogue' : 'Paragraphe'} ${n + 1} / ${its.length}</span><span class="sh-best" data-best>${best(it.key) ? 'Meilleur score : ' + best(it.key) + ' %' : ''}</span></header>
         ${it.situ ? `<p class="situ">${md(it.situ)}</p>` : ''}
         <ol class="sh-segs">${it.seg.map((g, j) => `<li class="sh-seg" data-j="${j}">${g.who ? `<b class="sh-who" style="color:${esc(g.col || '')}">${esc(g.who)}</b>` : ''}<span class="sh-en">${esc(clean(g.en))}</span>${g.fr ? `<span class="sh-fr">${md(g.fr)}</span>` : ''}
-          <span class="sh-act"><button type="button" class="ib" data-shplay="${j}" aria-label="Écouter cette phrase">▶</button><button type="button" class="ib" data-shrep="${j}" aria-label="Écouter puis répéter">🎤</button><button type="button" class="ib" data-shsim="${j}" aria-label="En même temps que la voix (écouteurs)">🎧</button></span><div class="sh-res" aria-live="polite"></div></li>`).join('')}</ol>
+          <span class="sh-act"><button type="button" class="ib" data-shplay="${j}" aria-label="Écouter cette phrase">▶</button><button type="button" class="ib" data-shsay="${j}" aria-label="Répéter seul, sans la voix" title="Répéter seul">🎙️</button><button type="button" class="ib" data-shrep="${j}" aria-label="Écouter puis répéter" title="Écouter puis répéter">🎤</button></span><div class="sh-res" aria-live="polite"></div></li>`).join('')}</ol>
         ${it.fr ? `<p class="sh-fr sh-frp">${md(it.fr)}</p>` : ''}
-        <div class="actions"><button type="button" class="btn small" data-shall="rep">🎤 Tout le texte, phrase par phrase</button><button type="button" class="btn ghost small" data-shall="sim">🎧 Tout le texte en même temps</button><button type="button" class="btn ghost small" data-shall="stop" hidden>■ Arrêter</button></div>
+        <div class="actions"><button type="button" class="btn small" data-shall="rep">🎤 Tout le texte : écouter puis répéter, phrase par phrase</button><button type="button" class="btn ghost small" data-shall="stop" hidden>■ Arrêter</button></div>
         ${window.lcPron ? lcPron.button(`Shadowing · ${s.title} · ${l.title} · ${it.kind === 'd' ? 'dialogue' : 'paragraphe'} ${n + 1}`) : ''}
         <p class="sh-sum" data-sum></p></article>`).join('')}</div>
       <div class="actions"><a class="btn ghost" href="#l-${s.id}.${l.id}">Revenir à la leçon</a><a class="btn ghost" href="#shadowing-${sp}">Tous les textes</a></div>`;
@@ -126,7 +127,7 @@
     return pct;
   }
 
-  // ---------- un segment : écouter puis répéter (rep) ou en même temps (sim)
+  // ---------- un segment : écouter puis répéter (rep) ou répéter seul, sans la voix (say)
   let run = 0;
   async function doSeg(art, it, j, mode, gen) {
     const li = art.querySelectorAll('.sh-seg')[j], g = it.seg[j], rate = art.closest('.sh-page') && document.querySelector('[data-shopt="slow"][aria-pressed="true"]') ? 0.8 : 1;
@@ -136,13 +137,10 @@
     if (mode === 'rep') {
       box.innerHTML = '<p class="meta">🔊 Écoutez…</p>';
       const ok = await playSeg(it.rec, j, rate); if (!ok || gen !== run) return null;
-      box.innerHTML = '<p class="meta sh-live">🎙️ À vous : répétez la phrase.</p>';
-      const out = await hear(g.en); if (gen !== run) return null; return showRes(li, g, out, model);
+      await new Promise(r => setTimeout(r, 350)); if (gen !== run) return null;      // un temps de silence : le micro n'entend pas la fin de la voix
     }
-    box.innerHTML = '<p class="meta sh-live">🎧 Parlez en même temps que la voix…</p>';
-    const pH = hear(g.en); await new Promise(r => setTimeout(r, 250)); if (gen !== run) return null;
-    await playSeg(it.rec, j, rate); setTimeout(stopHear, 900);
-    const out = await pH; if (gen !== run) return null; return showRes(li, g, out, model);
+    box.innerHTML = '<p class="meta sh-live">🎙️ À vous : répétez la phrase.</p>';
+    const out = await hear(g.en); if (gen !== run) return null; return showRes(li, g, out, model);
   }
   function saveBest(it, art, pcts) {
     const got = pcts.filter(x => x != null); if (!got.length) return;
@@ -165,9 +163,9 @@
     const stopAll = art => { run++; stopSeg(); stopHear(); (art ? [art] : page.querySelectorAll('.sh-it')).forEach(a => { const st = a.querySelector('[data-shall="stop"]'); if (st) st.hidden = true; a.querySelectorAll('.sh-cur').forEach(x => x.classList.remove('sh-cur')); }); };
     page.addEventListener('click', async e => {
       const art = e.target.closest('.sh-it'); if (!art) return; const it = its[+art.dataset.sh];
-      const p = e.target.closest('[data-shplay]'), r = e.target.closest('[data-shrep]'), m = e.target.closest('[data-shsim]'), all = e.target.closest('[data-shall]');
+      const p = e.target.closest('[data-shplay]'), r = e.target.closest('[data-shrep]'), m = e.target.closest('[data-shsay]'), all = e.target.closest('[data-shall]');
       if (p) { stopAll(); playSeg(it.rec, +p.dataset.shplay, document.querySelector('[data-shopt="slow"][aria-pressed="true"]') ? 0.8 : 1); return; }
-      if (r || m) { stopAll(); const gen = run; const j = +(r || m).dataset[r ? 'shrep' : 'shsim']; const pct = await doSeg(art, it, j, r ? 'rep' : 'sim', gen);
+      if (r || m) { stopAll(); const gen = run; const j = +(r || m).dataset[r ? 'shrep' : 'shsay']; const pct = await doSeg(art, it, j, r ? 'rep' : 'say', gen);
         art.querySelectorAll('.sh-seg')[j].classList.remove('sh-cur'); if (pct != null) { art._p = art._p || []; art._p[j] = pct; saveBest(it, art, art._p); } return; }
       if (all) {
         if (all.dataset.shall === 'stop') { stopAll(art); return; }
@@ -180,6 +178,6 @@
   }
   // lien depuis une leçon qui contient des textes à travailler
   const lessonLink = (s, l) => SPACES_SH.droit.includes(s.id) || spaceOf(s) === 'anglais' ? (items(s, l).length ? `<a class="btn ghost small" href="#shadowing~${s.id}.${l.id}">🎧 Shadowing : répéter ces textes</a>` : '') : '';
-  const spaceCard = sp => SPACES_SH[sp] ? `<a class="lib-link sh-card" href="#shadowing-${sp}"><span aria-hidden="true">🎧</span><span><b>Shadowing</b><small>Écouter, répéter en même temps que la voix, et faire vérifier sa prononciation</small></span></a>` : '';
+  const spaceCard = sp => SPACES_SH[sp] ? `<a class="lib-link sh-card" href="#shadowing-${sp}"><span aria-hidden="true">🎧</span><span><b>Shadowing</b><small>Écouter une voix anglaise, répéter seul, et faire vérifier sa prononciation</small></span></a>` : '';
   window.lcShadow = { is, view, bind, lessonLink, spaceCard, items };
 })();
