@@ -57,6 +57,11 @@ for(const s of SUBJECTS.filter(x=>x.space==='anglais')){ const V=s.voices||{}, v
 }
 // voix anglaise : titres lus d'un seul trait avec le nom (« Mister Gnagne ») et noms locaux dits comme en français (enSay() du site)
 for(const j of jobs) for(const c of j.chunks) if(c.lang.startsWith('en')) c.text=enSay(c.text);
+// BD des mini-romans (site/data/bd.js) : chaque bulle, avec la voix de son personnage (narration : ryan ; Awa : lessac ;
+// autres femmes et fillettes : amy ; hommes et garçons : joe), fichier audio/anglais/<empreinte du texte de la bulle>.mp3
+{ const f=D+'data/bd.js'; if(fs.existsSync(f)){ const w={}; new Function('window',fs.readFileSync(f,'utf8'))(w); const BDF=new Set(['grace','adjo','ama','fatou','adjoua','asante','journalist']);
+  for(const ep of Object.values(w.BD||{})) for(const p of ep.panels) for(const b of (p.b||[])){ const v=!b.who?'enn':b.who==='awa'?'enl':BDF.has(b.who)?'enf':'enm';
+    anJob(b.t,one(b.t,v).map(c=>({lang:c.lang,text:enSay(c.text)})),{card:true}); } } }
 if(process.argv[3]==='anglais'){ const out=jobs.filter(j=>j.key.startsWith('anglais/')); jobs.length=0; jobs.push(...out); }
 if(process.argv[3]==='cartes'){ const out=jobs.filter(j=>j.card); jobs.length=0; jobs.push(...out); }
 fs.writeFileSync(process.argv[2],JSON.stringify(jobs));

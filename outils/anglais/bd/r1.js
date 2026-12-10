@@ -1,0 +1,51 @@
+// BD du mini-roman 1 (niveau A1) · A New Life in Yopougon
+// Une case : { w, h, bg, bgo, chars: [{ id, x, y, scale, expr, pose, face, frame, fxh, tilt }], fx: [[nom, options]], b: [bulles], half }
+// Bulle : { who (personnage, absent pour la narration), t (anglais), fr, x, y, w (en % de la case), tail : bl | br | b | tl | tr | l | r, k : say | think | shout | phone | cap }
+// Langue : celle du niveau 1 (présent simple, there is / there are, can, phrases courtes), les mots du chapitre réemployés.
+const bust = (id, x, y, o) => Object.assign({ id, x, y, scale: 1 }, o || {});
+module.exports = {
+  r1c1: {
+    level: 'A1 · Niveau 1', no: 'Épisode 1', title: 'The Bus from Bouaké', tag: 'Awa leaves Bouaké for a new life in Abidjan…',
+    names: { awa: 'Awa', yao: 'Uncle Yao', boy: 'The young man', adjo: 'Aunt Adjo', ama: 'Ama' },
+    panels: [
+      { w: 600, h: 400, bg: 'bus', chars: [bust('awa', 330, 220, { expr: 'happy', scale: 1.05, fxh: 'sparkle' })],
+        b: [{ t: 'Awa is nineteen years old. She is from Bouaké. Today is a big day.', fr: 'Awa a dix-neuf ans. Elle vient de Bouaké. Aujourd’hui est un grand jour.', x: 3, y: 4, w: 42 },
+          { who: 'awa', k: 'think', t: 'Abidjan… a new life!', fr: 'Abidjan… une nouvelle vie !', x: 58, y: 6, w: 38 }] },
+      { w: 600, h: 600, half: 1, bg: 'bus', chars: [bust('awa', 300, 350, { expr: 'happy', pose: 'look', scale: 1.55 })],
+        b: [{ t: 'Awa is on the bus to Abidjan. She is a new law student.', fr: 'Awa est dans le car pour Abidjan. C’est une nouvelle étudiante en droit.', x: 4, y: 4, w: 88 }] },
+      { w: 600, h: 600, half: 1, bg: 'phone', b: [{ t: 'Her mother Fatou, her father Seydou and her little brother Issa are at home.', fr: 'Sa mère Fatou, son père Seydou et son petit frère Issa sont à la maison.', x: 4, y: 3, w: 92 },
+          { who: 'awa', k: 'think', t: 'I love you!', fr: 'Je vous aime !', x: 56, yb: 14, w: 38 }] },
+      { w: 600, h: 420, bg: 'station', fx: [['heat'], ['sfx', { t: 'HONK!', x: 470, y: 120, r: 10, c: '#ffd23f' }]], chars: [{ id: 'awa', x: 130, y: 190, scale: .5, frame: 'full', pose: 'suitcase', expr: 'surprised' }],
+        b: [{ t: 'At three o’clock, the bus arrives at the bus station in Adjamé.', fr: 'À trois heures, le car arrive à la gare routière d’Adjamé.', x: 3, y: 3, w: 50 },
+          { who: 'awa', t: 'Wow! There are people everywhere!', fr: 'Waouh ! Il y a des gens partout !', x: 30, y: 30, w: 40, tail: 'bl' }] },
+      { w: 600, h: 600, half: 1, bg: 'worry', chars: [bust('awa', 330, 352, { expr: 'worried', scale: 1.55, fxh: 'sweat' })],
+        b: [{ t: 'It is very hot and very noisy. Her suitcase is very heavy.', fr: 'Il fait très chaud et c’est très bruyant. Sa valise est très lourde.', x: 4, y: 3, w: 90 },
+          { who: 'awa', k: 'think', t: 'Where is Uncle Yao?', fr: 'Où est tonton Yao ?', x: 4, y: 28, w: 44 }] },
+      { w: 600, h: 600, half: 1, bg: 'station', bgo: {}, chars: [bust('awa', 330, 352, { expr: 'worried', pose: 'phone', scale: 1.55 })],
+        b: [{ who: 'awa', k: 'phone', t: 'Hello? Uncle Yao? Hello?', fr: 'Allô ? Tonton Yao ? Allô ?', x: 6, y: 12, w: 54, tail: 'br' },
+          { t: 'She calls her uncle, but he doesn’t answer.', fr: 'Elle appelle son oncle, mais il ne répond pas.', x: 50, yb: 3, w: 46 }] },
+      { w: 600, h: 420, bg: 'station', chars: [bust('boy', 440, 250, { expr: 'joy', pose: 'point', face: 'l', scale: 1 }), bust('awa', 140, 250, { expr: 'surprised', scale: 1 })],
+        b: [{ who: 'boy', k: 'shout', t: 'Taxi? Taxi? Where do you go?', fr: 'Taxi ? Taxi ? Tu vas où ?', x: 52, y: 4, w: 44, tail: 'br' },
+          { who: 'awa', t: 'No, thank you. My uncle is a taxi driver. He comes for me.', fr: 'Non, merci. Mon oncle est chauffeur de taxi. Il vient me chercher.', x: 3, y: 4, w: 46, tail: 'bl' }] },
+      { w: 600, h: 600, half: 1, bg: 'worry', chars: [bust('awa', 300, 352, { expr: 'sad', scale: 1.55, fxh: 'gloom' })],
+        b: [{ t: 'But she is not sure…', fr: 'Mais elle n’en est pas sûre…', x: 6, y: 6, w: 60 }] },
+      { w: 600, h: 600, half: 1, bg: 'burst', bgo: { color: '#ffd23f' }, fx: [['ring', { x: 420, y: 120, t: 'RING!' }]], chars: [bust('awa', 300, 352, { expr: 'shock', pose: 'phone', scale: 1.55, fxh: 'ex' })],
+        b: [{ t: 'Ten minutes later, her phone rings.', fr: 'Dix minutes plus tard, son téléphone sonne.', x: 4, yb: 3, w: 70 }] },
+      { w: 600, h: 400, bg: 'bridge', chars: [bust('yao', 300, 240, { expr: 'talk', pose: 'phone', scale: 1, fxh: 'sweat' })],
+        b: [{ who: 'yao', k: 'phone', t: 'Awa! It’s Uncle Yao. I’m sorry, there are a lot of cars on the bridge.', fr: 'Awa ! C’est tonton Yao. Je suis désolé, il y a beaucoup de voitures sur le pont.', x: 3, y: 4, w: 50, tail: 'br' },
+          { who: 'yao', k: 'phone', t: 'I’m near the big pharmacy. Can you see a yellow taxi?', fr: 'Je suis près de la grande pharmacie. Tu vois un taxi jaune ?', x: 62, y: 46, w: 35, tail: 'bl' }] },
+      { w: 600, h: 440, bg: 'street', chars: [{ id: 'yao', x: 330, y: 100, scale: .6, frame: 'full', pose: 'wave', expr: 'joy' }, bust('awa', 110, 300, { expr: 'joy', face: 'r', scale: 1, pose: 'wave' })],
+        b: [{ t: 'Awa looks around. There is a big pharmacy, and next to it there is a yellow taxi.', fr: 'Awa regarde autour d’elle. Il y a une grande pharmacie, et à côté, il y a un taxi jaune.', x: 3, y: 3, w: 56 },
+          { who: 'awa', k: 'shout', t: 'Uncle Yao!', fr: 'Tonton Yao !', x: 6, y: 46, w: 30, tail: 'b' }] },
+      { w: 600, h: 600, half: 1, bg: 'sparkle', bgo: { c1: '#ffe0b0', c2: '#fff6e0' }, chars: [bust('yao', 300, 330, { expr: 'joy', scale: 1.6 })],
+        b: [{ who: 'yao', t: 'Welcome to Abidjan, my daughter!', fr: 'Bienvenue à Abidjan, ma fille !', x: 8, y: 5, w: 70, tail: 'b' },
+          { t: 'Uncle Yao takes the heavy suitcase.', fr: 'Tonton Yao prend la lourde valise.', x: 54, yb: 3, w: 42 }] },
+      { w: 600, h: 600, half: 1, bg: 'sparkle', chars: [bust('awa', 300, 352, { expr: 'laugh', scale: 1.55, fxh: 'heart' })],
+        b: [{ who: 'awa', k: 'think', t: 'I am not worried now. I am happy!', fr: 'Je ne suis plus inquiète. Je suis heureuse !', x: 6, y: 5, w: 64 }] },
+      { w: 600, h: 420, bg: 'home', chars: [bust('adjo', 190, 240, { expr: 'happy', pose: 'wave', scale: .95 }), bust('ama', 420, 270, { expr: 'joy', pose: 'cheer', scale: .95, face: 'l' })],
+        b: [{ t: 'In Yopougon, Aunt Adjo and Ama are at home. Dinner is ready.', fr: 'À Yopougon, tata Adjo et Ama sont à la maison. Le dîner est prêt.', x: 3, y: 3, w: 54 },
+          { who: 'ama', k: 'shout', t: 'Is Awa here? Is she here?', fr: 'Awa est là ? Elle est là ?', x: 60, y: 6, w: 36, tail: 'b' }] },
+    ],
+    next: '**Épisode 2 · The Blue House** — La petite maison bleue de Yopougon… et une chambre à partager avec Ama !',
+  },
+};

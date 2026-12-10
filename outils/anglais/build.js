@@ -42,9 +42,11 @@ function lexMini(R) {          // « uncle » veut dire… : distracteurs pris p
     return { q: `« ${w[1]} » veut dire…`, a: [w[2], a[2] === b[2] ? others[(i + 2) % others.length][2] : a[2], b[2]], c: 0, e: w[3] };
   });
 }
+// BD des mini-romans (outils/anglais/bd/) : chaque chapitre qui a son épisode s'ouvre sur la bande dessinée
+const BD = {}; for (const f of ['r1', 'r2', 'r3']) { const p = path.join(__dirname, 'bd', f + '.js'); if (fs.existsSync(p)) Object.assign(BD, require(p)); }
 function chapterLesson(C) {
   const listen = C.story.map(p => p[0]).join(' ');
-  const body = [{ p: C.intro }, { listen, label: 'Écouter le chapitre' },
+  const body = [{ p: C.intro }, ...(BD[C.id] ? [{ h: 'L’épisode en bande dessinée' }, { comic: C.id }, { h: 'Le chapitre à lire et à écouter' }] : []), { listen, label: 'Écouter le chapitre' },
     { h: 'Les mots du chapitre' }, { envocab: C.words },
     { h: 'Le récit' }, { enstory: C.story },
     { h: 'Did you understand? · Avez-vous compris ?' }, { ol: C.questions.map(q => q[0]) },

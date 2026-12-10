@@ -596,6 +596,8 @@ function access(s, lessonIndex) {
 // ---------- blocs de contenu
 function renderBlock(b, s) {
   // corrigé d'exercice : caché jusqu'à ce que l'élève le demande
+  // mini-romans de l'espace Parler anglais : l'épisode en bande dessinée (bd.js, monté après l'affichage de la page)
+  if (b.comic) return `<div class="bd" data-bd="${esc(b.comic)}">Chargement de la BD…</div>`;
   if (b.corrige) return `<details class="corrige"><summary><span>Voir le corrigé</span><small>Cherche d'abord au brouillon</small></summary><div class="corrige-b">${b.corrige.map(x => renderBlock(x, s)).join('')}</div></details>`;
   // anglais juridique : illustration, vocabulaire à écouter, dialogue anglais avec traduction
   if (b.illus) return `<figure class="illus"><img src="img/${b.illus.includes('/') ? '' : 'en/'}${esc(b.illus)}.svg" alt="${esc(b.cap || '')}" width="640" height="320" loading="lazy" decoding="async">${b.cap ? `<figcaption>${esc(b.cap)}</figcaption>` : ''}</figure>`;
@@ -1738,6 +1740,7 @@ function route() {
   document.body.classList.toggle('reading', h.startsWith('l-') && keep);
   tabbarUpdate(h);
   if (after) after();
+  if (window.lcBD) lcBD.mount(V);
   if (h.startsWith('l-') && keep) lessonListenUi();
   lpUpdate();
   checkArVoice();
