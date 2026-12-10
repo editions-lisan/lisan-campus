@@ -6,7 +6,7 @@
 // Pages : #perso (les matières), #perso-<matière> (les fiches), #perso-<matière>.<fiche> (une fiche). Fiches revues : state.perso.
 (function () {
   const KEY = 'lc.persoContenu', ID = 'perso-espace', FICHE = 'perso-fiche';
-  let P = null, loading = null, err = '', upMsg = '';
+  let P = null, loading = null, err = '', upMsg = '', tried = false;
   try { const t = localStorage.getItem(KEY); if (t) P = JSON.parse(t); } catch (e) {}
   const adm = () => typeof libAdmin === 'function' && libAdmin();
   const subjects = () => (P && P.subjects) || [];
@@ -35,10 +35,10 @@
       <div class="actions"><a class="btn small" href="#lire-${FICHE}~maitre">📕 La fiche illustrée (PDF)</a><a class="btn ghost small" href="#bibliotheque">Bibliothèque</a></div></header>`;
   }
   function viewIndex() {
-    if (!P) { if (!loading && err !== 'rules') load().then(() => { if (location.hash === '#perso') route(); });
+    if (!P) { if (!loading && !tried) { tried = true; load().then(() => { if (location.hash === '#perso') route(); }); }
       return `${crumbs(['Ma révision'])}${head()}<section class="perso-up"><h2>Déposer le contenu de l’espace</h2>
         <p>${err === 'rules' ? 'Publiez d’abord les nouvelles règles Firebase (page Administration, bandeau rouge), puis revenez ici.' : err === 'vide' || err === 'net' ? 'Choisissez le fichier <b>perso-espace.json</b> reçu avec la fiche : il sera rangé dans votre compte, invisible pour les élèves, puis gardé sur cet appareil.' : 'Recherche du contenu dans votre compte…'}</p>
-        <div class="actions">${upload('Déposer perso-espace.json', 'application/json,.json', ID)}</div><p class="meta" id="perso-msg" aria-live="polite">${esc(upMsg)}</p></section>`; }
+        <div class="actions">${upload('Déposer perso-espace.json', 'application/json,.json', ID)}${err === 'net' ? '<button type="button" class="btn ghost small" data-perso-reload="1">Réessayer</button>' : ''}</div><p class="meta" id="perso-msg" aria-live="polite">${esc(upMsg)}</p></section>`; }
     return `${crumbs(['Ma révision'])}${head()}<div class="perso-grid">${subjects().map(s => { const p = prog(s);
       return `<a class="perso-card c-${s.color}" href="#perso-${s.id}"><span class="perso-num">${esc(s.num)}</span><span class="perso-ic" aria-hidden="true">${s.icon}</span>
         <b>${esc(s.title)}</b><small>${p.d} / ${p.n} fiches revues</small><span class="bar"><i style="width:${p.pct}%"></i></span></a>`; }).join('')}</div>
@@ -74,7 +74,7 @@
     const d = e.target.closest('[data-perso-done]');
     if (d) { const k = d.dataset.persoDone, on = d.getAttribute('aria-pressed') !== 'true'; state.perso = state.perso || {};
       if (on) state.perso[k] = 1; else delete state.perso[k]; save('perso'); d.setAttribute('aria-pressed', on ? 'true' : 'false'); d.textContent = on ? '✓ Fiche revue' : 'Marquer comme revue'; return; }
-    if (e.target.closest('[data-perso-reload]')) { P = null; try { localStorage.removeItem(KEY); } catch (x) {} route(); }
+    if (e.target.closest('[data-perso-reload]')) { P = null; tried = false; err = ''; try { localStorage.removeItem(KEY); } catch (x) {} route(); }
   });
   document.addEventListener('change', e => {
     const inp = e.target.closest('[data-perso-up]'); if (!inp || !inp.files || !inp.files[0]) return;
