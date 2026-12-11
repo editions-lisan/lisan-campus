@@ -1770,7 +1770,9 @@ function route() {
   else if (window.lcPerso && lcPerso.is(h)) { html = lcPerso.view(h); }
   else { html = viewHome(); after = () => { bindHeroVideo(); bindGuide(); }; }
   V.innerHTML = html;
-  V.classList.remove('enter', 'leave'); void V.offsetWidth; if (V.firstElementChild && !V.querySelector('.home-hero')) V.classList.add('enter');
+  // apparition douce seulement quand on change de page : une page redessinée sur place (synchronisation, connexion…) ne bouge pas
+  const newPage = V.dataset.h !== h; V.dataset.h = h;
+  V.classList.remove('enter', 'leave'); if (newPage) { void V.offsetWidth; if (V.firstElementChild && !V.querySelector('.home-hero')) V.classList.add('enter'); }
   revealAll();
   document.body.classList.toggle('reading', h.startsWith('l-') && keep);
   tabbarUpdate(h);
@@ -2024,7 +2026,7 @@ document.addEventListener('click', e => {
   const t = e.target;
   // logo de l'en-tête : retour à l'accueil, et installation de la nouvelle version s'il y en a une
   const rf = t.closest('[data-home]');
-  if (rf && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); if (location.hash !== '#accueil') location.hash = '#accueil'; else { route(); } window.lcCheckUpdate(); return; }
+  if (rf && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); if (location.hash !== '#accueil' && location.hash !== '') location.hash = '#accueil'; else window.scrollTo({ top: 0, behavior: MOTION ? 'smooth' : 'auto' }); window.lcCheckUpdate(); return; }   // déjà sur l'accueil : on remonte, sans redessiner la page
   const nv = t.closest('[data-nav]'); if (nv) { e.preventDefault(); navGo(+nv.dataset.nav); return; }
   const back = t.closest('a[href^="#"]');
   if (back && !back.target && !back.hasAttribute('data-reload') && !e.ctrlKey && !e.metaKey && !e.shiftKey && navStack.length > 1

@@ -597,9 +597,12 @@ nav.quick { display: none; gap: 4px; align-items: center; }
 .btn.gold { background: linear-gradient(135deg, #e0aa3e, #b8811f); color: #1b1404; box-shadow: 0 6px 16px rgba(184, 129, 31, .35); }
 
 /* apparition douce de chaque page */
-@keyframes viewin { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
-#view.enter > :not(.rvg) { animation: viewin .7s cubic-bezier(.2, .7, .2, 1) both; }
-#view.enter > :nth-child(2) { animation-delay: .08s; } #view.enter > :nth-child(3) { animation-delay: .16s; } #view.enter > :nth-child(4) { animation-delay: .24s; } #view.enter > :nth-child(n+5) { animation-delay: .3s; }
+@keyframes viewin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+#view.enter > :not(.rvg) { animation: viewin .4s cubic-bezier(.2, .7, .2, 1) both; }
+#view.enter > :nth-child(2) { animation-delay: .04s; } #view.enter > :nth-child(3) { animation-delay: .08s; } #view.enter > :nth-child(4) { animation-delay: .12s; } #view.enter > :nth-child(n+5) { animation-delay: .15s; }
+/* pas de rectangle bleu au toucher (Android) : chaque bouton a son propre retour visuel */
+a, button, label, summary, [role="button"], [data-home] { -webkit-tap-highlight-color: transparent; }
+.top .brand { transition: opacity .15s ease, transform .15s ease; } .top .brand:active { opacity: .7; transform: scale(.97); }
 
 /* ---------- accueil */
 .home-hero { display: grid; gap: 22px; align-items: center; margin-top: 10px; }
