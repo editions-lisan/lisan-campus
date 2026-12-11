@@ -56,6 +56,12 @@ const PAL = {
   laterite: { b1:'#5A2A1E', h1:'#F4D9A6', f1:'#FBF1E2', t1:'rgba(251,241,226,.8)', gl:'244,217,166', b2:'#F4D9A6', i2:'#5A2A1E', s2:'#97705B', a2:'#5A2A1E' },
   indigo:   { b1:'#231A4E', h1:'#F7B733', f1:'#F7F2EA', t1:'rgba(247,242,234,.8)', gl:'247,183,51', b2:'#F7B733', i2:'#231A4E', s2:'#6E5A45', a2:'#231A4E' },
   bogolan:  { b1:'#2B2019', h1:'#E8D3A9', f1:'#F7EEDD', t1:'rgba(247,238,221,.8)', gl:'232,211,169', b2:'#E8D3A9', i2:'#2B2019', s2:'#7E6D57', a2:'#9C3D1E' },
+  sable:    { b1:'#EADBC4', h1:'#2A2F5A', f1:'#2A2F5A', t1:'rgba(42,47,90,.78)', gl:'180,83,42', b2:'#2A2F5A', i2:'#EADBC4', s2:'#A19A9C', a2:'#E08A5C' },
+  kola:     { b1:'#3A1F17', h1:'#D9A066', f1:'#F6EBDD', t1:'rgba(246,235,221,.8)', gl:'217,160,102', b2:'#D9A066', i2:'#3A1F17', s2:'#765035', a2:'#3A1F17' },
+  lin:      { b1:'#EFE6D2', h1:'#3E4A2C', f1:'#3E4A2C', t1:'rgba(62,74,44,.8)', gl:'176,122,42', b2:'#3E4A2C', i2:'#EFE6D2', s2:'#ACAB93', a2:'#E3B04B' },
+  pierre:   { b1:'#E7E2D8', h1:'#2F2A26', f1:'#2F2A26', t1:'rgba(47,42,38,.78)', gl:'164,71,31', b2:'#2F2A26', i2:'#E7E2D8', s2:'#A19C94', a2:'#D96A35' },
+  ocre:     { b1:'#1F1A17', h1:'#E3A857', f1:'#F4EBDD', t1:'rgba(244,235,221,.8)', gl:'227,168,87', b2:'#E3A857', i2:'#1F1A17', s2:'#69502F', a2:'#1F1A17' },
+  karite:   { b1:'#F3E7CF', h1:'#4A2E1F', f1:'#4A2E1F', t1:'rgba(74,46,31,.8)', gl:'191,120,60', b2:'#4A2E1F', i2:'#F3E7CF', s2:'#B3A18C', a2:'#8DBF8F' },
 };
 const C = PAL[K] || PAL.nuit; const rs = document.documentElement.style;
 for (const k of ['b1','h1','f1','t1','b2','i2','s2','a2']) rs.setProperty('--' + k, C[k]);
