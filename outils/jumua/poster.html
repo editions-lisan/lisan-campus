@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Amiri;src:url(amiri-700.woff2);font-weight:700}
+@font-face{font-family:Amiri;src:url(amiri-400.woff2);font-weight:400}
+@font-face{font-family:Literata;src:url(lit-600-normal.woff2),url(lit-600-normal-ext.woff2);font-weight:600}
+@font-face{font-family:Literata;src:url(lit-800-normal.woff2),url(lit-800-normal-ext.woff2);font-weight:800}
+@font-face{font-family:Literata;src:url(lit-600-italic.woff2),url(lit-600-italic-ext.woff2);font-weight:600;font-style:italic}
+@font-face{font-family:Literata;src:url(lit-500-italic.woff2),url(lit-500-italic-ext.woff2);font-weight:500;font-style:italic}
+@font-face{font-family:Atkinson;src:url(atk-700.woff2);font-weight:700}
+:root{--m:64px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000}
+.poster{position:relative;overflow:hidden}
+.f45{width:1080px;height:1350px}
+.f916{width:1080px;height:1920px}
+/* signature : identique sur les deux affiches (mots, taille, position) */
+.sig{position:absolute;left:var(--m);bottom:72px;display:flex;align-items:center;gap:20px;white-space:nowrap}
+.f916 .sig{bottom:282px}
+.sig em{font-family:Literata;font-style:italic;font-weight:600;font-size:26px;line-height:40px}
+.sig img{width:40px;height:40px;border-radius:10px;display:block}
+.sig b{font-family:Atkinson;font-weight:700;font-size:15px;letter-spacing:.16em;text-transform:uppercase;line-height:40px}
+.sig .sep{display:flex;align-items:center;gap:12px}
+
+/* ===== Affiche 1 : la prière (fond nuit, or une seule fois) ===== */
+.p1{background:#141C42;color:rgba(248,243,232,.85)}
+.p1 .bloom{position:absolute;width:1100px;height:900px;right:-150px;background:radial-gradient(closest-side,rgba(242,165,46,.16),rgba(242,165,46,.06) 55%,rgba(242,165,46,0))}
+.p1 .kick{position:absolute;right:var(--m);top:56px;font-family:Amiri;font-weight:400;font-size:30px;line-height:48px;direction:rtl}
+.p1 .hero{position:absolute;right:var(--m);font-family:Amiri;font-weight:700;font-size:152px;line-height:2;color:#F2A52E;direction:rtl;text-align:right;white-space:nowrap}
+.p1 .tr{position:absolute;left:var(--m);width:708px}
+.p1 .fr{font-family:Literata;font-weight:600;font-size:26px;line-height:40px}
+.p1 .en{font-family:Literata;font-style:italic;font-weight:500;font-size:21px;line-height:32px;margin-top:16px;opacity:.82}
+.f45.p1 .bloom{top:120px}.f45.p1 .hero{top:200px}.f45.p1 .tr{top:944px}
+.f916.p1 .kick{top:262px}.f916.p1 .bloom{top:420px}.f916.p1 .hero{top:500px;font-size:156px;line-height:2.05}.f916.p1 .tr{top:1272px}
+.p1 .sig{color:rgba(248,243,232,.85)}
+
+/* ===== Affiche 2 : le message (négatif chromatique : fond or, encre nuit) ===== */
+.p2{background:#F2A52E;color:#141C42}
+.p2 .kick{position:absolute;left:var(--m);font-family:Atkinson;font-weight:700;font-size:16px;letter-spacing:.16em;line-height:24px}
+.p2 .msg{position:absolute;left:var(--m);right:var(--m);font-family:Literata;font-weight:800;font-size:88px;line-height:96px;letter-spacing:-.012em;color:#68503A}
+.p2 .msg .t{color:#141C42}
+.p2 .fall{display:block;width:3px;height:88px;background:#141C42;margin:28px 0 28px 6px}
+.f45.p2 .kick{top:72px}.f45.p2 .msg{top:150px}
+.f916.p2 .kick{top:270px}.f916.p2 .msg{top:420px;font-size:88px;line-height:104px}
+.f916.p2 .fall{height:120px;margin:40px 0 40px 6px}
+.p2 .sig{color:#141C42}
+</style></head><body>
+<div id="root"></div>
+<script>
+const q = new URLSearchParams(location.search), P = q.get('p') || '1', F = q.get('f') || '45';
+const SIG = `<div class="sig"><em>« Un peu, mais toujours. »</em><span class="sep"><img src="icon-512.png" alt=""><b>Lisân Campus</b></span></div>`;
+const P1 = `<div class="poster p1 f${F}"><div class="bloom"></div>
+  <div class="kick">جُمُعَة مُبَارَكَة</div>
+  <div class="hero">اللَّهُمَّ صَلِّ وَسَلِّمْ<br>عَلَى نَبِيِّنَا مُحَمَّدٍ</div>
+  <div class="tr"><p class="fr">«&nbsp;Ô Allah, prie sur notre Prophète Muhammad et accorde-lui la paix.&nbsp;»</p>
+    <p class="en">“O Allah, send Your blessings and peace upon our Prophet Muhammad.”</p></div>
+  ${SIG}</div>`;
+const P2 = `<div class="poster p2 f${F}">
+  <div class="kick">AUCUN BIEN N’EST PETIT</div>
+  <div class="msg">La pièce que tu<br>glisses dans le coffre<br>de la mosquée<br>ce vendredi tombe.<i class="fall"></i>Et <span class="t">une part<br>de tes soucis</span><br>tombe avec elle.</div>
+  ${SIG}</div>`;
+document.getElementById('root').innerHTML = P === '2' ? P2 : P1;
+</script></body></html>

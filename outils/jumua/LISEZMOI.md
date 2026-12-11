@@ -1,0 +1,10 @@
+# Affiches du vendredi (Jumu'a)
+
+Diptyque hebdomadaire partagé sur WhatsApp : affiche 1, la prière sur le Prophète ﷺ (arabe, français, anglais) ; affiche 2, le message du vendredi (français).
+
+- `poster.html?p=1|2&f=45|916` : affiche 1 ou 2, format 4:5 (1080 × 1350) ou statut 9:16 (1080 × 1920, zones de sécurité de 250 px).
+- `node shot.js` : produit `p1-45.png`, `p2-45.png`, `p1-916.png`, `p2-916.png` (Playwright).
+- Règles : une idée par affiche, quatre textes au plus, espace vide d'au moins 40 %, couleur d'accent une seule fois ; l'affiche 2 reprend la palette de l'affiche 1 inversée (fond de l'une = encre de l'autre). Palettes, à tour de rôle : 1. Nuit et or #141C42 / #F2A52E ; 2. Lagune #0E4F47 / #E9C27A ; 3. Ivoire et encre #F8F3E8 / #1E2A5C (accent #F2A52E) ; 4. Latérite #5A2A1E / #F4D9A6.
+- Signature identique sur les deux affiches : « Un peu, mais toujours. » + logo + LISÂN CAMPUS, en bas à gauche.
+- Interdits : motifs, cadres, rubans, badges, ombres, émoticônes, icônes, illustrations, étiquettes de langue, adresses, mots-dièse, citations et références.
+- Polices (licence OFL) : Amiri, Literata, Atkinson Hyperlegible.
