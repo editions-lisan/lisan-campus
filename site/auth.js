@@ -219,6 +219,21 @@
       for (let i = N; old && i < (old.parts || 0); i++) { try { await ref.collection('parts').doc(String(i)).delete(); } catch (e) {} }
       return N;
     },
+    // Studio d'enregistrement de l'espace Arabe (administrateur seul, sous maitre/ : aucune règle à republier) :
+    // maitre/studio-arabe (i : { <empreinte du texte> : { d, at } }) et maitre/studio-arabe/clips/<empreinte> (b : octets, m : type, t : texte, d : durée)
+    async adminStudioIndex() {
+      const x = (await fb.firestore().collection('maitre').doc('studio-arabe').get({ source: 'server' })).data() || {};
+      const out = {}; Object.entries(x.i || {}).forEach(([h, v]) => { out[h] = { d: (v && v.d) || 0, at: iso(v && v.at) }; }); return out;
+    },
+    async adminStudioPut(h, u8, mime, d, t) {
+      const ref = fb.firestore().collection('maitre').doc('studio-arabe');
+      await within(ref.collection('clips').doc(h).set({ b: fb.firestore.Blob.fromUint8Array(u8), m: String(mime || '').slice(0, 60), t: String(t || '').slice(0, 2000), d: +d || 0, at: fb.firestore.FieldValue.serverTimestamp() }), 60000);
+      await within(ref.set({ i: { [h]: { d: +d || 0, at: fb.firestore.FieldValue.serverTimestamp() } }, at: fb.firestore.FieldValue.serverTimestamp() }, { merge: true }), 30000);
+    },
+    async adminStudioGet(h) {
+      const x = (await fb.firestore().collection('maitre').doc('studio-arabe').collection('clips').doc(h).get({ source: 'server' })).data();
+      return x && x.b ? { u8: x.b.toUint8Array(), m: x.m || 'audio/webm', t: x.t || '', d: x.d || 0 } : null;
+    },
     // félicitations déjà envoyées : une ligne par élève (felicitations/{uid}), une entrée par événement (ev : { 'p:<parcours>' | 'e:<espace>' : { d, via } })
     async adminFelic() {
       const snap = await fb.firestore().collection('felicitations').get({ source: 'server' });

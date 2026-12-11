@@ -2248,3 +2248,24 @@ a.pg-st:hover { border-color: color-mix(in srgb, var(--k) 45%, var(--line)); }
 .bb-phone { border-style: dashed; background: #eaf6ff; border-radius: 1em; }
 .bd-next { margin: 12px 4px 0; padding: 12px 14px; border-radius: 12px; border: 2px dashed var(--ink); background: #fff8e1; font-weight: 600; }
 @media (max-width: 560px) { .bd-strip { padding: 6px; gap: 6px; } .bdr { gap: 6px; } .bdr.two { grid-template-columns: 1fr; } .bdr.two .bb { font-size: clamp(11px, 3.6cqw, 19px); } .bdr.two .bb-shout { font-size: clamp(12px, 4.2cqw, 22px); } }
+
+/* ===== Studio d'enregistrement de l'espace Arabe (administration) ===== */
+.st-head { margin-bottom: 14px; }
+.st-head .bar { margin-top: 12px; }
+.st-tips { margin: 10px 0; } .st-tips summary { cursor: pointer; font-weight: 700; } .st-tips ul { margin: 8px 0 0 18px; }
+.st-auto { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
+.st-tabs small { opacity: .7; font-weight: 600; margin-left: 4px; }
+.st-les { margin: 22px 0 8px; font-size: 17px; color: var(--muted, #6b6450); }
+.st-list { display: grid; gap: 8px; }
+.st-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card, #fff); }
+.st-row.ok { border-color: color-mix(in srgb, #1aa58f 55%, var(--line)); }
+.st-row.next { box-shadow: 0 0 0 3px color-mix(in srgb, #f2a52e 55%, transparent); }
+.st-row.live { border-color: #c0392b; box-shadow: 0 0 0 3px color-mix(in srgb, #c0392b 25%, transparent); }
+.st-txt { min-width: 0; display: grid; gap: 4px; }
+.st-txt .ara { font-size: 38px; line-height: 1.9; text-align: right; }
+.st-txt small { color: var(--muted, #6b6450); overflow-wrap: anywhere; }
+.st-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.st-state { font-weight: 700; font-size: 14px; min-width: 70px; text-align: right; }
+.st-row.live .st-state { color: #c0392b; }
+.st-rec.rec { background: #c0392b; border-color: #c0392b; color: #fff; }
+@media (max-width: 640px) { .st-row { grid-template-columns: 1fr; } .st-act { justify-content: flex-start; } .st-state { text-align: left; } }

@@ -736,6 +736,9 @@ function renderBlock(b, s) {
       <div class="meta" id="bin-steps"></div></div>`;
   // ---- blocs des compagnons de livres (arabe et Coran)
   const SAY = (t, label) => `<button type="button" class="btn small" data-say="${esc(t)}" data-lang="ar">${ICON}${label || 'Écouter'}</button>`;
+  // dialogue ou texte dont chaque ligne a été enregistrée par une vraie voix (studio) : les enregistrements s'enchaînent
+  const SAYALL = (lines, all, label) => { const r = lines.map(t => recFor(t)); return r.length && r.every(Boolean)
+    ? `<button type="button" class="btn small" data-audio="${esc(JSON.stringify(r.map(x => x.f)))}">${ICON}${label}</button>` : SAY(all, label); };
   if (b.ref) return `<div class="bookref"><b class="k">📘 Dans le livre</b><ul>${b.ref.map(([k, v]) => `<li><b>${esc(k)}</b> : ${md(v)}</li>`).join('')}</ul></div>`;
   if (b.syl) return `<div class="syl">${b.syl.map(([a, fr]) => `<button type="button" class="sylb" data-say="${esc(a)}" data-lang="ar"><span class="ara" lang="ar" dir="rtl">${esc(a)}</span>${fr ? `<small>${md(fr)}</small>` : ''}</button>`).join('')}</div>`;
   if (b.letters) return `<div class="letters">${b.letters.map(x => `<div class="letter">
@@ -752,13 +755,13 @@ function renderBlock(b, s) {
   if (b.dialog) {
     const all = b.dialog.lines.map(l => l[2]).join(' ');
     return `<div class="dialog"><p class="situ">${md(b.dialog.situation)}</p>
-      <div class="actions">${SAY(all, 'Écouter tout le dialogue')}<button type="button" class="btn ghost small" data-trad="1" aria-pressed="false">Traduction</button></div>
+      <div class="actions">${SAYALL(b.dialog.lines.map(l => l[2]), all, 'Écouter tout le dialogue')}<button type="button" class="btn ghost small" data-trad="1" aria-pressed="false">Traduction</button></div>
       ${b.dialog.lines.map(([who, col, a, fr]) => `<div class="dl"><span class="who" style="color:${esc(col)}">${esc(who)}</span>
         <button type="button" class="dl-ar" data-say="${esc(a)}" data-lang="ar"><span class="ara" lang="ar" dir="rtl">${esc(a)}</span></button>
         <span class="fr">${md(fr)}</span></div>`).join('')}</div>`;
   }
   if (b.texte) return `<div class="dialog texte"><div class="emo big" aria-hidden="true">${b.texte.e}</div>
-      <div class="actions">${SAY(b.texte.lines.join(' '), 'Écouter tout le texte')}<button type="button" class="btn ghost small" data-trad="1" aria-pressed="false">Traduction</button></div>
+      <div class="actions">${SAYALL(b.texte.lines, b.texte.lines.join(' '), 'Écouter tout le texte')}<button type="button" class="btn ghost small" data-trad="1" aria-pressed="false">Traduction</button></div>
       ${b.texte.lines.map(a => `<button type="button" class="dl-ar" data-say="${esc(a)}" data-lang="ar"><span class="ara" lang="ar" dir="rtl">${esc(a)}</span></button>`).join('')}
       <p class="fr">${md(b.texte.fr)}</p></div>`;
   if (b.lines) return `<div class="rlines" dir="rtl">${b.lines.map(r => `<div class="rline">${(Array.isArray(r) ? r : [r]).map(w => `<span class="ara" lang="ar">${esc(w)}</span>`).join('')}</div>`).join('')}</div>`;
@@ -1783,6 +1786,7 @@ function route() {
   else if (typeof isMushafRoute === 'function' && isMushafRoute(h)) { html = viewMushaf(h); after = () => bindMushaf(h); }
   else if (window.lcShadow && lcShadow.is(h)) { html = lcShadow.view(h); after = () => lcShadow.bind(h); }
   else if (window.lcPerso && lcPerso.is(h)) { html = lcPerso.view(h); }
+  else if (window.lcStudio && lcStudio.is(h)) { html = lcStudio.view(h); after = () => lcStudio.bind(h); }
   else { html = viewHome(); after = () => { bindHeroVideo(); bindGuide(); }; }
   V.innerHTML = html;
   // apparition douce seulement quand on change de page : une page redessinée sur place (synchronisation, connexion…) ne bouge pas
@@ -1941,6 +1945,7 @@ function renderDrawer() {
       ${item('suggestion', '💡', 'Suggérer une idée')}
       ${A && u && isAdminCached() ? item('admin', '📋', 'Administration') : ''}
       ${A && u && isAdminCached() ? item('perso', '🔐', 'Ma révision') : ''}
+      ${A && u && isAdminCached() ? item('studio', '🎙️', 'Studio arabe') : ''}
       <div class="dr-sec">Aide et informations</div>
       ${item('guide', '🎬', 'Mode d’emploi (vidéo)')}
       ${item('apropos', 'ℹ️', 'À propos')}
@@ -2049,7 +2054,8 @@ document.addEventListener('click', e => {
   const au = t.closest('[data-audio]');
   if (au) { if (au.hasAttribute('data-verse')) au.closest('.qw')?.classList.add('open'); playAudio(JSON.parse(au.dataset.audio), au, au.dataset.fallback); return; }
   const sayB = t.closest('[data-say]');
-  if (sayB) { speak(sayB.dataset.say, sayB.dataset.lang, sayB.classList.contains('btn') || sayB.classList.contains('sp-en') ? sayB : null); return; }   // paragraphe de texte anglais : son enregistrement s'il existe
+  // bouton, paragraphe de texte anglais, ou tout texte qui a son enregistrement (mot, syllabe, réplique enregistrés) : le fichier audio est joué
+  if (sayB) { speak(sayB.dataset.say, sayB.dataset.lang, sayB.classList.contains('btn') || sayB.classList.contains('sp-en') || recFor(sayB.dataset.say) ? sayB : null); return; }
   const tr = t.closest('[data-trad]');
   if (tr) { const box = tr.closest('.dialog'); const on = !box.classList.contains('show-fr'); box.classList.toggle('show-fr', on); tr.setAttribute('aria-pressed', on); return; }
   const setB = t.closest('[data-set]');
