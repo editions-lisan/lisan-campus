@@ -26,7 +26,10 @@ const singleSpace = sp => SUBJECTS.filter(s => spaceOf(s) === sp.id).length === 
 // ---------- signature numérique (ECDSA P-256) : clés publiques de confiance
 // CERT_KEYS : clés publiques fixées dans le code ({ kid, jwk }) ; tant qu'il est vide, la clé publiée par l'administration
 // (Firestore cles/certificats) fait foi. Une fois fixée ici, seule une clé de cette liste est acceptée par #verifier.
-const CERT_KEYS = [{ kid: 'B8B4B94EC5C03A32', jwk: { kty: 'EC', crv: 'P-256', x: 'LA848zKvNSwtQCFqLATyUGu-4fe8CNlvnW-hwkdCsDY', y: 'mnS9TUeFLUKNSrJNkF3du7bZ8q9AOPBEz4dIoqsXexY' } }];   // clé des Éditions Lisân, fixée le 11 décembre 2026
+const CERT_KEYS = [
+  { kid: '38A66AD85C371A0F', jwk: { kty: 'EC', crv: 'P-256', x: 'wx5V8ccOrPVy3SbI7o4QBt8O1ptBySoahppR-Kgwa24', y: 'oV4UhViEs4g7icUjaA2Nm6f1RID8seitT_kKRABSh88' } },   // clé des Éditions Lisân (11 décembre 2026), sauvegardée
+  { kid: 'B8B4B94EC5C03A32', jwk: { kty: 'EC', crv: 'P-256', x: 'LA848zKvNSwtQCFqLATyUGu-4fe8CNlvnW-hwkdCsDY', y: 'mnS9TUeFLUKNSrJNkF3du7bZ8q9AOPBEz4dIoqsXexY' } },   // première clé, remplacée le même jour (clé privée effacée : ne peut plus signer) ; gardée pour les certificats qu'elle aurait signés
+];
 const CERT_V = 2;                                        // certificats signés ; v1 (ou sans v) : inscrits au registre avant la signature
 // numéro du certificat : tiré du compte et du parcours (le même pour toujours), recalculé par l'administration avant de signer
 function numFor(uid, key, year) {
