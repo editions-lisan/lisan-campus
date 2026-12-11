@@ -49,8 +49,9 @@
       document.querySelectorAll('.bb.on').forEach(x => x.classList.remove('on')); btn.classList.add('on');
       try { if (typeof stopAudio === 'function') stopAudio(); } catch (e) {}
       const done = () => { btn.classList.remove('on'); res(); };
-      if (rec) { player.src = rec.f; player.playbackRate = +(state && state.rate) || 1; player.onended = done; player.onerror = done; player.play().catch(done); return; }
-      if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(typeof enSay === 'function' ? enSay(t) : t); u.lang = 'en-US'; u.onend = done; u.onerror = done; speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
+      // sortie audio ouverte avant de jouer (lcWarm, app.js) : la première lettre de la bulle n'est pas avalée
+      if (rec) { player.src = rec.f; player.playbackRate = +(state && state.rate) || 1; player.onended = done; player.onerror = done; (window.lcWarm ? window.lcWarm() : Promise.resolve()).then(() => { if (btn.classList.contains('on')) player.play().catch(done); else done(); }); return; }
+      if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(typeof enSay === 'function' ? enSay(t) : t); u.lang = 'en-US'; u.onend = done; u.onerror = done; speechSynthesis.cancel(); (window.lcWarm ? window.lcWarm() : Promise.resolve()).then(() => { if (btn.classList.contains('on')) speechSynthesis.speak(u); else done(); }); return; }
       done();
     });
   }

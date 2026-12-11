@@ -314,12 +314,24 @@ const LOC = { en: 'en-US', ar: 'ar-SA', fr: 'fr-FR' };
 const veille = new Audio(); veille.loop = true; veille.preload = 'none'; veille.setAttribute('playsinline', '');
 const TTS = { items: [], idx: 0, btn: null, title: '', on: false, paused: false, gen: 0, long: false };
 const MS = 'mediaSession' in navigator ? navigator.mediaSession : null;
+// Le même son de veille garde aussi la sortie audio ouverte pendant toute écoute, même courte : sur téléphone (surtout avec
+// des écouteurs Bluetooth), la sortie met une fraction de seconde à s'ouvrir et avalait les premières lettres de la phrase.
+// lcWarm() l'ouvre avant de jouer (première fois : petite attente, le temps qu'elle s'ouvre) ; elle reste ouverte 6 s après
+// la fin de l'écoute, pour que les sons qui s'enchaînent (bulles, cartes, phrases) partent sans perte.
+let veilleLong = false, veilleT = 0;
+const veillePlay = () => { if (!veille.src) veille.src = 'media/veille.mp3'; if (veille.paused) { const pr = veille.play(); if (pr && pr.catch) pr.catch(() => {}); } };
+const veilleRest = ms => { clearTimeout(veilleT); veilleT = setTimeout(() => { if (!veilleLong) try { veille.pause(); } catch (e) {} }, ms); };
 function keepAwake(on) {
-  try {
-    if (on) { if (!veille.src) veille.src = 'media/veille.mp3'; const pr = veille.play(); if (pr && pr.catch) pr.catch(() => {}); }
-    else veille.pause();
-  } catch (e) {}
+  try { veilleLong = !!on; clearTimeout(veilleT); if (on) veillePlay(); else veilleRest(6000); } catch (e) {}
 }
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+window.lcWarm = function () {
+  let cold = false;
+  try { cold = veille.paused; veillePlay(); if (!veilleLong) veilleRest(30000); } catch (e) {}
+  return new Promise(r => setTimeout(r, cold && !IOS ? 250 : 0));   // iPhone : lecture immédiate (le geste de l'élève doit lancer le son)
+};
+window.lcCool = () => { if (!veilleLong) veilleRest(6000); };
+const PRE = 0.15;   // une phrase se joue en partant 0,15 s avant son début (dans le silence qui la précède) : aucune lettre n'est coupée
 function ttsChunks(text, lang) {
   const out = [];
   speechParts(text, lang).forEach(p => (p.text.match(/(?:[^.!?;:؟،]|\.(?=\d))+[.!?;:؟،]*/g) || [p.text]).forEach(c => {
@@ -331,6 +343,9 @@ function ttsPlayFrom(i) {
   if (!synth || !TTS.items.length) return;
   synth.cancel(); const g = ++TTS.gen;
   TTS.idx = Math.max(0, Math.min(i, TTS.items.length - 1)); TTS.on = true; TTS.paused = false;
+  lcWarm().then(() => { if (g === TTS.gen) ttsQueue(g); });
+}
+function ttsQueue(g) {
   for (let k = TTS.idx; k < TTS.items.length; k++) {
     const it = TTS.items[k], u = new SpeechSynthesisUtterance(it.text), v = voices[it.lang] || null;
     u.lang = LOC[it.lang] || 'fr-FR'; if (v) u.voice = v;
@@ -503,8 +518,8 @@ const audioHash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((
 const REC = (() => { const m = {}; Object.values(window.AUDIO || {}).forEach(x => { if (x && x.h) m[x.h] = x; }); return m; })();
 // keep : le shadowing garde l'enregistrement (c'est le modèle à imiter), même si le lexique en ligne a changé un de ses mots
 const recFor = (text, keep) => (!keep && lexHit(text)) ? null : REC[audioHash(String(text))] || null;
-const recIdx = () => { const m = AUD.marks || [], t = player.currentTime; let k = 0; while (k + 1 < m.length && m[k + 1] <= t + 0.05) k++; return k; };
-function recSeek(i) { const m = AUD.marks || []; if (!m.length) return; i = Math.max(0, Math.min(m.length - 1, i)); recGo(m[i]); lpUpdate(); }
+const recIdx = () => { const m = AUD.marks || [], t = player.currentTime; let k = 0; while (k + 1 < m.length && m[k + 1] <= t + PRE + 0.05) k++; return k; };
+function recSeek(i) { const m = AUD.marks || []; if (!m.length) return; i = Math.max(0, Math.min(m.length - 1, i)); recGo(Math.max(0, m[i] - PRE)); lpUpdate(); }
 // Aller à un moment de l'enregistrement. Si l'hébergeur ne permet pas de lire le fichier par morceaux (pas de requêtes
 // « Range »), le téléphone ne sait pas sauter plus loin que ce qu'il a déjà reçu et repart du début : on lit alors le
 // fichier entier, téléchargé une fois en mémoire (préparé dès le début de l'écoute), où l'on peut se placer partout.
@@ -519,7 +534,7 @@ function recBlobFor(f) {
 }
 const canSeek = t => { const s = player.seekable; for (let k = 0; k < s.length; k++) if (t >= s.start(k) - 0.05 && t <= s.end(k) + 0.05) return true; return false; };
 function recGo(t) {
-  if (canSeek(t) || (recBlob.url && player.src === recBlob.url)) { player.currentTime = t; if (player.paused) player.play().catch(() => {}); return; }
+  if (canSeek(t) || (recBlob.url && player.src === recBlob.url)) { player.currentTime = t; if (player.paused) lcWarm().then(() => player.play().catch(() => {})); return; }
   const f = AUD.file;
   recBlobFor(f).then(url => {
     if (!AUD.rec || AUD.file !== f) return;
@@ -536,7 +551,7 @@ function playRecorded(rec, btn, text, lang) {
   try { player.preservesPitch = true; player.playbackRate = +state.rate || 1; } catch (e) {}
   player.onended = () => stopAudio();
   player.onerror = () => { const b = audioBtn; stopAudio(); speak(text, lang, b, true); };
-  player.play().catch(() => {});
+  const f0 = rec.f; lcWarm().then(() => { if (AUD.rec && AUD.file === f0) player.play().catch(() => {}); });
   if (rec.d >= 6) { lpShow(); mediaFor('audio'); lpUpdate(); recBlobFor(rec.f).catch(() => {}); }   // un mot de carte (quelques secondes) se joue sans le lecteur du bas ; une leçon : fichier entier préparé pour pouvoir s'y déplacer
 }
 let recTick = 0;
@@ -545,7 +560,7 @@ player.addEventListener('timeupdate', () => { if (!AUD.rec) return; const n = Da
 player.addEventListener('play', () => { if (AUD.rec) lpUpdate(); });
 player.addEventListener('pause', () => { if (AUD.rec) lpUpdate(); });
 player.preload = 'none';
-function stopAudio() { audioIdle(); const was = (AUD.total > 1 || AUD.rec) && audioBtn; AUD.rec = false; AUD.long = false; AUD.marks = null; markSpeaking(-1); try { player.pause(); } catch (e) {} if (audioBtn) audioBtn.classList.remove("playing"); audioBtn = null; playlist = []; audioFallback = null; if (was) { AUD.total = 0; if (!TTS.on) { lpHide(); mediaClear(); } } }
+function stopAudio() { audioIdle(); window.lcCool(); const was = (AUD.total > 1 || AUD.rec) && audioBtn; AUD.rec = false; AUD.long = false; AUD.marks = null; markSpeaking(-1); try { player.pause(); } catch (e) {} if (audioBtn) audioBtn.classList.remove("playing"); audioBtn = null; playlist = []; audioFallback = null; if (was) { AUD.total = 0; if (!TTS.on) { lpHide(); mediaClear(); } } }
 let audioFallback = null;   // fichier de secours (le verset) si l'audio du mot seul ne se charge pas
 function playAudio(urls, btn, fallback) {
   if (btn && btn === audioBtn) { stopAudio(); if (synth) synth.cancel(); return; }
@@ -556,7 +571,7 @@ function playAudio(urls, btn, fallback) {
   if (AUD.total > 1) { LISTEN.route = location.hash; LISTEN.text = ''; lpShow(); mediaFor('audio'); }
   const next = () => { if (!playlist.length) { stopAudio(); return; } const src = playlist.shift(); player.src = src; try { player.preservesPitch = true; player.playbackRate = +state.rate || 1; } catch (e) {}
     player.play().catch(e => { if (!e || e.name !== 'AbortError') audioError(src); }); lpUpdate(); };
-  player.onended = next; player.onerror = () => audioError(player.src); player.onratechange = null; next();
+  player.onended = next; player.onerror = () => audioError(player.src); player.onratechange = null; const me = audioBtn; lcWarm().then(() => { if (audioBtn === me && playlist.length) next(); });
 }
 // une erreur ne compte que pour le fichier en cours (le refus de lecture et l'événement d'erreur arrivent tous deux)
 function audioError(src) {

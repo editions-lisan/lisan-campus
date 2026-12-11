@@ -53,14 +53,18 @@
     return `${head}<section class="sh-head c-${s.color}"><span class="eyebrow">${esc(s.title)} · Shadowing</span><h1>${esc(l.title)}</h1>
       <div class="sh-opts" role="group" aria-label="Réglages"><button type="button" class="chip" data-shopt="hide" aria-pressed="false">Cacher le texte</button><button type="button" class="chip" data-shopt="fr" aria-pressed="false">Traduction</button><button type="button" class="chip" data-shopt="slow" aria-pressed="false">Voix ralentie</button></div>
       ${SR ? '' : '<p class="notice">Votre navigateur ne sait pas reconnaître la voix : utilisez <b>Chrome</b> (Android, ordinateur) ou <b>Safari</b> (iPhone, avec la dictée activée). Vous pouvez quand même écouter et répéter à voix haute.</p>'}
-      <p class="meta">▶ : écouter la phrase, autant de fois que vous voulez. 🎙️ : répéter seul, sans la voix. 🎤 : la phrase est lue, puis c’est à vous quand elle s’arrête. 📖 : tout le paragraphe, écouté puis lu d’un trait. Faites des pauses si besoin : le site juge quand vous avez fini, ou quand vous touchez « J’ai fini ».</p></section>
+      <p class="meta">📖 : écoutez tout le paragraphe, puis lisez-le d’un trait ; faites des pauses si besoin, le site juge quand vous avez fini (ou quand vous touchez « J’ai fini »). 🎤 « Travailler phrase par phrase » : chaque phrase avec ▶ écouter, 🎙️ répéter seul et 🎤 écouter puis répéter.</p></section>
       <div class="sh-items">${its.map((it, n) => `<article class="sh-it" data-sh="${n}" id="sh-${n}"><header><span class="eyebrow">${it.kind === 'd' ? 'Dialogue' : 'Paragraphe'} ${n + 1} / ${its.length}</span><span class="sh-best" data-best>${best(it.key) ? 'Meilleur score : ' + best(it.key) + ' %' : ''}</span></header>
         ${it.situ ? `<p class="situ">${md(it.situ)}</p>` : ''}
+        <div class="sh-read${it.kind === 'd' ? ' sh-dlg' : ''}">${it.kind === 'd'
+          ? it.seg.map(g => `<p class="sh-rl"><b class="sh-who" style="color:${esc(g.col || '')}">${esc(g.who || '')}</b> <span class="sh-rt">${esc(clean(g.en))}</span></p>`).join('')
+          : `<p class="sh-rt">${it.seg.map(g => esc(clean(g.en))).join(' ')}</p>`}</div>
         <ol class="sh-segs">${it.seg.map((g, j) => `<li class="sh-seg" data-j="${j}">${g.who ? `<b class="sh-who" style="color:${esc(g.col || '')}">${esc(g.who)}</b>` : ''}<span class="sh-en">${esc(clean(g.en))}</span>${g.fr ? `<span class="sh-fr">${md(g.fr)}</span>` : ''}
           <span class="sh-act"><button type="button" class="ib" data-shplay="${j}" aria-label="Écouter cette phrase">▶</button><button type="button" class="ib" data-shsay="${j}" aria-label="Répéter seul, sans la voix" title="Répéter seul">🎙️</button><button type="button" class="ib" data-shrep="${j}" aria-label="Écouter puis répéter" title="Écouter puis répéter">🎤</button></span><div class="sh-res" aria-live="polite"></div></li>`).join('')}</ol>
         ${it.fr ? `<p class="sh-fr sh-frp">${md(it.fr)}</p>` : ''}
         <div class="sh-pres" aria-live="polite" hidden></div>
-        <div class="actions"><button type="button" class="btn small" data-shall="para">📖 Tout le ${it.kind === 'd' ? 'dialogue' : 'paragraphe'} : écouter puis lire d’un trait</button><button type="button" class="btn ghost small" data-shall="rep">🎤 Phrase par phrase</button><button type="button" class="btn ghost small" data-shall="stop" hidden>■ Arrêter</button></div>
+        <div class="actions sh-main"><button type="button" class="btn small" data-shall="para">📖 Écouter puis lire tout le ${it.kind === 'd' ? 'dialogue' : 'paragraphe'} d’un trait</button><button type="button" class="btn ghost small" data-shlisten="1">▶ Écouter tout le ${it.kind === 'd' ? 'dialogue' : 'paragraphe'}</button><button type="button" class="btn ghost small" data-shdetail="1" aria-pressed="false">🎤 Travailler phrase par phrase</button><button type="button" class="btn ghost small" data-shall="stop" hidden>■ Arrêter</button></div>
+        <div class="actions sh-detail-act"><button type="button" class="btn ghost small" data-shall="rep">🎤 Enchaîner toutes les phrases : écouter puis répéter</button></div>
         ${window.lcPron ? lcPron.button(`Shadowing · ${s.title} · ${l.title} · ${it.kind === 'd' ? 'dialogue' : 'paragraphe'} ${n + 1}`) : ''}
         <p class="sh-sum" data-sum></p></article>`).join('')}</div>
       <div class="actions"><a class="btn ghost" href="#l-${s.id}.${l.id}">Revenir à la leçon</a><a class="btn ghost" href="#shadowing-${sp}">Tous les textes</a></div>`;
@@ -79,10 +83,11 @@
     return new Promise(res => {
       try { if (typeof stopAudio === 'function') stopAudio(); if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
       cancelAnimationFrame(raf); if (segDone) segDone(false);
-      const t = rec.t, a = whole ? t[0] : t[j], b = whole || j + 1 >= t.length ? rec.d : t[j + 1] - 0.12;      // whole : tout le paragraphe
+      // départ 0,15 s avant la phrase (dans le silence qui la précède) : aucune lettre coupée ; whole : tout le paragraphe
+      const t = rec.t, a = Math.max(0, (whole ? t[0] : t[j]) - 0.15), b = whole || j + 1 >= t.length ? rec.d : t[j + 1] - 0.12;
       segEnd = b; const me = segDone = ok => { if (segDone !== me) return; segDone = null; cancelAnimationFrame(raf); audio.pause(); res(ok); };
       const tick = () => { if (segDone !== me) return; if (audio.currentTime >= segEnd || audio.ended) { me(true); return; } raf = requestAnimationFrame(tick); };
-      const go = () => { if (segDone !== me) return; audio.playbackRate = rate || 1; audio.currentTime = a; audio.play().then(tick, () => me(false)); };
+      const go = () => { if (segDone !== me) return; audio.playbackRate = rate || 1; audio.currentTime = a; (window.lcWarm ? window.lcWarm() : Promise.resolve()).then(() => { if (segDone !== me) return; audio.play().then(tick, () => me(false)); }); };
       blobUrl(rec.f).then(u => { if (segDone !== me) return; if (audio.src !== u) { audio.src = u; audio.addEventListener('loadedmetadata', go, { once: true }); } else go(); }, () => me(false));
     });
   }
@@ -168,6 +173,9 @@
       if (r || m) { stopAll(); const gen = run; const j = +(r || m).dataset[r ? 'shrep' : 'shsay']; const pct = await doSeg(art, it, j, r ? 'rep' : 'say', gen);
         art.querySelectorAll('.sh-seg')[j].classList.remove('sh-cur'); if (pct != null) { art._p = art._p || []; art._p[j] = pct; saveBest(it, art, art._p); } return; }
       if (e.target.closest('[data-shfin]')) { stopHear(); return; }                                     // « J'ai fini » : le site juge maintenant
+      const dt = e.target.closest('[data-shdetail]');
+      if (dt) { stopAll(); const on = !art.classList.contains('sh-detail'); art.classList.toggle('sh-detail', on); dt.setAttribute('aria-pressed', on); dt.textContent = on ? `📖 Revenir au ${it.kind === 'd' ? 'dialogue' : 'paragraphe'} entier` : '🎤 Travailler phrase par phrase'; return; }
+      if (e.target.closest('[data-shlisten]')) { stopAll(); playSeg(it.rec, 0, document.querySelector('[data-shopt="slow"][aria-pressed="true"]') ? 0.8 : 1, true); return; }
       if (all) {
         if (all.dataset.shall === 'stop') { stopAll(art); return; }
         if (all.dataset.shall === 'para') { stopAll(); const gen = run, st = art.querySelector('[data-shall="stop"]'); st.hidden = false; await doWhole(art, it, gen); if (gen === run) st.hidden = true; return; }

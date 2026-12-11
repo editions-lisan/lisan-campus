@@ -194,7 +194,7 @@
     P.s = s; P.a = a; P.all = !!all; P.b = a === 0;
     const el = a === 0 ? document.querySelector('.basmala') : document.getElementById('ay-' + a);
     if (el) { el.classList.add('cur'); const b = el.querySelector('[data-mplay]'); if (b) b.classList.add('playing'); if (all) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-    au.src = a === 0 ? AUD(1, 1) : AUD(s, a); au.play().catch(() => {});
+    au.src = a === 0 ? AUD(1, 1) : AUD(s, a); const src0 = au.src; (window.lcWarm ? window.lcWarm() : Promise.resolve()).then(() => { if (au.src === src0) au.play().catch(() => {}); });
     if (all) document.querySelectorAll('[data-mplay="all"]').forEach(b => b.textContent = '■ Arrêter l’écoute');
   }
   au.addEventListener('ended', () => {
@@ -206,7 +206,7 @@
   function playWord(s, a, w, el) {
     if (typeof stopVoice === 'function') try { stopVoice(); } catch (x) {}
     stopPlay(); P.w = true; document.querySelectorAll('.w.on').forEach(x => x.classList.remove('on')); if (el) { el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1400); }
-    au.src = WBW(s, a, w); au.play().catch(() => {});
+    au.src = WBW(s, a, w); const src0 = au.src; (window.lcWarm ? window.lcWarm() : Promise.resolve()).then(() => { if (au.src === src0) au.play().catch(() => {}); });
   }
   window.addEventListener('hashchange', () => { stopPlay(); stopRec(true); closePop(); if (SELF) try { SELF.mr.stop(); } catch (x) {} });
 

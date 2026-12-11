@@ -2044,6 +2044,12 @@ a.pg-st:hover { border-color: color-mix(in srgb, var(--k) 45%, var(--line)); }
 .sh-it header { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
 .sh-best { font-size: 13px; font-weight: 700; color: var(--good); }
 .sh-segs { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+/* texte entier d'un seul tenant (lecture d'un trait) ; la liste des phrases n'apparaît qu'en « phrase par phrase » */
+.sh-main .emo, .sh-detail-act .emo { font-size: 1.15em; line-height: 1; }
+.sh-it .sh-segs, .sh-it .sh-detail-act { display: none; } .sh-it.sh-detail .sh-segs { display: grid; } .sh-it.sh-detail .sh-detail-act { display: flex; } .sh-it.sh-detail .sh-read { display: none; }
+.sh-read { margin: 10px 0; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 3%, var(--surface)); }
+.sh-read .sh-rt { font-size: 18px; line-height: 1.75; } .sh-read p { margin: 0; } .sh-dlg .sh-rl + .sh-rl { margin-top: 8px; } .sh-dlg .sh-who { font-size: 14px; }
+.sh-hide .sh-read .sh-rt { filter: blur(6px); user-select: none; transition: filter .2s; } .sh-hide .sh-read:hover .sh-rt { filter: none; }
 .sh-seg { position: relative; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 3%, var(--surface)); border: 1px solid transparent; }
 .sh-seg.sh-cur { border-color: var(--sc, var(--accent)); background: color-mix(in srgb, var(--sc, var(--accent)) 8%, var(--surface)); }
 .sh-seg.sh-ok { box-shadow: inset 4px 0 0 var(--good); } .sh-seg.sh-no { box-shadow: inset 4px 0 0 var(--saffron); }
