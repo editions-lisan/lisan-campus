@@ -237,7 +237,7 @@ function certHTML(c, vs) {
           <dt>${c.type === 'espace' && !one ? 'Espace' : 'Parcours'}</dt><dd>${esc(c.type === 'espace' && !one ? c.espace : c.titre)}</dd>
           ${c.type === 'parcours' ? `<dt>Espace</dt><dd>${esc(c.espace)}</dd>` : ''}
           <dt>Leçons</dt><dd>${Number(c.lecons) || 0} leçons terminées${mins ? ` · durée d’écoute des leçons : ${dureeFr(mins)}` : ''}</dd>
-          <dt>Validation</dt><dd>chaque leçon : mini-exercice réussi sans faute et temps d’étude complet ; ${grand ? 'chaque parcours' : 'le parcours'} : évaluation finale de 20 questions tirées au sort, réussie à ${CERT_QUIZ} % au moins</dd>
+          <dt>Validation</dt><dd>chaque leçon : mini-exercice réussi sans faute et temps d’étude complet ; ${grand ? 'chaque parcours' : 'le parcours'} : évaluation finale de 20 questions tirées au sort, réussie à ${CERT_QUIZ}&nbsp;% au moins</dd>
           ${res ? `<dt>Résultat</dt><dd>${esc(res)}${mention ? ` · mention ${esc(mention)}` : ''} (meilleur score obtenu)</dd>` : ''}
           <dt>Délivré le</dt><dd>${issued ? dateFr(issued) : '—'}, à Abidjan</dd></dl>
           ${rows ? `<h3>Résultats par parcours</h3><table class="cv-t"><thead><tr><th>Parcours</th><th>Évaluation</th><th>Mention</th></tr></thead><tbody>${rows}</tbody></table>` : ''}
@@ -432,7 +432,7 @@ document.addEventListener('click', e => {
     issueCertFor(kind, obj, ci);
     return; }
   // impression : polices du certificat (calligraphie du titre arabe comprise) chargées avant d'imprimer
-  if (e.target.closest('[data-cert-print]')) { const go = () => { document.body.classList.add('printing-cert'); window.print(); setTimeout(() => document.body.classList.remove('printing-cert'), 500); };
+  if (e.target.closest('[data-cert-print]')) { const go = () => { certSheets(); const ua = navigator.userAgent || ''; document.body.classList.toggle('cert-port', /Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)); document.body.classList.add('printing-cert'); window.print(); };
     const f = document.fonts; if (f && f.load) Promise.race([Promise.all(['700 40px "Aref Ruqaa"', '800 40px Literata', '600 40px Literata'].map(x => f.load(x, 'شهادة نجاح Certificat'))), new Promise(r => setTimeout(r, 2500))]).then(go, go); else go(); return; }
   const sh = e.target.closest('[data-cert-share]');
   if (sh) { const url = verifUrl(sh.dataset.certShare), m = document.getElementById('cert-msg');
@@ -440,4 +440,8 @@ document.addEventListener('click', e => {
     else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { m.textContent = 'Lien de vérification copié : ' + url; }, () => { m.textContent = url; });
     else m.textContent = url; }
 });
+// chaque page du certificat dans sa feuille A4 : en paysage telle quelle ; si le téléphone imprime en portrait (Android ignore souvent
+// l'orientation demandée par la page), la feuille est tournée d'un quart de tour pour remplir la page, une page par feuille
+function certSheets() { document.querySelectorAll('.cert-wrap > .cert').forEach(c => { const s = document.createElement('div'), r = document.createElement('div'); s.className = 'cert-sheet'; r.className = 'cert-rot'; c.before(s); s.appendChild(r); r.appendChild(c); }); }
 window.addEventListener('afterprint', () => document.body.classList.remove('printing-cert'));
+window.addEventListener('hashchange', () => document.body.classList.remove('printing-cert'));

@@ -517,7 +517,20 @@ details.panel summary { cursor: pointer; }
 @media print {
   body.printing-cert .cert-wrap { display: block; }
   body.printing-cert .cert { break-after: page; page-break-after: always; } body.printing-cert .cert:last-child { break-after: auto; page-break-after: auto; }
+  body.printing-cert .cert-sheet { display: block; break-after: page; page-break-after: always; break-inside: avoid; }
+  body.printing-cert .cert-sheet:last-child { break-after: auto; page-break-after: auto; }
+  body.printing-cert .cert-rot { display: block; } body.printing-cert .cert-rot > .cert { break-after: auto; page-break-after: auto; }
   body.printing-cert .cert-page > .panel, body.printing-cert .tabbar, body.printing-cert #lp { display: none !important; }
+  body.printing-cert main, body.printing-cert #view, body.printing-cert .cert-page { padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
+}
+.cert-sheet, .cert-rot { display: contents; }
+/* téléphones et tablettes (Android, iPhone, iPad) : ils impriment en portrait quelle que soit l'orientation demandée ; chaque page du
+   certificat est tournée d'un quart de tour dans une feuille A4 portrait : la feuille imprimée est un certificat paysage plein format */
+@page certp { size: A4 portrait; margin: 0; }
+@media print {
+  body.printing-cert.cert-port .cert-wrap { width: 210mm; page: certp; }
+  body.printing-cert.cert-port .cert-sheet { position: relative; width: 210mm; height: 296.5mm; overflow: hidden; contain: strict; }
+  body.printing-cert.cert-port .cert-rot { position: absolute; top: 0; left: 0; width: 297mm; height: 210mm; container-type: inline-size; transform-origin: 0 0; transform: translateX(210mm) rotate(90deg); }
 }
 
 /* ===== couleurs pleines : cartes, en-têtes et pages de cours dans la couleur de chaque matière
