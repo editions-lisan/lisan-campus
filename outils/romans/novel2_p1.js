@@ -114,9 +114,9 @@ module.exports = {
       ['⚠️', 'a warning', 'un avertissement', 'Two months not paid. Last warning.'],
     ],
     corner: [
-      ['**to breach a contract**', 'manquer à ses obligations contractuelles', 'Le terme juridique ; *to break a contract* est plus courant. *A breach* : un manquement.'],
-      ['**major repairs**', 'les grosses réparations', 'À la charge du bailleur ; *minor repairs* (menues réparations, réparations locatives) à la charge du locataire.'],
-      ['**I am sorry for your loss**', 'toutes mes condoléances', 'Formule polie pour un décès ; *my condolences* est plus formel.'],
+      ['**to breach a contract**', 'manquer à ses obligations contractuelles', 'C’est le terme juridique ; dans la langue de tous les jours, on dit plutôt *to break a contract*. *A breach* : un manquement.'],
+      ['**major repairs**', 'les grosses réparations', 'Elles sont à la charge du bailleur ; les *minor repairs* (menues réparations, réparations locatives) sont à la charge du locataire.'],
+      ['**I am sorry for your loss**', 'toutes mes condoléances', 'Formule de politesse après un décès ; *my condolences* est plus formel.'],
     ],
     questions: [
       ['What did Moussa advise Ibrahim to do instead of stopping payment?', 'To send the landlord a formal letter with a date and a deadline and, if nothing happened, to ask a judge.', 'Envoyer au bailleur une lettre officielle avec une date et un délai et, si rien ne se passait, saisir un juge.'],

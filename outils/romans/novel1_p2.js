@@ -116,7 +116,7 @@ module.exports = {
     corner: [
       ['**the court of first instance**', 'le tribunal de première instance', 'Juridiction de droit commun du premier degré.'],
       ['**actori incumbit probatio**', 'la preuve incombe au demandeur', 'Celui qui réclame doit prouver ce qu’il avance.'],
-      ['**a defense**', 'une défense', 'Orthographe américaine ; britannique : *defence*.'],
+      ['**a defense**', 'une défense', 'Orthographe américaine ; en anglais britannique : *defence*.'],
     ],
     questions: [
       ['What is Gervais’s new argument?', 'That his uncle was seriously ill, confused and not of sound mind when he made the will.', 'Que son oncle était gravement malade, confus et n’était pas sain d’esprit quand il a fait son testament.'],
@@ -159,7 +159,7 @@ module.exports = {
     corner: [
       ['**to put one’s affairs in order**', 'mettre ses affaires en ordre', 'Préparer sa succession.'],
       ['**willing**', 'prêt, disposé à', '*The witnesses are willing to testify.*'],
-      ['**an offense**', 'une infraction', 'Orthographe américaine ; britannique : *offence*.'],
+      ['**an offense**', 'une infraction', 'Orthographe américaine ; en anglais britannique : *offence*.'],
     ],
     questions: [
       ['What does Dr. Fofana’s file say about Konan one week before the will?', 'Good general condition, fully conscious, asking many questions and joking with the nurses.', 'Bon état général, pleinement conscient, posant beaucoup de questions et plaisantant avec les infirmières.'],

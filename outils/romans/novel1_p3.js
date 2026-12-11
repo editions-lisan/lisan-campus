@@ -76,7 +76,7 @@ module.exports = {
     corner: [
       ['**for these reasons**', 'par ces motifs', 'Formule qui introduit le dispositif du jugement.'],
       ['**to carry out**', 'exécuter', '*It must be carried out according to its terms.*'],
-      ['**in favor of**', 'au profit de', 'Orthographe américaine ; britannique : *in favour of*.'],
+      ['**in favor of**', 'au profit de', 'Orthographe américaine ; en anglais britannique : *in favour of*.'],
     ],
     questions: [
       ['What does the professor say about custom and the law?', 'In matters of inheritance, the judge follows the law; custom can complete the law but cannot go against it.', 'En matière de succession, le juge suit la loi ; la coutume peut compléter la loi, mais pas aller contre elle.'],
