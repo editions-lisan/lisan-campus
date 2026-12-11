@@ -32,7 +32,7 @@ const M_INTRO = {
         ["**Enseignant-chercheur**", "Doctorat, puis recrutement universitaire", "Enseigner, faire avancer la doctrine"],
         ["**Organisations internationales**", "Master, langues, expérience", "CEDEAO, UEMOA, BCEAO, Banque africaine de développement"],
       ] } },
-      { box: "Choisis tôt une spécialisation, multiplie les stages et travaille ton anglais, très demandé dans les organisations internationales et le droit des affaires. Un **double profil** est un atout : le droit associé à l'économie, à la gestion, à l'informatique, à une langue étrangère ou à un autre système juridique (droit comparé, droit musulman, droit international) ouvre des postes en entreprise, en médiation, en finance et dans les institutions régionales.", title: "Conseil", kind: "cle" },
+      { box: "Choisis tôt une spécialisation, multiplie les stages et travaille ton anglais, très demandé dans les organisations internationales et le droit des affaires. Renseigne-toi aussi, dès la licence, sur les concours qui t'intéressent (dates, épreuves, conditions d'inscription) : ils se préparent longtemps à l'avance.", title: "Conseil", kind: "cle" },
     ] },
 
     // ---------- PREMIÈRE PARTIE
