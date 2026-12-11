@@ -207,7 +207,7 @@ function certHTML(c, vs) {
       ${pending ? '<div class="cert-stamp" aria-hidden="true">En cours de validation · non valable</div>' : ''}
       <header class="cert-head"><img src="logo.png" alt="" width="96" height="96"><div><b>Éditions Lisân</b><span>Lisân Campus · formation en ligne · Abidjan, Côte d’Ivoire</span></div></header>
       <p class="cert-kicker">${grand ? 'Grand certificat' : 'Certificat de réussite'}</p>
-      <p class="cert-ar ara" lang="ar" dir="rtl">${grand ? 'الشَّهَادَةُ الكُبْرَى' : 'شَهَادَةُ نَجَاحٍ'}</p>
+      <p class="cert-ar" lang="ar" dir="rtl">${grand ? 'الشهادة الكبرى' : 'شهادة نجاح'}</p>
       <p class="cert-lead">Les Éditions Lisân attestent que</p>
       <h2 class="cert-name">${esc(name)}</h2>
       <p class="cert-text">${what} sur Lisân Campus.</p>
@@ -428,7 +428,9 @@ document.addEventListener('click', e => {
     if (AVIS_POUR_CERTIFICAT !== 'non' && !myAvis(key)) { avisNext = { kind, id }; location.hash = avisHash(key); return; }
     issueCertFor(kind, obj, ci);
     return; }
-  if (e.target.closest('[data-cert-print]')) { document.body.classList.add('printing-cert'); window.print(); setTimeout(() => document.body.classList.remove('printing-cert'), 500); return; }
+  // impression : polices du certificat (calligraphie du titre arabe comprise) chargées avant d'imprimer
+  if (e.target.closest('[data-cert-print]')) { const go = () => { document.body.classList.add('printing-cert'); window.print(); setTimeout(() => document.body.classList.remove('printing-cert'), 500); };
+    const f = document.fonts; if (f && f.load) Promise.race([Promise.all(['700 40px "Aref Ruqaa"', '800 40px Literata', '600 40px Literata'].map(x => f.load(x, 'شهادة نجاح Certificat'))), new Promise(r => setTimeout(r, 2500))]).then(go, go); else go(); return; }
   const sh = e.target.closest('[data-cert-share]');
   if (sh) { const url = verifUrl(sh.dataset.certShare), m = document.getElementById('cert-msg');
     if (navigator.share) navigator.share({ title: 'Mon certificat Lisân Campus', text: 'Mon certificat de réussite Lisân Campus, vérifiable en ligne :', url }).catch(() => {});
