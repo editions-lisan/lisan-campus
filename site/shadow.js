@@ -1,5 +1,5 @@
 // ===== Lisân Campus · le shadowing (espaces « Parler anglais » et « Anglais juridique »)
-// L'élève écoute un paragraphe ou un dialogue enregistré, phrase par phrase, puis le redit seul, une fois la voix arrêtée
+// L'élève écoute un paragraphe ou un dialogue enregistré, en entier ou phrase par phrase, puis le redit seul, une fois la voix arrêtée
 // (« Écouter puis répéter », ou « Répéter seul » après avoir écouté autant de fois qu'il le veut ; jamais en même temps que
 // la voix). La reconnaissance vocale du navigateur
 // (en-US) transcrit ce qu'il dit ; chaque mot attendu s'affiche en vert (reconnu) ou en rouge (à retravailler), avec le
@@ -37,8 +37,8 @@
     const S = space(sp), subs = subjOf(sp).filter(s => lessonsWith(s).length);
     return `${crumbs([S.title, 'espace-' + sp], ['Shadowing'])}
       <section class="sh-head c-${S.color}"><span class="eyebrow">${esc(S.title)} · Pratique de l’oral</span><h1>Le shadowing</h1>
-        <p class="lead">Écoutez une voix anglaise, puis redites seul ce qu’elle a dit, phrase par phrase, quand elle s’est arrêtée. C’est la méthode des interprètes pour prendre l’accent, le rythme et l’intonation. Le site vous écoute et vérifie chaque mot.</p>
-        <ol class="sh-how"><li><b>Écoutez</b> la phrase (▶) une ou plusieurs fois, en lisant le texte.</li><li><b>Répétez seul</b> (🎙️), en imitant la mélodie et les liaisons, ou laissez le site enchaîner l’écoute et votre tour (🎤).</li><li><b>Cachez le texte</b> quand la phrase devient facile, et répétez de mémoire.</li></ol></section>
+        <p class="lead">Écoutez une voix anglaise, puis redites seul ce qu’elle a dit, quand elle s’est arrêtée : tout le paragraphe d’un trait, ou phrase par phrase. C’est la méthode des interprètes pour prendre l’accent, le rythme et l’intonation. Le site vous écoute et vérifie chaque mot.</p>
+        <ol class="sh-how"><li><b>Écoutez</b> la phrase (▶) une ou plusieurs fois, en lisant le texte.</li><li><b>Répétez seul</b> (🎙️), en imitant la mélodie et les liaisons, ou laissez le site enchaîner l’écoute et votre tour (🎤).</li><li><b>Lisez tout le paragraphe d’un trait</b> (📖) quand les phrases sont acquises : prenez votre temps, respirez, le site ne juge que lorsque vous avez fini.</li><li><b>Cachez le texte</b> quand le texte devient facile, et répétez de mémoire.</li></ol></section>
       ${subs.map(s => `<section class="sh-sub c-${s.color}"><h2>${esc(s.title)}</h2><div class="sh-list">${lessonsWith(s).map(({ l, i, n }) => {
         const ks = items(s, l).map(x => x.key), sc = ks.map(best), done = sc.filter(x => x >= 80).length, ok = open(s, i);
         return `<a class="sh-row${ok ? '' : ' locked'}" href="#shadowing~${s.id}.${l.id}"><span class="sh-n">${ok ? (done === n ? '✓' : '🎧') : '🔒'}</span><span class="sh-t"><b>${esc(l.title)}</b><small>${n} texte${n > 1 ? 's' : ''} · ${done} réussi${done > 1 ? 's' : ''} à 80 % ou plus</small></span><span class="sh-go" aria-hidden="true">→</span></a>`; }).join('')}</div></section>`).join('')}`;
@@ -53,13 +53,14 @@
     return `${head}<section class="sh-head c-${s.color}"><span class="eyebrow">${esc(s.title)} · Shadowing</span><h1>${esc(l.title)}</h1>
       <div class="sh-opts" role="group" aria-label="Réglages"><button type="button" class="chip" data-shopt="hide" aria-pressed="false">Cacher le texte</button><button type="button" class="chip" data-shopt="fr" aria-pressed="false">Traduction</button><button type="button" class="chip" data-shopt="slow" aria-pressed="false">Voix ralentie</button></div>
       ${SR ? '' : '<p class="notice">Votre navigateur ne sait pas reconnaître la voix : utilisez <b>Chrome</b> (Android, ordinateur) ou <b>Safari</b> (iPhone, avec la dictée activée). Vous pouvez quand même écouter et répéter à voix haute.</p>'}
-      <p class="meta">▶ : écouter la phrase, autant de fois que vous voulez. 🎙️ : répéter seul, sans la voix. 🎤 : la phrase est lue, puis c’est à vous quand elle s’arrête.</p></section>
+      <p class="meta">▶ : écouter la phrase, autant de fois que vous voulez. 🎙️ : répéter seul, sans la voix. 🎤 : la phrase est lue, puis c’est à vous quand elle s’arrête. 📖 : tout le paragraphe, écouté puis lu d’un trait. Faites des pauses si besoin : le site juge quand vous avez fini, ou quand vous touchez « J’ai fini ».</p></section>
       <div class="sh-items">${its.map((it, n) => `<article class="sh-it" data-sh="${n}" id="sh-${n}"><header><span class="eyebrow">${it.kind === 'd' ? 'Dialogue' : 'Paragraphe'} ${n + 1} / ${its.length}</span><span class="sh-best" data-best>${best(it.key) ? 'Meilleur score : ' + best(it.key) + ' %' : ''}</span></header>
         ${it.situ ? `<p class="situ">${md(it.situ)}</p>` : ''}
         <ol class="sh-segs">${it.seg.map((g, j) => `<li class="sh-seg" data-j="${j}">${g.who ? `<b class="sh-who" style="color:${esc(g.col || '')}">${esc(g.who)}</b>` : ''}<span class="sh-en">${esc(clean(g.en))}</span>${g.fr ? `<span class="sh-fr">${md(g.fr)}</span>` : ''}
           <span class="sh-act"><button type="button" class="ib" data-shplay="${j}" aria-label="Écouter cette phrase">▶</button><button type="button" class="ib" data-shsay="${j}" aria-label="Répéter seul, sans la voix" title="Répéter seul">🎙️</button><button type="button" class="ib" data-shrep="${j}" aria-label="Écouter puis répéter" title="Écouter puis répéter">🎤</button></span><div class="sh-res" aria-live="polite"></div></li>`).join('')}</ol>
         ${it.fr ? `<p class="sh-fr sh-frp">${md(it.fr)}</p>` : ''}
-        <div class="actions"><button type="button" class="btn small" data-shall="rep">🎤 Tout le texte : écouter puis répéter, phrase par phrase</button><button type="button" class="btn ghost small" data-shall="stop" hidden>■ Arrêter</button></div>
+        <div class="sh-pres" aria-live="polite" hidden></div>
+        <div class="actions"><button type="button" class="btn small" data-shall="para">📖 Tout le ${it.kind === 'd' ? 'dialogue' : 'paragraphe'} : écouter puis lire d’un trait</button><button type="button" class="btn ghost small" data-shall="rep">🎤 Phrase par phrase</button><button type="button" class="btn ghost small" data-shall="stop" hidden>■ Arrêter</button></div>
         ${window.lcPron ? lcPron.button(`Shadowing · ${s.title} · ${l.title} · ${it.kind === 'd' ? 'dialogue' : 'paragraphe'} ${n + 1}`) : ''}
         <p class="sh-sum" data-sum></p></article>`).join('')}</div>
       <div class="actions"><a class="btn ghost" href="#l-${s.id}.${l.id}">Revenir à la leçon</a><a class="btn ghost" href="#shadowing-${sp}">Tous les textes</a></div>`;
@@ -74,11 +75,11 @@
   // qui ne sert pas les fichiers par morceaux (requêtes « Range »)
   const BLOB = {};
   const blobUrl = f => BLOB[f] || (BLOB[f] = fetch(f).then(r => r.ok ? r.blob() : Promise.reject(new Error(r.status))).then(b => URL.createObjectURL(b)).catch(e => { delete BLOB[f]; throw e; }));
-  function playSeg(rec, j, rate) {
+  function playSeg(rec, j, rate, whole) {
     return new Promise(res => {
       try { if (typeof stopAudio === 'function') stopAudio(); if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
       cancelAnimationFrame(raf); if (segDone) segDone(false);
-      const t = rec.t, a = t[j], b = j + 1 < t.length ? t[j + 1] - 0.12 : rec.d;
+      const t = rec.t, a = whole ? t[0] : t[j], b = whole || j + 1 >= t.length ? rec.d : t[j + 1] - 0.12;      // whole : tout le paragraphe
       segEnd = b; const me = segDone = ok => { if (segDone !== me) return; segDone = null; cancelAnimationFrame(raf); audio.pause(); res(ok); };
       const tick = () => { if (segDone !== me) return; if (audio.currentTime >= segEnd || audio.ended) { me(true); return; } raf = requestAnimationFrame(tick); };
       const go = () => { if (segDone !== me) return; audio.playbackRate = rate || 1; audio.currentTime = a; audio.play().then(tick, () => me(false)); };
@@ -87,28 +88,10 @@
   }
   const stopSeg = () => { if (segDone) segDone(false); };
 
-  // ---------- micro : une phrase
-  const SRC = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-  let rec0 = null;
-  function hear(target, opts) {
-    return new Promise(res => {
-      if (!SRC) { res({ err: 'nosr' }); return; }
-      if (rec0) try { rec0.abort(); } catch (e) {}
-      const r = new SRC(); rec0 = r; r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
-      let t0 = 0, t1 = 0, alts = null, err = null;
-      r.onspeechstart = () => { t0 = performance.now(); };
-      r.onspeechend = () => { t1 = performance.now(); };
-      r.onresult = e => { alts = Array.from(e.results[0] || []).map(x => x.transcript); if (!t1) t1 = performance.now(); };
-      r.onerror = e => { err = e.error; };
-      r.onend = () => { if (rec0 === r) rec0 = null;
-        if (!alts) { res({ err: err || 'no-speech' }); return; }
-        let bestM = { score: -1 }, said = ''; alts.forEach(t => { const m = window.lcOral.match(target, t, true); if (m.score > bestM.score) { bestM = m; said = t; } });
-        res({ m: bestM, said, dur: t0 && t1 > t0 ? (t1 - t0) / 1000 : 0 }); };
-      try { r.start(); if (opts && opts.onstart) opts.onstart(); } catch (e) { res({ err: 'start' }); }
-    });
-  }
-  const stopHear = () => { if (rec0) try { rec0.stop(); } catch (e) {} };
-
+  // ---------- micro : écoute patiente (oral.js) — pauses permises ; le site juge quand l'élève a fini (ou « J'ai fini »)
+  const hear = (target, opts) => window.lcOral && window.lcOral.listenLong ? window.lcOral.listenLong(target, opts) : Promise.resolve({ err: 'nosr' });
+  const stopHear = () => { if (window.lcOral && window.lcOral.stopListen) window.lcOral.stopListen(); };
+  const liveBox = (box, msg) => t => { box.innerHTML = `<p class="meta sh-live">${t ? `🎙️ J’entends : « ${esc(t)} »` : msg}</p><button type="button" class="btn small" data-shfin="1">■ J’ai fini</button>`; };
   const ERR = { 'not-allowed': 'Le micro n’est pas autorisé : autorisez-le pour ce site dans votre navigateur.', 'service-not-allowed': 'La reconnaissance de la voix n’est pas autorisée sur cet appareil (sur iPhone : Réglages › Général › Clavier › Dictée).',
     'no-speech': 'Je n’ai rien entendu : parlez juste après le signal, un peu plus fort.', 'audio-capture': 'Aucun micro n’a été trouvé.', network: 'La reconnaissance de la voix a besoin d’Internet.', nosr: 'Votre navigateur ne sait pas reconnaître la voix.', start: 'Le micro n’a pas pu démarrer : réessayez.' };
   function rhythm(dur, model) {
@@ -139,8 +122,25 @@
       const ok = await playSeg(it.rec, j, rate); if (!ok || gen !== run) return null;
       await new Promise(r => setTimeout(r, 350)); if (gen !== run) return null;      // un temps de silence : le micro n'entend pas la fin de la voix
     }
-    box.innerHTML = '<p class="meta sh-live">🎙️ À vous : répétez la phrase.</p>';
-    const out = await hear(g.en); if (gen !== run) return null; return showRes(li, g, out, model);
+    const lv = liveBox(box, '🎙️ À vous : répétez la phrase. Prenez votre temps, je juge quand vous avez fini.'); lv('');
+    const out = await hear(g.en, { onlive: lv }); if (gen !== run) return null; return showRes(li, g, out, model);
+  }
+  // ---------- tout le paragraphe (ou tout le dialogue) : écouté en entier, puis lu d'un trait et corrigé d'un bloc
+  async function doWhole(art, it, gen) {
+    const box = art.querySelector('.sh-pres'), rate = document.querySelector('[data-shopt="slow"][aria-pressed="true"]') ? 0.8 : 1, full = it.seg.map(g => clean(g.en)).join(' ');
+    art.classList.add('sh-whole'); box.hidden = false; box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    box.innerHTML = `<p class="meta">🔊 Écoutez tout le ${it.kind === 'd' ? 'dialogue' : 'paragraphe'}…</p>`;
+    const ok = await playSeg(it.rec, 0, rate, true); if (!ok || gen !== run) return null;
+    await new Promise(r => setTimeout(r, 400)); if (gen !== run) return null;
+    const lv = liveBox(box, `🎙️ À vous : lisez tout le ${it.kind === 'd' ? 'dialogue' : 'paragraphe'} d’un trait. Respirez entre les phrases : je juge quand vous avez fini.`); lv('');
+    const out = await hear(full, { onlive: lv }); if (gen !== run) return null;
+    if (out.err) { box.innerHTML = `<p class="notice">${ERR[out.err] || 'La reconnaissance de la voix n’a pas fonctionné : réessayez.'}</p>`; return null; }
+    const pct = Math.round(out.m.score * 100), v = pct >= 99.9 ? ['ok', 'Parfait !'] : pct >= 80 ? ['ok', 'Très bien !'] : pct >= 50 ? ['mid', 'Presque : réécoutez les mots en rouge.'] : ['no', 'Recommencez, plus lentement.'];
+    box.innerHTML = `<p class="rp-say">${window.lcOral.colored(full, out.m.ok)}</p><p class="rp-v ${v[0]}"><b>${v[1]}</b> <span class="meta">· ${pct} %</span> ${rhythm(out.dur, it.rec.d / rate)}</p><p class="meta">J’ai entendu : « ${esc(out.said)} »</p>`;
+    state.shadow = state.shadow || {}; if (pct > (state.shadow[it.key] || 0)) { state.shadow[it.key] = pct; save('shadow'); }
+    const sum = art.querySelector('[data-sum]'); sum.innerHTML = `Texte entier lu d’un trait : <b>${pct} %</b>${pct >= 80 ? ' · réussi ✓' : ' · objectif : 80 %'}`;
+    const bb = art.querySelector('[data-best]'); if (bb && best(it.key)) bb.textContent = 'Meilleur score : ' + best(it.key) + ' %';
+    return pct;
   }
   function saveBest(it, art, pcts) {
     const got = pcts.filter(x => x != null); if (!got.length) return;
@@ -167,8 +167,10 @@
       if (p) { stopAll(); playSeg(it.rec, +p.dataset.shplay, document.querySelector('[data-shopt="slow"][aria-pressed="true"]') ? 0.8 : 1); return; }
       if (r || m) { stopAll(); const gen = run; const j = +(r || m).dataset[r ? 'shrep' : 'shsay']; const pct = await doSeg(art, it, j, r ? 'rep' : 'say', gen);
         art.querySelectorAll('.sh-seg')[j].classList.remove('sh-cur'); if (pct != null) { art._p = art._p || []; art._p[j] = pct; saveBest(it, art, art._p); } return; }
+      if (e.target.closest('[data-shfin]')) { stopHear(); return; }                                     // « J'ai fini » : le site juge maintenant
       if (all) {
         if (all.dataset.shall === 'stop') { stopAll(art); return; }
+        if (all.dataset.shall === 'para') { stopAll(); const gen = run, st = art.querySelector('[data-shall="stop"]'); st.hidden = false; await doWhole(art, it, gen); if (gen === run) st.hidden = true; return; }
         stopAll(); const gen = run, st = art.querySelector('[data-shall="stop"]'); st.hidden = false; art._p = [];
         for (let j = 0; j < it.seg.length; j++) { const pct = await doSeg(art, it, j, all.dataset.shall, gen); if (gen !== run) return; art._p[j] = pct; if (pct == null) break; await new Promise(z => setTimeout(z, 400)); }
         st.hidden = true; art.querySelectorAll('.sh-cur').forEach(x => x.classList.remove('sh-cur')); saveBest(it, art, art._p);
