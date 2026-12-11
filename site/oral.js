@@ -17,7 +17,9 @@
     [/\bi'm\b/g, 'i am'], [/'re\b/g, ' are'], [/'ve\b/g, ' have'], [/'ll\b/g, ' will'], [/'d\b/g, ' would'],
     [/\b(he|she|it|that|there|what|where|who|here|how|let)'s\b/g, (m, a) => a === 'let' ? 'let us' : a + ' is'], [/'s\b/g, '']];
   function words(t, loose) {
-    let s = String(t).toLowerCase().replace(/[’‘`´]/g, "'").replace(/[«»"“”]/g, ' ').replace(/(\d),(\d{3})/g, '$1$2');
+    let s = String(t).toLowerCase().replace(/[’‘`´]/g, "'").replace(/[«»"“”]/g, ' ').replace(/(\d),(\d{3})/g, '$1$2')
+      // heures : le micro écrit « 7:00 » pour « seven o'clock », « 7:30 » pour « seven thirty »
+      .replace(/\b(\d{1,2}):00\b(\s*(a\.?m\.?|p\.?m\.?))?/g, " $1 o'clock ").replace(/\b(\d{1,2}):(\d{2})\b/g, ' $1 $2 ').replace(/\bo'\s*clock\b/g, 'oclock');
     CONTR.forEach(([a, b]) => { s = s.replace(a, b); });
     s = s.replace(/\d+/g, d => ' ' + numWords(d) + ' ').replace(/-/g, ' ').replace(/[^a-z' ]+/g, ' ').replace(/'/g, '');
     // à l'oral, ce qui se prononce pareil compte pareil (« its » / « it’s », « gonna » / « going to »…)
@@ -25,11 +27,23 @@
     return s.split(/\s+/).filter(Boolean).map(w => w === 'ok' ? 'okay' : w === 'mr' ? 'mister' : w === 'mrs' ? 'missus' : w === 'dr' ? 'doctor' : w);
   }
   // mots de la phrase attendue retrouvés, dans l'ordre, dans ce qui a été dit ou écrit (plus longue sous-suite commune)
+  // noms propres (ivoiriens surtout : Gnagne, Yopougon…) : la reconnaissance anglaise ne les connaît pas et écrit autre chose
+  // (« Young ») ; à l'oral, ils comptent juste dès qu'un mot a été dit à leur place
+  const FUNC = new Set('a an the to of and or in on at by for with from is are was were be been am he she it i you we they me him her us them my your his its our their this that these those not no yes so but if do does did has have had will would can could'.split(' '));
+  function nameIdx(target) {
+    const out = new Set(), toks = String(target).split(/\s+/), names = typeof EN_NAMES !== 'undefined' ? EN_NAMES : {}; let k = 0, prevEnd = true;
+    toks.forEach(tok => { const n = words(tok).length, bare = tok.replace(/^[^\p{L}]+|[^\p{L}’'-]+$/gu, '');
+      const cap = /^\p{Lu}/u.test(bare) && !prevEnd && !/^(I|Mr|Mrs|Ms|Dr|Prof|St)$/.test(bare.replace(/\.$/, ''));
+      if (n && (cap || names[bare])) for (let q = 0; q < n; q++) out.add(k + q);
+      k += n; if (tok.trim()) prevEnd = /[.!?:]["”’)]*$/.test(tok); });
+    return out;
+  }
   function match(target, said, loose) {
     const a = words(target, loose), b = words(said, loose), n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
-    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const nm = loose ? nameIdx(target) : new Set(), eq = (i, j) => a[i] === b[j] || (nm.has(i) && b[j].length >= 2 && !FUNC.has(b[j]) && !a.includes(b[j]));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = eq(i, j) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
     const ok = new Array(n).fill(false); let i = 0, j = 0;
-    while (i < n && j < m) { if (a[i] === b[j]) { ok[i] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+    while (i < n && j < m) { if (eq(i, j) && L[i][j] === L[i + 1][j + 1] + 1) { ok[i] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
     return { ok, score: n ? ok.filter(Boolean).length / n : 0 };
   }
   // affichage : la phrase attendue, mot par mot (les mots de la phrase écrite, ponctuation comprise)

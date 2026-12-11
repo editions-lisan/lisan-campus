@@ -470,6 +470,46 @@ details.panel summary { cursor: pointer; }
 }
 
 .adm-card.revoked { opacity: .65; }
+/* ===== certificat signé : faits, cachet « en cours de validation », relevé de formation au verso, empreinte visuelle */
+.cert-wrap { display: grid; gap: 18px; }
+.cert-text { margin-top: 1.2cqw; }
+.cert-facts { list-style: none; margin: 1.3cqw 0 0; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 1cqw 3.2cqw; }
+.cert-facts li { display: flex; flex-direction: column; align-items: center; max-width: 17cqw; }
+.cert-facts b { font-family: var(--font-display); font-size: 2.6cqw; line-height: 1.1; color: var(--navy); }
+.cert.grand .cert-facts b { color: #6b4a12; }
+.cert-facts span { font-size: 1.05cqw; line-height: 1.3; color: #6b6150; }
+.cert-meta b, .cert-meta span { white-space: nowrap; }
+.cert-sign i { font-size: 1cqw; color: #0f6b5c; font-style: normal; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-top: .2cqw; }
+.cert-stamp { position: absolute !important; z-index: 5 !important; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-18deg); padding: .8cqw 2.4cqw; border: .35cqw solid rgba(176, 40, 40, .55); border-radius: 1cqw;
+  color: rgba(176, 40, 40, .55); font: 800 3.2cqw/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; pointer-events: none; }
+.cert-verso .cert-in { align-items: stretch; text-align: left; padding: 3cqw 4.4cqw 2.4cqw; }
+.cv-head { display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw; border-bottom: .15cqw solid var(--gold); padding-bottom: .8cqw; }
+.cv-head b { font-family: var(--font-display); font-size: 3cqw; color: var(--navy); }
+.cv-head span { font-size: 1.25cqw; color: #6b6150; }
+.cv-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 3cqw; margin-top: 1.6cqw; flex: 1; min-height: 0; }
+.cv-grid h3 { margin: 0 0 .7cqw; font-family: var(--font-display); font-size: 1.7cqw; color: var(--navy); }
+.cv-grid section + section { border-left: .1cqw solid #d8ccb0; padding-left: 3cqw; }
+.cv-grid dl { display: grid; grid-template-columns: auto 1fr; gap: .5cqw 1.4cqw; margin: 0 0 1.2cqw; font-size: 1.25cqw; line-height: 1.45; }
+.cv-grid dt { color: #6b6150; } .cv-grid dd { margin: 0; color: #1a2033; }
+.cv-t { width: 100%; border-collapse: collapse; font-size: 1.2cqw; } .cv-t th, .cv-t td { padding: .4cqw .6cqw; border-bottom: .08cqw solid #e2d7bd; text-align: left; } .cv-t th { color: #6b6150; font-weight: 700; background: none; border-bottom-color: #c8b98f; }
+.cv-scale { margin: .9cqw 0 0; font-size: 1cqw; color: #7d735f; }
+.cv-auth { display: flex; gap: 1.2cqw; align-items: center; margin-bottom: 1cqw; }
+.cert-fp { width: 8cqw; height: 8cqw; flex: none; }
+.cv-auth small { display: block; font-size: 1.05cqw; line-height: 1.4; color: #4a4a4a; margin-top: .3cqw; }
+.cv-st { font-size: 1.35cqw; } .cv-st.ok { color: #0f6b5c; } .cv-st.wait { color: #9a6a00; } .cv-st.bad { color: #a12a2a; } .cv-st.old { color: #1e2a5a; }
+.cv-qr { display: flex; align-items: center; gap: 1cqw; font-size: 1.05cqw; color: #6b6150; } .cv-qr svg { width: 7cqw; height: 7cqw; }
+.cv-legal { margin: 1cqw 0 0; font-size: .95cqw; line-height: 1.4; color: #7d735f; }
+.cg-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.cg-f { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.cg-f h3 { margin: 0; font-size: 17px; } .cg-f label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
+.cg-f input { padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; min-width: 0; }
+.cg-auto { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
+.bad-t { color: var(--bad); }
+@media print {
+  body.printing-cert .cert-wrap { display: block; }
+  body.printing-cert .cert { break-after: page; page-break-after: always; } body.printing-cert .cert:last-child { break-after: auto; page-break-after: auto; }
+  body.printing-cert .cert-page > .panel, body.printing-cert .tabbar, body.printing-cert #lp { display: none !important; }
+}
 
 /* ===== couleurs pleines : cartes, en-têtes et pages de cours dans la couleur de chaque matière
    --solid : la couleur de la matière (assombrie en mode sombre pour garder le texte blanc lisible)

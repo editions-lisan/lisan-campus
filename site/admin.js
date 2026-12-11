@@ -120,7 +120,7 @@ function loadAdmin() {
   AUTH().adminList().then(async list => { adminRun.list = list; adminRun.rulesOk = await AUTH().certRulesOk(); adminLive();
     adminRun.registry = null; try { adminRun.registry = await AUTH().adminRegistry(); } catch (e) {}
     adminRun.msgs = []; if (AUTH().adminMessages) { try { adminRun.msgs = await AUTH().adminMessages(); } catch (e) {} }
-    adminRun.prons = []; if (AUTH().adminPron) { try { adminRun.prons = await AUTH().adminPron(); } catch (e) {} } adminRun.lex = {}; if (AUTH().adminLexGet) { try { adminRun.lex = await AUTH().adminLexGet(); } catch (e) {} } await svAutoMark(); await felicLoad(); adminRun.acces = {}; adminRun.accesOk = false; if (AUTH().adminAcces) { try { adminRun.acces = await AUTH().adminAcces(); adminRun.accesOk = true; } catch (e) {} } adminRun.loading = false; setAdminCached(true); drawAdmin(); if (typeof renderDrawer === 'function') renderDrawer(); })
+    adminRun.prons = []; if (AUTH().adminPron) { try { adminRun.prons = await AUTH().adminPron(); } catch (e) {} } adminRun.lex = {}; if (AUTH().adminLexGet) { try { adminRun.lex = await AUTH().adminLexGet(); } catch (e) {} } await svAutoMark(); adminRun.dem = []; adminRun.regDocs = []; if (AUTH().adminDemandes) { try { adminRun.dem = await AUTH().adminDemandes(); } catch (e) {} try { adminRun.regDocs = await AUTH().adminCertDocs(); } catch (e) {} } await cgAuto(); await felicLoad(); adminRun.acces = {}; adminRun.accesOk = false; if (AUTH().adminAcces) { try { adminRun.acces = await AUTH().adminAcces(); adminRun.accesOk = true; } catch (e) {} } adminRun.loading = false; setAdminCached(true); drawAdmin(); if (typeof renderDrawer === 'function') renderDrawer(); })
     .catch(e => { adminRun.loading = false; adminRun.list = null;
       adminRun.err = e && /permission/.test(e.code || e.message || '') ? 'denied' : 'network'; if (adminRun.err === 'denied') setAdminCached(false); drawAdmin(); });
 }
@@ -148,27 +148,42 @@ service cloud.firestore {
       allow create, update: if isOwner(uid) && validUser();
       allow delete: if isOwner(uid);
     }
-    // Registre des certificats : chacun peut vérifier un certificat par son numéro
+    // Registre des certificats : chacun peut vérifier un certificat par son numéro ; seule l'administration y inscrit un certificat,
+    // après vérification de la progression et signature numérique ; le titulaire peut retirer le sien (suppression du compte)
     match /certificats/{num} {
       allow get: if true;
       allow list: if isAdmin();
-      // un certificat est écrit une seule fois, à la date du serveur, par un élève inscrit à l'espace ; il ne peut plus être modifié
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin() || (request.auth != null && (resource.data.get('uid', '') == request.auth.uid
+        || (exists(/databases/$(database)/documents/certproprio/$(num)) && get(/databases/$(database)/documents/certproprio/$(num)).data.uid == request.auth.uid)));
+    }
+    // propriétaire d'un certificat signé (lu seulement par les règles ci-dessus et par l'administration)
+    match /certproprio/{num} {
+      allow read, write: if isAdmin();
+    }
+    // Demandes de certificat : l'élève inscrit envoie la sienne (une par parcours ou espace), l'administration la vérifie et la signe
+    match /demandes/{num} {
       allow create: if request.auth != null
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.num == num
         && num.matches('LCC-[0-9]{4}-[A-Z0-9]{8}')
         && request.resource.data.type in ['parcours', 'espace']
-        && request.resource.data.keys().hasOnly(['num', 'uid', 'key', 'type', 'titre', 'espace', 'spaceId', 'subjectId', 'lecons', 'quiz', 'civilite', 'nom', 'prenom', 'date', 'v'])
+        && request.resource.data.keys().hasOnly(['num', 'uid', 'key', 'type', 'titre', 'espace', 'spaceId', 'subjectId', 'civilite', 'nom', 'prenom', 'date'])
         && request.resource.data.date == request.time
         && request.resource.data.nom is string && request.resource.data.nom.size() <= 80
         && request.resource.data.prenom is string && request.resource.data.prenom.size() <= 80
         && request.resource.data.titre is string && request.resource.data.titre.size() <= 120
         && request.resource.data.espace is string && request.resource.data.espace.size() <= 120
-        && request.resource.data.lecons is int && request.resource.data.lecons > 0 && request.resource.data.lecons <= 2000
-        && (request.resource.data.quiz == null || (request.resource.data.quiz is int && request.resource.data.quiz >= 70 && request.resource.data.quiz <= 100))
         && request.resource.data.spaceId in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.spaces;
+      allow get: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow list: if isAdmin();
       allow update: if false;
       allow delete: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+    }
+    // Clé publique de vérification des certificats : lue par tous, publiée par l'administration
+    match /cles/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
     // Messages du formulaire de contact : chacun peut écrire, seul l'administrateur lit
     match /messages/{id} {
@@ -243,7 +258,7 @@ service cloud.firestore {
     }
     // repère de version des règles (vérifié par la page d'administration)
     match /regles/{v} {
-      allow get: if v == 'v10';
+      allow get: if v == 'v11';
     }
   }
 }`;
@@ -278,7 +293,7 @@ function drawAdmin() {
   const tabs = `<div class="chips adm-tabs" role="group" aria-label="Rubrique"><button type="button" class="chip" data-admin-tab="ins" aria-pressed="${R.tab === 'ins'}">👥 Inscrits (${new Set(all.map(r => r.u.uid)).size})</button>
     <button type="button" class="chip" data-admin-tab="prog" aria-pressed="${R.tab === 'prog'}">📈 Progression</button>
     <button type="button" class="chip" data-admin-tab="acc" aria-pressed="${R.tab === 'acc'}">👤 Comptes (${list.length})</button>
-    <button type="button" class="chip" data-admin-tab="cert" aria-pressed="${R.tab === 'cert'}">🎓 Certificats (${certs.length})</button>
+    <button type="button" class="chip" data-admin-tab="cert" aria-pressed="${R.tab === 'cert'}">🎓 Certificats (${(R.regDocs || []).length || certs.length})${(R.dem || []).length ? ` · ${(R.dem || []).length} à signer` : ''}</button>
     <button type="button" class="chip" data-admin-tab="felic" aria-pressed="${R.tab === 'felic'}">🎉 Félicitations${felic.filter(r => !r.sent).length ? ` (${felic.filter(r => !r.sent).length} à envoyer)` : ''}</button>
     <button type="button" class="chip" data-admin-tab="maj" aria-pressed="${R.tab === 'maj'}">📬 Mises à jour${majTodo ? ` (${majTodo} à envoyer)` : ''}</button>
     <button type="button" class="chip" data-admin-tab="avis" aria-pressed="${R.tab === 'avis'}">⭐ Avis (${avis.length})</button>
@@ -286,15 +301,15 @@ function drawAdmin() {
     <button type="button" class="chip" data-admin-tab="msg" aria-pressed="${R.tab === 'msg'}">✉️ Messages (${(R.msgs || []).length})</button>
     <button type="button" class="chip" data-admin-tab="pron" aria-pressed="${R.tab === 'pron'}">🎙️ Suggestions vocales${svTodo(R.prons).length ? ` (${svTodo(R.prons).length} à écouter)` : ''}</button></div>`;
   const head = `<span class="eyebrow">Éditions Lisân</span><h1>Administration</h1>
-    ${R.rulesOk === true ? '' : `<div class="notice bad-n">${R.rulesOk === false ? 'Les règles Firebase doivent être mises à jour (certificats, parcours ouverts à un élève, livrets du maître, classement de la semaine, félicitations, mises à jour envoyées, suggestions vocales, lexique de prononciation, remerciements et espace de révision personnel)' : 'Impossible de vérifier les règles Firebase pour le moment (connexion) : par précaution, republiez-les'} : copiez-les et publiez-les dans la console Firebase.</div>${rulesBox(A, { title: 'Mettre à jour les règles', open: true })}`}
+    ${R.rulesOk === true ? '' : `<div class="notice bad-n">${R.rulesOk === false ? 'Les règles Firebase doivent être mises à jour (certificats, parcours ouverts à un élève, livrets du maître, classement de la semaine, félicitations, mises à jour envoyées, suggestions vocales, lexique de prononciation, remerciements, espace de révision personnel, demandes et signature des certificats)' : 'Impossible de vérifier les règles Firebase pour le moment (connexion) : par précaution, republiez-les'} : copiez-les et publiez-les dans la console Firebase.</div>${rulesBox(A, { title: 'Mettre à jour les règles', open: true })}`}
     <div class="stats">${stat(list.length, 'comptes créés')}${stat(all.length, 'inscriptions')}${stat(fresh, 'nouvelles (7 jours)')}${stat(noIns, 'comptes sans inscription')}${stat(today, 'connectés aujourd’hui')}${stat(active, 'actifs (7 jours)')}
       ${stat(certs.length, 'certificats délivrés')}${stat(avis.length ? (avis.reduce((a, r) => a + r.x.note, 0) / avis.length).toFixed(1).replace('.', ',') + ' ★' : '—', avis.length + ' avis')}${stat(suggs.length, 'suggestions')}
       </div><p class="adm-spc">${SPACES.map(sp => `<span class="tag">${sp.icon} ${esc(sp.title)} : <b>${count(sp.id)}</b></span>`).join(' ')}</p>${tabs}
     <p class="meta adm-live" id="adm-live" aria-live="polite">${adminLiveLine()}</p>
     <div class="actions"><button type="button" class="btn small" data-admin="xlsx">⬇ Télécharger en Excel</button>${R.tab === 'sugg' ? '<button type="button" class="btn ghost small" data-admin="sugdoc">⬇ Document des suggestions</button>' : ''}${R.tab === 'ins' ? '<button type="button" class="btn ghost small" data-admin="csv">⬇ CSV</button>' : ''}
       <button type="button" class="btn ghost small" data-admin="reload">↻ Actualiser</button></div>
-    ${R.rulesOk === true ? rulesBox(A, { title: '🔐 Règles Firebase : à jour (version v10) — les copier pour les republier' }) : ''}`;
-  if (R.tab === 'cert') { box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite">${certs.length} certificat${certs.length > 1 ? 's' : ''} délivré${certs.length > 1 ? 's' : ''}.</p><div class="adm-list">${certCards(certs)}</div>`; return; }
+    ${R.rulesOk === true ? rulesBox(A, { title: '🔐 Règles Firebase : à jour (version v11) — les copier pour les republier' }) : ''}`;
+  if (R.tab === 'cert') { box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite"></p>${cgKeyPanel()}${cgDemPanel()}${cgOldPanel()}<h2>Certificats délivrés</h2><div class="adm-list">${certCards(certs)}</div>`; cgKeyStatus(); return; }
   if (R.tab === 'pron') { const ps = svSort(R.prons || []), nv = ps.filter(x => x.etat === 'valide').length;
     box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite">${ps.length} suggestion${ps.length > 1 ? 's' : ''} vocale${ps.length > 1 ? 's' : ''} : d’abord celles à écouter, puis celles validées, puis les corrigées.</p>
       <section class="panel"><h2>Comment ça marche</h2><ol><li>Écoutez la suggestion.</li><li><b>Prononciation</b> : écrivez comment le mot doit se dire, puis « Appliquer tout de suite » : la voix du téléphone de tous les élèves le dit ainsi dès leur prochaine visite.</li><li><b>Erreur, passage pas clair, idée</b> : écrivez la correction à faire, puis « Valider pour correction ».</li><li>Touchez « Préparer pour Claude » et joignez le fichier à Claude : il corrige les leçons, refait les enregistrements et publie. À la version suivante, les suggestions sont marquées corrigées ici, l’enregistrement est effacé et l’élève reçoit un remerciement sur le site.</li></ol>
@@ -501,12 +516,110 @@ function adminSuggs() { const out = []; (adminRun.list || []).forEach(u => (u.su
 const who = u => { const i = u.info || {}; return `${civ(i)} ${String(i.nom || '').toUpperCase()} ${prenomFmt(i.prenom || u.name)}`.trim(); };
 function certCards(rows) {
   if (!rows.length) return '<p class="meta">Aucun certificat délivré pour le moment.</p>';
-  return rows.map(({ u, c }) => { const revoked = adminRun.registry && !adminRun.registry.has(c.num);
-    return `<article class="adm-card c-${(space(c.spaceId) || { color: 'a' }).color}${revoked ? ' revoked' : ''}"><div class="adm-top"><b>${esc(who(u))}</b><span class="tag">${revoked ? '✗ Annulé' : c.type === 'espace' ? '🏅 Grand certificat' : '🎓 Parcours'}</span></div>
+  const reg = {}; (adminRun.regDocs || []).forEach(x => { reg[x.num] = x; });
+  return rows.map(({ u, c }) => { const wait = c.etat === 'demande' && !reg[c.num], revoked = !wait && adminRun.registry && !adminRun.registry.has(c.num) && !reg[c.num], signed = reg[c.num] && reg[c.num].sig;
+    return `<article class="adm-card c-${(space(c.spaceId) || { color: 'a' }).color}${revoked ? ' revoked' : ''}"><div class="adm-top"><b>${esc(who(u))}</b><span class="tag">${wait ? '⏳ En attente de signature' : revoked ? '✗ Annulé' : (signed ? '🔐 ' : '') + (c.type === 'espace' ? '' : '')}${wait || revoked ? '' : c.type === 'espace' ? '🏅 Grand certificat' : '🎓 Parcours'}</span></div>
     <small>N° ${esc(c.num)} · délivré le ${dateFr(c.date)}</small><p>${esc(c.titre)}${c.type === 'parcours' ? ' · ' + esc(c.espace) : ''} · ${Number(c.lecons) || 0} leçons${c.quiz !== null && c.quiz !== undefined ? ' · quiz ' + Number(c.quiz) + ' %' : ''}</p>
     <div class="actions" id="rv-${esc(c.num)}"><a class="btn ghost small" href="#verifier-${esc(c.num)}">Voir le certificat</a>${waLink(u.info) ? `<a class="btn ghost small" href="${waLink(u.info)}" target="_blank" rel="noopener">Féliciter sur WhatsApp</a>` : ''}
       ${revoked || !adminRun.registry ? '' : `<button type="button" class="linkbtn small-l" data-revoke="${esc(c.num)}">Annuler ce certificat</button>`}</div></article>`; }).join('');
 }
+// ---------- certificats signés : clé de signature, demandes à vérifier, anciens certificats (signature.js, certificats.js)
+const cgUser = uid => (adminRun.list || []).find(u => u.uid === uid);
+const cgName = u => { const i = u.info || {}; if (i.prenom) return { civilite: i.civilite || '', prenom: prenomFmt(i.prenom), nom: String(i.nom || '').toUpperCase() };
+  const n = splitName(u.name || ''); return { civilite: '', prenom: prenomFmt(n.prenom), nom: n.nom }; };
+// vérification d'une demande (ou d'un ancien certificat) à partir de la progression réelle du compte ; rien n'est repris de la demande
+// sauf le parcours demandé : leçons, scores (meilleur score), volume et mention sont recalculés ici
+function cgCheck(d, legacy) {
+  const u = cgUser(d.uid), [t, id] = String(d.key || '').split(':'), kind = t === 'p' ? 'parcours' : 'espace', why = [], warn = [];
+  if (!u) return { ok: false, why: ['compte introuvable'], warn };
+  if (!legacy && d.num !== numFor(u.uid, d.key, String(d.num).slice(4, 8))) why.push('numéro de certificat incohérent');
+  const c = certCompute(kind, id, u.prog || {}); why.push(...(c.why || []));
+  if (c.spaceId && !(u.spaces || {})[c.spaceId]) why.push('non inscrit à l’espace');
+  if (c.slow) warn.push(`temps d’étude incomplet sur ${c.slow} leçon${c.slow > 1 ? 's' : ''}`);
+  const rec = Object.assign({ v: CERT_V, num: d.num, key: d.key, type: kind, titre: c.titre, espace: c.espace, spaceId: c.spaceId, subjectId: c.subjectId || null,
+    lecons: c.lecons, quiz: c.quiz, notes: c.notes || [], minutes: c.minutes, mention: c.mention, jour: legacy && d.date ? String(d.date).slice(0, 10) : new Date().toISOString().slice(0, 10) }, cgName(u));
+  return { ok: !why.length, why, warn, rec, u };
+}
+async function cgSign(d, force, legacy) {
+  const k = window.lcSign && lcSign.ready ? await lcSign.load() : null; if (!k) throw new Error('Aucune clé de signature sur cet appareil.');
+  const ch = cgCheck(d, legacy); if (!ch.ok && !force) throw new Error(ch.why.join(' ; '));
+  const rec = Object.assign({}, ch.rec, { uidh: (await sha(ch.u.uid)).slice(0, 16) }), sg = await lcSign.sign(certPayload(rec));
+  rec.sig = sg.sig; rec.kid = sg.kid; rec._uid = ch.u.uid;
+  await AUTH().adminSignCert(rec);
+  adminRun.dem = (adminRun.dem || []).filter(x => x.num !== d.num); delete rec._uid;
+  adminRun.regDocs = (adminRun.regDocs || []).filter(x => x.num !== d.num).concat([Object.assign({}, rec, { date: new Date().toISOString() })]);
+  if (adminRun.registry) adminRun.registry.add(d.num);
+  return rec;
+}
+const cgAutoOn = () => store.get('autosign', true);
+async function cgAuto() {                                 // signature automatique des demandes conformes, à l'ouverture de l'administration
+  if (!cgAutoOn() || !(window.lcSign && lcSign.ready)) return; let k = null; try { k = await lcSign.load(); } catch (e) {} if (!k) return;
+  let n = 0; for (const d of (adminRun.dem || []).slice()) { const ch = cgCheck(d); if (ch.ok && !ch.warn.length) { try { await cgSign(d); n++; } catch (e) {} } }
+  adminRun.cgAutoN = n;
+}
+function cgKeyPanel() { return `<section class="panel cg-key" id="cg-key"><h2>🔐 Signature numérique</h2><p class="meta">Chargement…</p></section>`; }
+async function cgKeyStatus() {
+  const box = document.getElementById('cg-key'); if (!box) return;
+  if (!(window.lcSign && lcSign.ready)) { box.innerHTML = '<h2>🔐 Signature numérique</h2><p class="notice bad-n">Ce navigateur ne sait pas signer (WebCrypto absent). Utilisez Chrome ou Safari à jour.</p>'; return; }
+  const k = await lcSign.load(), pub = await AUTH().certKey().catch(() => null), auto = cgAutoOn();
+  if (k) { const pubOk = pub && pub.kid === k.kid;
+    box.innerHTML = `<h2>🔐 Signature numérique</h2><p><b>Clé active sur cet appareil</b> · empreinte <code>${esc(k.kid)}</code>${k.at ? ' · installée le ' + dateFr(k.at) : ''}.</p>
+      ${pubOk ? '<p class="meta">Clé publique publiée : les certificats signés sont vérifiables par tous.</p>' : '<p class="notice">La clé publique n’est pas encore publiée : <button type="button" class="btn small" data-cg-pub="1">Publier la clé publique</button></p>'}
+      ${typeof CERT_KEYS !== 'undefined' && CERT_KEYS.length ? (CERT_KEYS.some(x => x.kid === k.kid) ? '<p class="meta">✓ Clé fixée dans le code du site (protection maximale).</p>' : '<p class="notice bad-n">Cette clé n’est pas celle fixée dans le code du site : ses signatures seront refusées.</p>') : '<p class="meta">Pour une protection maximale, touchez « Copier la clé publique » et envoyez-la à Claude : elle sera fixée dans le code du site.</p>'}
+      <label class="cg-auto"><input type="checkbox" data-cg-auto="1"${auto ? ' checked' : ''}> Signer automatiquement, à l’ouverture de l’administration, les demandes dont toutes les vérifications sont réussies</label>
+      <div class="actions"><button type="button" class="btn ghost small" data-cg-copy="1">Copier la clé publique</button></div>${adminRun.cgAutoN ? `<p class="meta">✓ ${adminRun.cgAutoN} certificat${adminRun.cgAutoN > 1 ? 's' : ''} signé${adminRun.cgAutoN > 1 ? 's' : ''} automatiquement à l’ouverture.</p>` : ''}`;
+    box._k = k; return; }
+  box.innerHTML = `<h2>🔐 Signature numérique</h2>
+    <p>Les certificats sont désormais signés par la clé des Éditions Lisân. Elle est créée ici, sur cet appareil, et n’en sort jamais en clair.${pub ? ` Une clé est déjà publiée (empreinte <code>${esc(pub.kid)}</code>) : installez-la depuis son fichier de sauvegarde.` : ''}</p>
+    <div class="cg-forms"><form class="cg-f" data-cg-create="1"><h3>Créer la clé</h3><label>Phrase secrète (12 caractères au moins)<input type="password" name="p1" autocomplete="new-password" minlength="12" required></label>
+      <label>La même, encore une fois<input type="password" name="p2" autocomplete="new-password" minlength="12" required></label>
+      <p class="meta">Un fichier de sauvegarde chiffré est téléchargé : gardez-le en lieu sûr (clé USB, Drive) avec la phrase secrète, à part. Sans eux, une clé perdue ne se retrouve pas.</p>
+      <button type="submit" class="btn small">Créer la clé et la sauvegarde</button></form>
+    <form class="cg-f" data-cg-restore="1"><h3>Installer depuis une sauvegarde</h3><label>Fichier de sauvegarde<input type="file" name="f" accept="application/json,.json" required></label>
+      <label>Phrase secrète<input type="password" name="p" autocomplete="current-password" required></label><button type="submit" class="btn small ghost">Installer la clé</button></form></div>`;
+}
+function cgDemPanel() {
+  const ds = (adminRun.dem || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  if (!ds.length) return '<section class="panel"><h2>Demandes à signer</h2><p class="meta">Aucune demande en attente.</p></section>';
+  const chk = ds.map(d => ({ d, ch: cgCheck(d) })), good = chk.filter(x => x.ch.ok && !x.ch.warn.length).length;
+  return `<section class="panel"><h2>Demandes à signer (${ds.length})</h2><p class="meta">Chaque demande est vérifiée sur la progression réelle du compte : toutes les leçons terminées, temps d’étude, meilleur score de chaque évaluation (au moins ${CERT_QUIZ} %), inscription à l’espace, numéro. Les résultats inscrits sur le certificat sont recalculés ici.</p>
+    ${good ? `<div class="actions"><button type="button" class="btn" data-cg-signall="1">Signer les ${good} demande${good > 1 ? 's' : ''} conforme${good > 1 ? 's' : ''}</button></div>` : ''}
+    <div class="adm-list">${chk.map(({ d, ch }) => `<article class="adm-card ${ch.ok ? (ch.warn.length ? 'c-f' : 'c-g') : 'c-e'}"><div class="adm-top"><b>${esc(ch.rec ? certName(ch.rec) : d.prenom + ' ' + d.nom)}</b><span class="tag">${ch.ok ? (ch.warn.length ? '⚠ à regarder' : '✓ conforme') : '✗ non conforme'}</span></div>
+      <small>N° ${esc(d.num)} · demandé le ${dateFr(d.date)}</small><p>${esc(ch.rec ? ch.rec.titre : d.titre)}${ch.rec ? ` · ${ch.rec.lecons} leçons${ch.rec.quiz !== null ? ' · ' + ch.rec.quiz + ' %' : ''}${ch.rec.mention ? ' · ' + esc(ch.rec.mention) : ''}` : ''}</p>
+      ${ch.why.length ? `<p class="meta bad-t">✗ ${ch.why.map(esc).join(' · ')}</p>` : ''}${ch.warn.length ? `<p class="meta">⚠ ${ch.warn.map(esc).join(' · ')}</p>` : ''}
+      <div class="actions"><button type="button" class="btn small${ch.ok ? '' : ' ghost'}" data-cg-sign="${esc(d.num)}"${ch.ok ? '' : ' data-force="1"'}>${ch.ok ? 'Signer et délivrer' : 'Signer malgré tout'}</button><button type="button" class="linkbtn small-l" data-cg-refuse="${esc(d.num)}">Refuser la demande</button></div></article>`).join('')}</div></section>`;
+}
+function cgOldPanel() {
+  const old = (adminRun.regDocs || []).filter(x => !x.sig && x.uid); if (!old.length) return '';
+  const good = old.filter(x => cgCheck(x, true).ok).length;
+  return `<section class="panel"><h2>Anciens certificats (${old.length})</h2><p class="meta">Inscrits au registre avant la signature numérique : ils restent valables (« inscrit au registre »). Une fois vérifiés sur la progression du compte, ils peuvent être signés à leur tour, avec leur date d’origine.</p>
+    ${good ? `<div class="actions"><button type="button" class="btn ghost" data-cg-old="1">Vérifier et signer les ${good} ancien${good > 1 ? 's' : ''} certificat${good > 1 ? 's' : ''} conforme${good > 1 ? 's' : ''}</button></div>` : '<p class="meta">Aucun n’est conforme pour le moment (progression incomplète sur le compte).</p>'}</section>`;
+}
+document.addEventListener('submit', async e => {
+  const cf = e.target.closest('[data-cg-create]'), rf = e.target.closest('[data-cg-restore]'); if (!cf && !rf) return; e.preventDefault();
+  const msg = document.getElementById('admin-msg'), b = e.target.querySelector('button[type=submit]'); b.disabled = true;
+  try { let k;
+    if (cf) { if (cf.p1.value !== cf.p2.value) throw new Error('Les deux phrases secrètes ne sont pas identiques.'); k = await lcSign.create(cf.p1.value); }
+    else { const f = rf.f.files[0]; if (!f) throw new Error('Choisissez le fichier de sauvegarde.'); k = await lcSign.restore(await f.text(), rf.p.value); }
+    const pub = await AUTH().certKey().catch(() => null); if (!pub || cf) await AUTH().adminSetCertKey(k);
+    if (msg) msg.textContent = cf ? `Clé créée (empreinte ${k.kid}) et publiée ; la sauvegarde chiffrée est téléchargée.` : `Clé installée (empreinte ${k.kid}).`;
+    await cgAuto(); drawAdmin();
+  } catch (er) { b.disabled = false; if (msg) msg.textContent = er.message || 'Échec.'; }
+});
+document.addEventListener('change', e => { const a = e.target.closest('[data-cg-auto]'); if (a) store.set('autosign', a.checked); });
+document.addEventListener('click', async e => {
+  const t = e.target, msg = () => document.getElementById('admin-msg'), say = x => { const m = msg(); if (m) m.textContent = x; };
+  const sg = t.closest('[data-cg-sign]'), all = t.closest('[data-cg-signall]'), rf = t.closest('[data-cg-refuse]'), old = t.closest('[data-cg-old]'), cp = t.closest('[data-cg-copy]'), pb = t.closest('[data-cg-pub]');
+  if (!sg && !all && !rf && !old && !cp && !pb) return; e.preventDefault();
+  try {
+    if (cp) { const k = await lcSign.load(); const txt = JSON.stringify({ kid: k.kid, jwk: k.jwk }); await navigator.clipboard.writeText(txt).catch(() => {}); say('Clé publique copiée : ' + txt); return; }
+    if (pb) { const k = await lcSign.load(); await AUTH().adminSetCertKey(k); say('Clé publique publiée.'); cgKeyStatus(); return; }
+    if (rf) { if (!confirm('Refuser et supprimer cette demande de certificat ?')) return; await AUTH().adminRefuseCert(rf.dataset.cgRefuse); adminRun.dem = (adminRun.dem || []).filter(x => x.num !== rf.dataset.cgRefuse); drawAdmin(); return; }
+    if (sg) { sg.disabled = true; const d = (adminRun.dem || []).find(x => x.num === sg.dataset.cgSign); await cgSign(d, !!sg.dataset.force); drawAdmin(); say('Certificat ' + d.num + ' signé et inscrit au registre.'); return; }
+    if (all) { all.disabled = true; let n = 0; for (const d of (adminRun.dem || []).slice()) { const ch = cgCheck(d); if (ch.ok && !ch.warn.length) { await cgSign(d); n++; } } drawAdmin(); say(`${n} certificat${n > 1 ? 's' : ''} signé${n > 1 ? 's' : ''}.`); return; }
+    if (old) { old.disabled = true; let n = 0; for (const d of (adminRun.regDocs || []).filter(x => !x.sig && x.uid)) { if (cgCheck(d, true).ok) { await cgSign(d, false, true); n++; } } drawAdmin(); say(`${n} ancien${n > 1 ? 's' : ''} certificat${n > 1 ? 's' : ''} signé${n > 1 ? 's' : ''}.`); return; }
+  } catch (er) { say(er.message || 'Échec de l’opération.'); [sg, all, old].forEach(b => { if (b) b.disabled = false; }); }
+});
 // ---------- suggestions vocales (prononce.js) : états — nouvelle, valide (lexique appliqué ou correction à faire), corrigee (version publiée), fait (sans suite)
 const SV_CAT = { pron: '🗣️ Prononciation', erreur: '⚠️ Erreur', flou: '🤔 Pas clair', idee: '💡 Idée' };
 const svTodo = ps => (ps || []).filter(x => !x.fait && !x.etat);

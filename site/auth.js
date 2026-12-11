@@ -106,20 +106,34 @@
     adminRevoke: num => within(fb.firestore().collection('certificats').doc(num).delete()),
     certs: () => Object.values((me() && profile && profile.certs) || {}).sort((a, b) => String(b.date).localeCompare(String(a.date))),
     certFor: key => Object.values((me() && profile && profile.certs) || {}).find(c => c.key === key) || null,
-    async issueCert(c) {                                 // certificat : registre public (vérification) + copie dans la fiche de l'élève
+    // demande de certificat (règles v11) : l'élève ne peut plus écrire au registre ; il envoie une demande (demandes/{num}),
+    // que l'administration vérifie (progression réelle du compte), signe numériquement et inscrit au registre (certificats/{num})
+    async requestCert(c) {
       if (!user) throw Object.assign(new Error('non connecté'), { code: 'unauthenticated' });
-      let h = 5381; for (const ch of user.uid + '|' + c.key) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
-      let h2 = 52711; for (const ch of c.key + '|' + user.uid) h2 = ((h2 * 31) ^ ch.charCodeAt(0)) >>> 0;
-      const num = `LCC-${new Date().getFullYear()}-${(h.toString(36) + h2.toString(36)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8).padEnd(8, '0')}`;
-      const db = fb.firestore(), ref = db.collection('certificats').doc(num);
-      const old = await ref.get();
-      if (old.exists) { const o = old.data(); const out = Object.assign({}, o, { date: iso(o.date) }); profile.certs = profile.certs || {}; profile.certs[num] = out; cache.set('profile', profile); return out; }
-      const rec = Object.assign({}, c, { num, uid: user.uid, date: fb.firestore.FieldValue.serverTimestamp(), v: 1 });
-      const batch = db.batch(); batch.set(ref, rec); batch.set(doc(), { certificats: { [num]: rec } }, { merge: true });
+      const num = numFor(user.uid, c.key), db = fb.firestore();
+      try { const reg = await db.collection('certificats').doc(num).get(); if (reg.exists) { const o = reg.data(), out = Object.assign({}, o, { date: iso(o.date), etat: 'signe' }); profile.certs = profile.certs || {}; profile.certs[num] = out; cache.set('profile', profile); return out; } } catch (e) {}
+      const rec = { num, uid: user.uid, key: c.key, type: c.type, titre: c.titre, espace: c.espace, spaceId: c.spaceId, subjectId: c.subjectId || null,
+        civilite: c.civilite || '', prenom: String(c.prenom || '').slice(0, 80), nom: String(c.nom || '').slice(0, 80), date: fb.firestore.FieldValue.serverTimestamp() };
+      const mineRec = Object.assign({}, rec, { lecons: c.lecons, quiz: c.quiz, etat: 'demande' }); delete mineRec.uid;
+      const batch = db.batch(); batch.set(db.collection('demandes').doc(num), rec); batch.set(doc(), { certificats: { [num]: mineRec } }, { merge: true });
       await within(batch.commit(), 15000);
-      const out = Object.assign({}, rec, { date: new Date().toISOString() });
+      const out = Object.assign({}, mineRec, { date: new Date().toISOString() });
       profile.certs = profile.certs || {}; profile.certs[num] = out; cache.set('profile', profile); return out;
     },
+    certMark(num, etat) { if (!user || !profile || !profile.certs || !profile.certs[num]) return; profile.certs[num].etat = etat; cache.set('profile', profile);
+      doc().set({ certificats: { [num]: { etat } } }, { merge: true }).catch(() => {}); },
+    // clé publique de vérification publiée par l'administration (cles/certificats, lue par tous)
+    async certKey() { const d = await fb.firestore().collection('cles').doc('certificats').get(); return d.exists ? d.data() : null; },
+    adminSetCertKey: k => fb.firestore().collection('cles').doc('certificats').set({ kid: k.kid, jwk: k.jwk, maj: fb.firestore.FieldValue.serverTimestamp() }),
+    async adminDemandes() { const snap = await fb.firestore().collection('demandes').get({ source: 'server' }); return snap.docs.map(d => Object.assign({ id: d.id }, d.data(), { date: iso(d.data().date) })); },
+    async adminCertDocs() { const snap = await fb.firestore().collection('certificats').get({ source: 'server' }); return snap.docs.map(d => Object.assign({ id: d.id }, d.data(), { date: iso(d.data().date) })); },
+    adminSignCert(rec) {                                 // inscrit au registre le certificat signé et retire la demande
+      const db = fb.firestore(), b = db.batch(), uid = rec._uid; rec = Object.assign({}, rec); delete rec._uid;
+      b.set(db.collection('certificats').doc(rec.num), Object.assign({}, rec, { date: fb.firestore.FieldValue.serverTimestamp() }));
+      if (uid) b.set(db.collection('certproprio').doc(rec.num), { uid });   // propriétaire, lu seulement par les règles (suppression du compte)
+      b.delete(db.collection('demandes').doc(rec.num)); return within(b.commit(), 15000);
+    },
+    adminRefuseCert: num => fb.firestore().collection('demandes').doc(num).delete(),
     async getCert(num) {                                 // vérification publique d'un certificat
       if (!/^LCC-\d{4}-[A-Z0-9]{8}$/.test(num)) return null;
       const snap = await fb.firestore().collection('certificats').doc(num).get({ source: 'server' });
@@ -131,7 +145,7 @@
       catch (e) { if (/permission/.test((e && (e.code || e.message)) || '')) return false; throw e; }
     },
     async certRulesOk() {                                // les règles Firestore autorisent-elles déjà les certificats ?
-      try { await fb.firestore().collection('regles').doc('v10').get({ source: 'server' }); return true; }
+      try { await fb.firestore().collection('regles').doc('v11').get({ source: 'server' }); return true; }
       catch (e) { return /permission/.test((e && (e.code || e.message)) || '') ? false : null; }   // null : vérification impossible (réseau)
     },
     // classement de la semaine (collection classement/{uid}) : lu par les élèves connectés, écrit par chacun pour sa ligne
@@ -243,7 +257,7 @@
     },
     async deleteAccount() {                              // efface la fiche, les inscriptions et la progression, puis le compte
       if (!user) return;
-      for (const num of Object.keys((profile && profile.certs) || {})) { try { await within(fb.firestore().collection('certificats').doc(num).delete()); } catch (e) {} }
+      for (const num of Object.keys((profile && profile.certs) || {})) { try { await within(fb.firestore().collection('certificats').doc(num).delete()); } catch (e) {} try { await within(fb.firestore().collection('demandes').doc(num).delete()); } catch (e) {} }
       await within(doc().delete());
       try { await user.delete(); }
       catch (e) {

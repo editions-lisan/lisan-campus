@@ -23,14 +23,74 @@ const myCerts = A => (A && A.user() && A.certs ? A.certs() : []);
 const myCertFor = (A, k) => (A && A.user() && A.certFor ? A.certFor(k) : null);
 const singleSpace = sp => SUBJECTS.filter(s => spaceOf(s) === sp.id).length === 1;
 
-function certData(kind, obj) {                           // contenu d'un certificat à délivrer
+// ---------- signature numérique (ECDSA P-256) : clés publiques de confiance
+// CERT_KEYS : clés publiques fixées dans le code ({ kid, jwk }) ; tant qu'il est vide, la clé publiée par l'administration
+// (Firestore cles/certificats) fait foi. Une fois fixée ici, seule une clé de cette liste est acceptée par #verifier.
+const CERT_KEYS = [];
+const CERT_V = 2;                                        // certificats signés ; v1 (ou sans v) : inscrits au registre avant la signature
+// numéro du certificat : tiré du compte et du parcours (le même pour toujours), recalculé par l'administration avant de signer
+function numFor(uid, key, year) {
+  let h = 5381; for (const ch of uid + '|' + key) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+  let h2 = 52711; for (const ch of key + '|' + uid) h2 = ((h2 * 31) ^ ch.charCodeAt(0)) >>> 0;
+  return `LCC-${year || new Date().getFullYear()}-${(h.toString(36) + h2.toString(36)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8).padEnd(8, '0')}`;
+}
+const mentionFor = q => q === null || q === undefined ? '' : q >= 95 ? 'Excellent' : q >= 90 ? 'Très bien' : q >= 85 ? 'Bien' : q >= 80 ? 'Assez bien' : 'Passable';
+const bestOf = (quiz, id) => { const e = quiz[EVAL_KEY(id)], o = quiz[id]; const v = [e, o >= LEGACY_QUIZ ? o : undefined].filter(x => typeof x === 'number'); return v.length ? Math.max(...v) : undefined; };
+const dureeFr = min => { const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h${m ? ' ' + String(m).padStart(2, '0') : ''}` : `${m} min`; };
+// Contenu d'un certificat, calculé à partir de la progression réelle (celle de l'élève, ou celle de son compte lue par
+// l'administration au moment de signer) : leçons, meilleur score de chaque évaluation, volume de formation, mention.
+// Le meilleur score est toujours celui retenu : un sans-faute donne 100 %, jamais moins.
+function certCompute(kind, id, prog) {
+  const P = { done: prog.done || {}, quiz: prog.quiz || {}, time: prog.time || {} }, why = [];
+  const ss = kind === 'parcours' ? [subj(id)].filter(Boolean) : SUBJECTS.filter(s => spaceOf(s) === id);
+  if (!ss.length) return { ok: false, why: ['parcours inconnu'] };
+  const sp = space(spaceOf(ss[0])), notes = []; let lecons = 0, minutes = 0, slow = 0;
+  ss.forEach(s => { const miss = s.lessons.filter(l => !P.done[s.id + '/' + l.id]).length;
+    lecons += s.lessons.length; minutes += Math.round(s.lessons.reduce((a, l) => a + needFor(l), 0) / 60);
+    slow += s.lessons.filter(l => (P.time[s.id + '/' + l.id] || 0) < needFor(l) - 3).length;
+    if (miss) why.push(`${s.title} : ${miss} leçon${miss > 1 ? 's' : ''} non terminée${miss > 1 ? 's' : ''}`);
+    if (s.quiz && s.quiz.length) { const q = bestOf(P.quiz, s.id); notes.push([s.title, q === undefined ? null : q]);
+      if (q === undefined || (q < CERT_QUIZ && !(P.quiz[s.id] >= LEGACY_QUIZ))) why.push(`${s.title} : évaluation ${q === undefined ? 'pas encore passée' : 'à ' + q + ' % (seuil ' + CERT_QUIZ + ' %)'}`); } });
+  const qs = notes.map(n => n[1]).filter(x => typeof x === 'number'), quiz = qs.length ? Math.round(qs.reduce((a, b) => a + b, 0) / qs.length) : null;
+  const one = kind === 'espace' && ss.length === 1;
+  return { ok: !why.length, why, slow, type: kind, titre: kind === 'parcours' || one ? ss[0].title : sp.title, espace: sp.title, spaceId: sp.id, subjectId: kind === 'parcours' || one ? ss[0].id : null,
+    lecons, minutes, quiz, notes: kind === 'espace' && !one ? notes : [], mention: mentionFor(kind === 'parcours' || one ? (notes[0] ? notes[0][1] : null) : quiz) };
+}
+function certData(kind, obj) {                           // demande de certificat envoyée par l'élève (l'administration recalcule tout avant de signer)
   const A = AUTH(), i = A.info() || {}, u = A.user();
   const name = i.prenom ? { civilite: i.civilite || '', prenom: prenomFmt(i.prenom), nom: String(i.nom || '').toUpperCase() } : (() => { const n = splitName(u.displayName); return { civilite: '', prenom: prenomFmt(n.prenom), nom: n.nom }; })();
-  if (kind === 'parcours') { const s = obj, st = parcoursStatus(s), sp = space(spaceOf(s));
-    return Object.assign({ key: 'p:' + s.id, type: 'parcours', titre: s.title, espace: sp.title, spaceId: sp.id, subjectId: s.id, lecons: st.p.n, quiz: st.needQuiz ? st.q : null }, name); }
-  const sp = obj, st = spaceStatus(sp), qs = st.ss.filter(s => s.quiz && s.quiz.length).map(s => quizBest(s) || 0);
-  return Object.assign({ key: 'e:' + sp.id, type: 'espace', titre: sp.title, espace: sp.title, spaceId: sp.id, subjectId: null,
-    lecons: st.ss.reduce((a, s) => a + s.lessons.length, 0), quiz: qs.length ? Math.round(qs.reduce((a, b) => a + b, 0) / qs.length) : null }, name);
+  const id = kind === 'parcours' ? obj.id : obj.id, c = certCompute(kind, id, state);
+  return Object.assign({ key: (kind === 'parcours' ? 'p:' : 'e:') + id, type: kind, titre: c.titre, espace: c.espace, spaceId: c.spaceId, subjectId: c.subjectId || null, lecons: c.lecons, quiz: c.quiz }, name);
+}
+// ---------- vérification : texte signé, empreintes, clés
+const certPayload = c => JSON.stringify(['LCC2', c.num, c.type, c.titre, c.espace, c.spaceId, c.subjectId || '', c.civilite || '', c.prenom, c.nom,
+  Number(c.lecons) || 0, c.quiz === null || c.quiz === undefined ? '' : Number(c.quiz), (c.notes || []).map(n => [n[0], n[1]]), Number(c.minutes) || 0, c.mention || '', c.jour, c.uidh || '']);
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+const unb64u = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(String(s).length / 4) * 4, '=')), ch => ch.charCodeAt(0));
+let certKeysP = null;
+function certKeys() {                                    // clés publiques de confiance (fixées dans le code, sinon publiées par l'administration)
+  if (certKeysP) return certKeysP;
+  const imp = list => Promise.all(list.filter(k => k && k.jwk).map(k => crypto.subtle.importKey('jwk', k.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']).then(key => ({ kid: k.kid, key })).catch(() => null))).then(r => r.filter(Boolean));
+  certKeysP = (CERT_KEYS.length ? imp(CERT_KEYS) : (AUTH() && AUTH().certKey ? AUTH().certKey().then(k => imp(k ? [k] : [])) : Promise.resolve([]))).catch(() => { certKeysP = null; return []; });
+  return certKeysP;
+}
+// état d'un certificat du registre : ok (signature valide), faux (document modifié), ancien (inscrit avant la signature), cle (clé inconnue)
+async function certVerify(c) {
+  if (!c) return { st: 'absent' };
+  if (!c.sig) return { st: c.v >= CERT_V ? 'faux' : 'ancien', ctrl: certCode(c) };
+  if (!(window.crypto && crypto.subtle)) return { st: 'cle' };
+  const ctrl = (await sha(c.sig)).slice(0, 16).match(/.{4}/g).join('-');
+  const keys = await certKeys(), k = keys.find(x => x.kid === c.kid); if (!k) return { st: 'cle', ctrl };
+  let ok = false; try { ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k.key, unb64u(c.sig), new TextEncoder().encode(certPayload(c))); } catch (e) {}
+  return { st: ok ? 'ok' : 'faux', ctrl };
+}
+// empreinte visuelle : une rosace unique, tirée du code de contrôle (deux certificats n'ont jamais la même)
+function certPrint(ctrl) {
+  const hx = String(ctrl || '0').replace(/[^0-9A-F]/g, '').padEnd(16, '0'), d = i => parseInt(hx[i % hx.length], 16);
+  const cols = ['#1e2a5a', '#b8892b', '#0f6b5c', '#7a1f35'], n = 8 + (d(0) % 5) * 2; let g = '';
+  for (let r = 0; r < 4; r++) { const R = 30 - r * 6.5, w = 3 + d(r + 3) / 3, off = d(r + 7) * 7;
+    for (let k = 0; k < n; k++) g += `<ellipse cx="40" cy="${40 - R / 2}" rx="${(w / 2).toFixed(1)}" ry="${(R / 2).toFixed(1)}" transform="rotate(${(360 / n * k + off).toFixed(1)} 40 40)" fill="none" stroke="${cols[(r + d(r)) % 4]}" stroke-width=".7" opacity=".85"/>`; }
+  return `<svg class="cert-fp" viewBox="0 0 80 80" role="img" aria-label="Empreinte visuelle du certificat">${g}<circle cx="40" cy="40" r="3.2" fill="${cols[d(15) % 4]}"/></svg>`;
 }
 
 // ---------- bandeaux sur la page d'un parcours et d'un espace
@@ -39,7 +99,7 @@ function certPanelSubject(s) {
   const sp = space(spaceOf(s));
   if (singleSpace(sp)) return certPanelSpace(sp);
   const st = parcoursStatus(s), mine = myCertFor(A, 'p:' + s.id);
-  if (mine) return `<div class="cert-panel ok"><span class="cp-ic" aria-hidden="true">🎓</span><div><b>Votre certificat de réussite est prêt.</b><small>N° ${esc(mine.num)} · délivré le ${dateFr(mine.date)}</small>${avisLine('p:' + s.id)}</div><a class="btn small" href="#certificat-${mine.num}">Voir mon certificat</a></div>`;
+  if (mine) return `<div class="cert-panel ok"><span class="cp-ic" aria-hidden="true">🎓</span><div><b>${mine.etat === 'demande' ? 'Votre certificat est en cours de validation.' : 'Votre certificat de réussite est prêt.'}</b><small>N° ${esc(mine.num)} · ${mine.etat === 'demande' ? 'demandé' : 'délivré'} le ${dateFr(mine.date)}</small>${avisLine('p:' + s.id)}</div><a class="btn small" href="#certificat-${mine.num}">Voir mon certificat</a></div>`;
   if (st.ok) return `<div class="cert-panel ok"><span class="cp-ic" aria-hidden="true">🎓</span><div><b>Félicitations ! Vous avez terminé ce parcours.</b><small>Votre certificat de réussite vous attend.${avisAsk('p:' + s.id)}</small>${avisLine('p:' + s.id)}</div>${issueBtn('parcours', s.id, sp)}</div>`;
   return `<div class="cert-panel"><span class="cp-ic" aria-hidden="true">🎓</span><div><b>Certificat de réussite</b><ul class="cp-list">
     <li class="${st.p.d === st.p.n ? 'ok' : ''}">Terminer les ${st.p.n} leçons <span>(${st.p.d} / ${st.p.n})</span></li>
@@ -49,7 +109,7 @@ function certPanelSpace(sp) {
   const A = AUTH(); if (!A) return '';
   const st = spaceStatus(sp), mine = myCertFor(A, 'e:' + sp.id), one = singleSpace(sp);
   const title = one ? 'Certificat de réussite' : 'Grand certificat de l’espace';
-  if (mine) return `<div class="cert-panel ok gold"><span class="cp-ic" aria-hidden="true">🏅</span><div><b>Votre ${title.toLowerCase()} est prêt.</b><small>N° ${esc(mine.num)} · délivré le ${dateFr(mine.date)}</small>${avisLine('e:' + sp.id)}</div><a class="btn small" href="#certificat-${mine.num}">Voir mon certificat</a></div>`;
+  if (mine) return `<div class="cert-panel ok gold"><span class="cp-ic" aria-hidden="true">🏅</span><div><b>${mine.etat === 'demande' ? 'Votre ' + title.toLowerCase() + ' est en cours de validation.' : 'Votre ' + title.toLowerCase() + ' est prêt.'}</b><small>N° ${esc(mine.num)} · ${mine.etat === 'demande' ? 'demandé' : 'délivré'} le ${dateFr(mine.date)}</small>${avisLine('e:' + sp.id)}</div><a class="btn small" href="#certificat-${mine.num}">Voir mon certificat</a></div>`;
   if (st.ok) return `<div class="cert-panel ok gold"><span class="cp-ic" aria-hidden="true">🏅</span><div><b>Bravo ! Vous avez terminé ${one ? 'ce parcours' : 'toutes les leçons de cet espace'}.</b><small>Votre ${title.toLowerCase()} vous attend.${avisAsk('e:' + sp.id)}</small>${avisLine('e:' + sp.id)}</div>${issueBtn('espace', sp.id, sp)}</div>`;
   if (one) { const s = st.ss[0], ps = st.st[0];
     return `<div class="cert-panel"><span class="cp-ic" aria-hidden="true">🎓</span><div><b>${title}</b><ul class="cp-list">
@@ -122,73 +182,118 @@ function sticker(id, year, grand) {
   <text x="100" y="135" text-anchor="middle" font-size="10" letter-spacing="1.5" fill="#f5d48a" font-family="Atkinson Hyperlegible, sans-serif">${esc(year)}</text>
   <path d="${d}Z" fill="url(#${id}-s)" opacity=".9" pointer-events="none"/></svg>`;
 }
-const gq = t => `« ${esc(t)} »`;   // espaces insécables à l'intérieur des guillemets
-function certHTML(c) {
-  const name = `${c.civilite === 'Madame' ? 'Madame ' : c.civilite === 'Monsieur' ? 'Monsieur ' : ''}${prenomFmt(c.prenom)} ${String(c.nom || '').toUpperCase()}`.trim();
-  const what = c.type === 'espace'
-    ? (SUBJECTS.filter(s => spaceOf(s) === c.spaceId).length === 1 ? `a suivi avec succès le parcours ${gq(c.titre)}` : `a terminé avec succès l’ensemble des parcours de l’espace ${gq(c.espace)}`)
+const gq = t => `« ${esc(t)} »`;   // espaces insécables à l'intérieur des guillemets
+const certName = c => `${c.civilite === 'Madame' ? 'Madame ' : c.civilite === 'Monsieur' ? 'Monsieur ' : ''}${prenomFmt(c.prenom)} ${String(c.nom || '').toUpperCase()}`.trim();
+const VS_LABEL = { ok: ['ok', '✓ Signature numérique valide'], ancien: ['old', 'Inscrit au registre (avant la signature numérique)'], attente: ['wait', 'En cours de validation'], faux: ['bad', '✗ Document modifié : signature invalide'], cle: ['old', 'Signature à vérifier en ligne'] };
+// le certificat : recto (l'attestation) et verso (relevé de formation) ; vs = état de vérification { st, ctrl }
+function certHTML(c, vs) {
+  vs = vs || { st: 'attente' };
+  const name = certName(c), one = SUBJECTS.filter(s => spaceOf(s) === c.spaceId).length === 1;
+  const grand = c.type === 'espace' && !one, signed = vs.st === 'ok', pending = vs.st === 'attente';
+  const what = c.type === 'espace' ? (one ? `a suivi avec succès le parcours ${gq(c.titre)}` : `a suivi avec succès l’ensemble des parcours de l’espace ${gq(c.espace)}`)
     : `a suivi avec succès le parcours ${gq(c.titre)} de l’espace ${gq(c.espace)}`;
-  const grand = c.type === 'espace' && SUBJECTS.filter(s => spaceOf(s) === c.spaceId).length > 1;
-  const id = 'k' + String(c.num || 'x').replace(/[^A-Za-z0-9]/g, ''), code = certCode(c), year = String(c.date || '').slice(0, 4) || String(new Date().getFullYear());
-  const micro = `LISÂN CAMPUS · CERTIFICAT N° ${c.num} · ${name.toUpperCase()} · CODE ${code} · `.repeat(14);
-  return `<div class="cert-wrap"><article class="cert${c.type === 'espace' ? ' grand' : ''}" id="cert" aria-label="Certificat ${esc(c.num)}">
+  const id = 'k' + String(c.num || 'x').replace(/[^A-Za-z0-9]/g, ''), year = String(c.jour || c.date || '').slice(0, 4) || String(new Date().getFullYear());
+  const ctrl = vs.ctrl || certCode(c), mention = c.mention || mentionFor(c.quiz), mins = Number(c.minutes) || 0;
+  const micro = `LISÂN CAMPUS · CERTIFICAT N° ${c.num} · ${name.toUpperCase()} · CONTRÔLE ${ctrl} · `.repeat(14);
+  const res = c.quiz !== null && c.quiz !== undefined ? (grand ? `moyenne des évaluations : ${Number(c.quiz)} %` : `évaluation finale : ${Number(c.quiz)} %`) : '';
+  const issued = c.jour || c.date;
+  const recto = `<article class="cert${grand ? ' grand' : ''}${pending ? ' pending' : ''}" id="cert" aria-label="Certificat ${esc(c.num)}">
     <div class="cert-in">
       <svg class="cert-guil" viewBox="0 0 1000 744" preserveAspectRatio="none" aria-hidden="true">${GUIL}</svg>
       <svg class="cert-micro" viewBox="0 0 1000 744" preserveAspectRatio="none" aria-hidden="true"><path id="${id}-m" d="M14 14H986V730H14Z" fill="none"/>
         <text font-size="6.2" letter-spacing=".4" font-family="Atkinson Hyperlegible, sans-serif"><textPath href="#${id}-m">${esc(micro)}</textPath></text></svg>
       <img class="cert-wm" src="logo.png" alt="">
       ${CORNER}${CORNER.replace('cert-corner', 'cert-corner tr')}${CORNER.replace('cert-corner', 'cert-corner bl')}${CORNER.replace('cert-corner', 'cert-corner br')}
-      <header class="cert-head"><img src="logo.png" alt="" width="96" height="96"><div><b>Éditions Lisân</b><span>Lisân Campus · la langue qui ouvre les portes</span></div></header>
+      ${pending ? '<div class="cert-stamp" aria-hidden="true">En cours de validation · non valable</div>' : ''}
+      <header class="cert-head"><img src="logo.png" alt="" width="96" height="96"><div><b>Éditions Lisân</b><span>Lisân Campus · formation en ligne · Abidjan, Côte d’Ivoire</span></div></header>
       <p class="cert-kicker">${grand ? 'Grand certificat' : 'Certificat de réussite'}</p>
       <p class="cert-ar ara" lang="ar" dir="rtl">${grand ? 'الشَّهَادَةُ الكُبْرَى' : 'شَهَادَةُ نَجَاحٍ'}</p>
-      <p class="cert-lead">Ce certificat atteste que</p>
+      <p class="cert-lead">Les Éditions Lisân attestent que</p>
       <h2 class="cert-name">${esc(name)}</h2>
-      <p class="cert-text">${what} sur Lisân Campus : ${Number(c.lecons) || 0} leçons terminées${c.quiz !== null && c.quiz !== undefined ? `, ${c.type === 'espace' ? 'évaluations réussies avec une moyenne de' : 'évaluation réussie avec'} ${Number(c.quiz)} %` : ''}.</p>
+      <p class="cert-text">${what} sur Lisân Campus.</p>
+      <ul class="cert-facts"><li><b>${Number(c.lecons) || 0}</b><span>leçons terminées, chacune validée par un exercice réussi sans faute</span></li>
+        ${res ? `<li><b>${Number(c.quiz)} %</b><span>${grand ? 'moyenne des évaluations finales' : 'à l’évaluation finale'}</span></li>` : ''}
+        ${mention ? `<li><b>${esc(mention)}</b><span>mention</span></li>` : ''}</ul>
       <svg class="cert-orn" viewBox="0 0 240 16" aria-hidden="true"><path d="M0 8H96M144 8H240" stroke="currentColor" stroke-width="1.2"/><path d="${STAR8(120, 8, 7.5)}" fill="currentColor"/><circle cx="104" cy="8" r="2.2" fill="currentColor"/><circle cx="136" cy="8" r="2.2" fill="currentColor"/></svg>
       <footer class="cert-foot">
-        <div class="cert-meta"><span>Délivré le</span><b>${dateFr(c.date)}</b><span>Certificat n°</span><b>${esc(c.num)}</b><span>Code d’authenticité</span><b class="cert-code">${code}</b></div>
+        <div class="cert-meta"><span>Fait à Abidjan, le</span><b>${issued ? dateFr(issued) : '—'}</b><span>Certificat n°</span><b>${esc(c.num)}</b><span>Code de contrôle</span><b class="cert-code">${esc(ctrl)}</b></div>
         <div class="cert-seal">${sticker(id, year, grand)}</div>
-        <div class="cert-sign"><b>Mouhamadou CISSEMA</b><span>Fondateur des Éditions Lisân</span></div>
+        <div class="cert-sign"><b>Mouhamadou CISSEMA</b><span>Fondateur des Éditions Lisân</span>${signed ? '<i>Signé numériquement</i>' : ''}</div>
         <div class="cert-qr">${qrSvg(verifUrl(c.num))}<span>Scannez pour vérifier</span></div>
       </footer>
-      <p class="cert-check">Authenticité vérifiable sur lisan-campus.pages.dev/#verifier : le numéro, le titulaire et le code d’authenticité doivent correspondre exactement.</p>
-    </div></article></div>`;
+      <p class="cert-check">Vérification : lisan-campus.pages.dev/#verifier — le numéro, le nom, les résultats et le code de contrôle doivent correspondre exactement.</p>
+    </div></article>`;
+  const rows = grand ? (c.notes || []).map(n => `<tr><td>${esc(n[0])}</td><td>${n[1] === null || n[1] === undefined ? '—' : Number(n[1]) + ' %'}</td><td>${esc(mentionFor(n[1]))}</td></tr>`).join('') : '';
+  const verso = `<article class="cert cert-verso${grand ? ' grand' : ''}${pending ? ' pending' : ''}" aria-label="Relevé de formation ${esc(c.num)}">
+    <div class="cert-in">
+      <svg class="cert-guil" viewBox="0 0 1000 744" preserveAspectRatio="none" aria-hidden="true">${GUIL}</svg>
+      ${pending ? '<div class="cert-stamp" aria-hidden="true">En cours de validation · non valable</div>' : ''}
+      <header class="cv-head"><b>Relevé de formation</b><span>Certificat n° ${esc(c.num)} · ${esc(name)}</span></header>
+      <div class="cv-grid">
+        <section><h3>La formation</h3><dl>
+          <dt>${c.type === 'espace' && !one ? 'Espace' : 'Parcours'}</dt><dd>${esc(c.type === 'espace' && !one ? c.espace : c.titre)}</dd>
+          ${c.type === 'parcours' ? `<dt>Espace</dt><dd>${esc(c.espace)}</dd>` : ''}
+          <dt>Leçons</dt><dd>${Number(c.lecons) || 0} leçons terminées${mins ? ` · durée d’écoute des leçons : ${dureeFr(mins)}` : ''}</dd>
+          <dt>Validation</dt><dd>chaque leçon : mini-exercice réussi sans faute et temps d’étude complet ; ${grand ? 'chaque parcours' : 'le parcours'} : évaluation finale de 20 questions tirées au sort, réussie à ${CERT_QUIZ} % au moins</dd>
+          ${res ? `<dt>Résultat</dt><dd>${esc(res)}${mention ? ` · mention ${esc(mention)}` : ''} (meilleur score obtenu)</dd>` : ''}
+          <dt>Délivré le</dt><dd>${issued ? dateFr(issued) : '—'}, à Abidjan</dd></dl>
+          ${rows ? `<h3>Résultats par parcours</h3><table class="cv-t"><thead><tr><th>Parcours</th><th>Évaluation</th><th>Mention</th></tr></thead><tbody>${rows}</tbody></table>` : ''}
+          <p class="cv-scale">Mentions : Excellent (95 % et plus), Très bien (90 %), Bien (85 %), Assez bien (80 %).</p></section>
+        <section class="cv-sec"><h3>Authenticité</h3>
+          <div class="cv-auth">${certPrint(ctrl)}<div><b class="cv-st ${VS_LABEL[vs.st] ? VS_LABEL[vs.st][0] : 'old'}">${esc((VS_LABEL[vs.st] || VS_LABEL.cle)[1])}</b>
+            <small>${signed ? `Ce certificat est signé par la clé des Éditions Lisân (ECDSA P-256, empreinte de la clé ${esc(c.kid || '')}). Le moindre changement d’une lettre, d’un chiffre ou d’une date rend la signature invalide.` : pending ? 'Ce certificat sera signé numériquement par les Éditions Lisân après vérification de la progression.' : 'Inscrit au registre public de Lisân Campus.'}</small></div></div>
+          <dl><dt>Code de contrôle</dt><dd class="cert-code">${esc(ctrl)}</dd><dt>Registre</dt><dd>lisan-campus.pages.dev/#verifier-${esc(c.num)}</dd></dl>
+          <div class="cv-qr">${qrSvg(verifUrl(c.num))}<span>Vérifier en ligne</span></div>
+          <p class="cv-legal">Certificat délivré par les Éditions Lisân (Lisân Campus), organisme privé de formation en ligne. Il atteste le suivi et la réussite d’un parcours de formation ; il ne constitue pas un diplôme d’État. Toute modification de ce document le rend invalide.</p></section>
+      </div></div></article>`;
+  return `<div class="cert-wrap">${recto}${verso}</div>`;
 }
 const certActions = c => `<div class="actions cert-actions"><button type="button" class="btn" data-cert-print="1">Imprimer ou enregistrer en PDF</button>
   <button type="button" class="btn ghost" data-cert-share="${esc(c.num)}">Partager le lien de vérification</button></div>
-  <p class="meta" id="cert-msg" aria-live="polite">Pour un fichier PDF : touchez « Imprimer », puis choisissez « Enregistrer au format PDF ».</p>`;
+  <p class="meta" id="cert-msg" aria-live="polite">Pour un fichier PDF : touchez « Imprimer », puis choisissez « Enregistrer au format PDF » (deux pages : le certificat et son relevé).</p>`;
+const vsBanner = (vs, c) => vs.st === 'ok' ? `<p class="notice ok verify-ok"><b>✓ Certificat authentique.</b> Signature numérique des Éditions Lisân valide : délivré le ${dateFr(c.jour || c.date)} à ${esc(certName(c))}. Code de contrôle <b class="cert-code">${esc(vs.ctrl)}</b>. Le document présenté doit porter exactement les mêmes informations et le même code.</p>`
+  : vs.st === 'ancien' ? `<p class="notice ok verify-ok"><b>✓ Certificat inscrit au registre.</b> Délivré le ${dateFr(c.date)} à ${esc(certName(c))}, avant la mise en place de la signature numérique. Code d’authenticité <b class="cert-code">${esc(vs.ctrl)}</b>.</p>`
+  : vs.st === 'faux' ? `<p class="notice bad-n"><b>✗ Certificat non authentique.</b> Les informations ne correspondent pas à la signature des Éditions Lisân : le document a été modifié.</p>`
+  : vs.st === 'cle' ? `<p class="notice bad-n"><b>La signature n’a pas pu être vérifiée</b> (clé de vérification indisponible). Réessayez avec une connexion internet.</p>` : '';
 
+// ---------- page d'un certificat : le registre fait foi ; tant que la demande n'est pas signée, aperçu marqué « en cours de validation »
 function viewCert(num) {
   const A = AUTH(); if (!A) return null;
-  const mine = myCerts(A).find(c => c.num === num);
-  const head = crumbs(['Mon compte', 'compte'], ['Mon certificat']);
-  if (mine) return `${head}<div class="cert-page"><h1>Mon certificat</h1>${certHTML(mine)}${certActions(mine)}</div>`;
-  return `${head}<div class="cert-page" id="cert-page"><p class="lead">Chargement du certificat…</p></div>`;
+  return `${crumbs(['Mon compte', 'compte'], ['Certificat'])}<div class="cert-page" id="cert-page"><p class="lead">Chargement du certificat…</p></div>`;
 }
 function bindCert(num) {
   const box = document.getElementById('cert-page'); if (!box) return;
-  AUTH().getCert(num).then(c => { box.innerHTML = c ? `<h1>Certificat</h1>${certHTML(c)}${certActions(c)}` : '<h1>Certificat introuvable</h1><p class="notice bad-n">Aucun certificat ne correspond à ce numéro.</p>'; })
-    .catch(() => { box.innerHTML = '<p class="notice bad-n">Le certificat n’a pas pu être chargé. Vérifiez votre connexion internet.</p>'; });
+  const A = AUTH(), mine = myCerts(A).find(c => c.num === num);
+  A.getCert(num).then(async c => {
+    if (c) { const vs = await certVerify(c); if (location.hash !== '#certificat-' + num) return;
+      box.innerHTML = `<h1>${mine ? 'Mon certificat' : 'Certificat'}</h1>${vsBanner(vs, c)}${certHTML(c, vs)}${certActions(c)}`;
+      if (mine && vs.st === 'ok' && mine.etat !== 'signe' && A.certMark) A.certMark(num, 'signe'); return; }
+    if (mine) { const p = Object.assign({}, mine, certCompute(mine.type, mine.subjectId || mine.spaceId, state), { num, jour: null });
+      box.innerHTML = `<h1>Mon certificat</h1><p class="notice"><b>⏳ Demande reçue : votre certificat est en cours de validation.</b> Les Éditions Lisân vérifient votre progression, puis signent numériquement le certificat. Il sera alors valable et vérifiable par tous à cette adresse. Voici son aperçu.</p>${certHTML(p, { st: 'attente' })}`; return; }
+    box.innerHTML = '<h1>Certificat introuvable</h1><p class="notice bad-n">Aucun certificat ne correspond à ce numéro.</p>';
+  }).catch(() => { box.innerHTML = '<p class="notice bad-n">Le certificat n’a pas pu être chargé. Vérifiez votre connexion internet.</p>'; });
 }
 
 // ---------- vérification publique
 function viewVerify(num) {
   const A = AUTH();
   return `${crumbs(['Vérifier un certificat'])}<div class="cert-page"><h1>Vérifier un certificat</h1>
-    <p class="lead">Chaque certificat de Lisân Campus porte un numéro et un code QR. Saisissez le numéro pour vérifier qu’il a bien été délivré par les Éditions Lisân.</p>
+    <p class="lead">Chaque certificat de Lisân Campus porte un numéro, un code de contrôle et un code QR. Saisissez le numéro : la page lit le registre des Éditions Lisân et vérifie la signature numérique du certificat.</p>
     <form class="form verify-form" id="verify-form"><label>Numéro du certificat<input name="num" value="${esc(num || '')}" placeholder="LCC-2026-XXXXXXXX" autocomplete="off" autocapitalize="characters" required></label>
       <div class="actions"><button type="submit" class="btn">Vérifier</button></div></form>
     <div id="verify-out" aria-live="polite">${A ? '' : '<p class="notice">La vérification n’est pas disponible sur cet aperçu : ouvrez lisan-campus.pages.dev.</p>'}</div>
-    <p class="meta">Chaque certificat est inscrit dans le registre de Lisân Campus au moment où il est délivré ; il ne peut plus être modifié ensuite. Il porte un numéro unique, un code d’authenticité, un code QR, un micro-texte au nom du titulaire et un fond de sécurité. Un certificat Lisân Campus atteste que son titulaire a terminé les leçons et réussi les évaluations du parcours sur le site. Ce n’est pas un diplôme d’État.</p></div>`;
+    <section class="panel"><h2>Comment le certificat est protégé</h2><ul>
+      <li><b>Signature numérique</b> : chaque certificat est signé par la clé des Éditions Lisân (ECDSA P-256). Cette page recalcule la signature à partir du nom, du parcours, des résultats et de la date : le moindre changement est détecté.</li>
+      <li><b>Registre</b> : seul un certificat vérifié et signé par l’administration entre au registre ; aucun élève ne peut y écrire.</li>
+      <li><b>Sur le papier</b> : code de contrôle et empreinte visuelle propres à chaque certificat, code QR, micro-texte au nom du titulaire, fond guilloché et sceau.</li></ul></section></div>`;
 }
 function bindVerify(num) {
   const f = document.getElementById('verify-form'), out = document.getElementById('verify-out'), A = AUTH();
   const check = n => { n = String(n || '').trim().toUpperCase().replace(/\s+/g, '');
     if (!A) return; if (!/^LCC-\d{4}-[A-Z0-9]{8}$/.test(n)) { out.innerHTML = '<p class="notice bad-n">Ce numéro n’a pas le bon format : il ressemble à LCC-2026-AB12CD34.</p>'; return; }
-    out.innerHTML = '<p class="meta">Vérification…</p>';
-    A.getCert(n).then(c => { out.innerHTML = c ? `<p class="notice ok verify-ok"><b>✓ Certificat authentique.</b> Il a été délivré par Lisân Campus le ${dateFr(c.date)} à ${esc(prenomFmt(c.prenom))} ${esc(String(c.nom || '').toUpperCase())}.
-        Code d’authenticité : <b class="cert-code">${certCode(c)}</b>. Le document présenté doit porter exactement le même nom, le même parcours, les mêmes résultats et le même code ; sinon, il a été modifié.</p>${certHTML(c)}`
-      : `<p class="notice bad-n"><b>✗ Aucun certificat ne porte le numéro ${esc(n)}.</b> Vérifiez le numéro, ou écrivez-nous depuis la page Contact.</p>`; })
+    out.innerHTML = '<p class="meta">Vérification de la signature…</p>';
+    A.getCert(n).then(async c => { if (!c) { out.innerHTML = `<p class="notice bad-n"><b>✗ Aucun certificat ne porte le numéro ${esc(n)}.</b> Vérifiez le numéro, ou écrivez-nous depuis la page Contact.</p>`; return; }
+      const vs = await certVerify(c); out.innerHTML = vsBanner(vs, c) + (vs.st === 'faux' ? '' : certHTML(c, vs)); })
       .catch(() => { out.innerHTML = '<p class="notice bad-n">La vérification n’a pas abouti. Vérifiez votre connexion internet et réessayez.</p>'; }); };
   f.addEventListener('submit', e => { e.preventDefault(); const n = f.elements.num.value.trim().toUpperCase(); history.replaceState(null, '', '#verifier-' + n); check(n); });
   if (num) check(num);
@@ -263,11 +368,11 @@ function bindAvis(key) {
         b.disabled = false; m.textContent = 'L’envoi n’a pas abouti. Vérifiez votre connexion internet et réessayez.'; });
   });
 }
-function issueCertFor(kind, obj, btn, msgEl) {           // délivre le certificat (registre public + fiche de l'élève), puis l'affiche
-  btn.disabled = true; btn.textContent = 'Délivrance du certificat…';
-  AUTH().issueCert(certData(kind, obj)).then(c => { location.hash = '#certificat-' + c.num; })
+function issueCertFor(kind, obj, btn, msgEl) {           // demande de certificat (vérifiée puis signée par l'administration), puis aperçu
+  btn.disabled = true; btn.textContent = 'Envoi de la demande…';
+  AUTH().requestCert(certData(kind, obj)).then(c => { location.hash = '#certificat-' + c.num; })
     .catch(err => { btn.disabled = false; btn.textContent = 'Obtenir mon certificat';
-      const msg = err && /permission/.test(err.code || err.message || '') ? 'La délivrance des certificats est en cours d’activation. Réessayez un peu plus tard.' : 'Le certificat n’a pas pu être délivré. Vérifiez votre connexion internet et réessayez.';
+      const msg = err && /permission/.test(err.code || err.message || '') ? 'La délivrance des certificats est en cours d’activation. Réessayez un peu plus tard.' : 'La demande n’a pas pu être envoyée. Vérifiez votre connexion internet et réessayez.';
       if (msgEl) msgEl.textContent = msg; else btn.insertAdjacentHTML('afterend', `<small class="err">${msg}</small>`); });
 }
 
@@ -306,7 +411,7 @@ function bindSuggest() {
 // ---------- Mon compte : mes certificats
 function certAccountPanel(A) {
   const cs = myCerts(A);
-  return `<section class="panel"><h2>Mes certificats</h2>${cs.length ? cs.map(c => `<div class="ins-row"><div><b>${c.type === 'espace' ? '🏅' : '🎓'} ${esc(c.titre)}</b><small>N° ${esc(c.num)} · délivré le ${dateFr(c.date)}</small></div>
+  return `<section class="panel"><h2>Mes certificats</h2>${cs.length ? cs.map(c => `<div class="ins-row"><div><b>${c.type === 'espace' ? '🏅' : '🎓'} ${esc(c.titre)}</b><small>N° ${esc(c.num)} · ${c.etat === 'demande' ? 'en cours de validation, demandé' : 'délivré'} le ${dateFr(c.date)}</small></div>
     <div class="actions"><a class="btn small" href="#certificat-${c.num}">Voir</a></div></div>`).join('')
     : `<p>Terminez toutes les leçons d’un parcours et réussissez son évaluation (au moins ${CERT_QUIZ} %) : votre certificat de réussite sera délivré ici. En terminant tout un espace, vous obtenez son grand certificat.</p>`}
     <p class="meta"><a href="#verifier">Vérifier un certificat</a></p></section>`;
