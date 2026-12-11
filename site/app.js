@@ -231,7 +231,7 @@ const frNorm = t => String(t)
   .replace(/\bn°\s*/g, 'numéro ').replace(/\s=\s/g, ' égale ').replace(/\s−\s/g, ' moins ').replace(/\s*→\s*/g, ', ');
 const pronLex = t => String(t).replace(/[^\s()«»"“”,.;:!?]+/g, w => { const m = w.match(ELIS), pre = m ? m[0] : '', x0 = w.slice(pre.length), lx = AR_LEX[lexKey(x0)];
   return lx ? pre + (/^['’‘ʿʾ]?\p{Lu}/u.test(x0) ? lx.charAt(0).toUpperCase() + lx.slice(1) : lx) : w; });
-const pronFr = t => frNorm(pronLex(String(t).replace(/\s+·\s+/g, ', '))).replace(/(\p{L})\s+([a-z]{1,2})-(?=\p{L})/gu, '$1$2 ').replace(/[^\s()«»"“”,.;:!?]+/g, pronWord);
+const pronFr = t => frNorm(pronLex(lexLive(t, 'fr').replace(/\s+·\s+/g, ', '))).replace(/(\p{L})\s+([a-z]{1,2})-(?=\p{L})/gu, '$1$2 ').replace(/[^\s()«»"“”,.;:!?]+/g, pronWord);
 // découpe en morceaux : [{ lang, text }] ; l'arabe entre [[...]] devient un morceau arabe (ou une formule transcrite)
 // ---------- voix anglaise : titres lus d'un seul trait avec le nom (Mr. Gnagne → « Mister Gnagne », sans pause après le point)
 // et noms ivoiriens, d'Afrique de l'Ouest ou français réécrits pour que la voix anglaise les dise comme en français
@@ -252,7 +252,28 @@ const EN_NAMES = {
   'Sylvie': 'Seelvee', 'Maître': 'Metruh', 'Gnangbo': 'Nyang-bo', 'Gban': 'Guh-bahn', 'Salimata': 'Sahleemahtah', 'Mamadou': 'Mahmahdoo', 'Aminata': 'Ahmeenahtah',
 };
 const EN_NAME_RE = new RegExp('(?<![\\p{L}])(' + Object.keys(EN_NAMES).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}])', 'gu');
-const enSay = t => EN_TITLES.reduce((x, [re, r]) => x.replace(re, r), String(t)).replace(EN_NAME_RE, m => EN_NAMES[m]);
+// ---------- lexique en ligne : prononciations validées par l'administrateur depuis les suggestions vocales des élèves (#admin,
+// onglet « Suggestions vocales ») ; document Firestore lexique/actif { en: { mot: dit }, fr: { mot: dit } }, lu au démarrage (auth.js,
+// copie lc.lexique sur l'appareil) et appliqué aussitôt à la voix du téléphone. Un enregistrement MP3 dont le texte contient un de ces
+// mots n'est plus joué (recFor) tant qu'il n'a pas été refait : la voix du téléphone, déjà corrigée, prend le relais.
+let LEXL = { en: null, fr: null, any: null, m: { en: {}, fr: {} } };
+const lexRe = keys => keys.length ? new RegExp('(?<![\\p{L}\\p{N}])(' + keys.sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\p{N}])', 'giu') : null;
+function setLexique(d) {
+  const m = { en: {}, fr: {} };
+  ['en', 'fr'].forEach(l => Object.entries((d && d[l]) || {}).forEach(([k, v]) => { k = String(k).trim(); v = String(v || '').trim(); if (k && v && k.length <= 60 && v.length <= 80) m[l][k.toLowerCase()] = v; }));
+  LEXL = { m, en: lexRe(Object.keys(m.en)), fr: lexRe(Object.keys(m.fr)), any: lexRe([...new Set(Object.keys(m.en).concat(Object.keys(m.fr)))]) };
+}
+// règles intégrées aux enregistrements (outils/suggestions/appliquer.js les ajoute ici, puis les retire du lexique en ligne)
+const LEX_FIXE = {
+  en: {},
+  fr: {},
+};
+const LEX_FIXE_RE = { en: lexRe(Object.keys(LEX_FIXE.en)), fr: lexRe(Object.keys(LEX_FIXE.fr)) };
+const lexFixe = (t, l) => { const m = {}; Object.entries(LEX_FIXE[l]).forEach(([k, v]) => { m[k.toLowerCase()] = v; }); return LEX_FIXE_RE[l] ? String(t).replace(LEX_FIXE_RE[l], w => m[w.toLowerCase()] || w) : String(t); };
+const lexLive = (t, l) => { t = lexFixe(t, l); return LEXL[l] ? t.replace(LEXL[l], w => LEXL.m[l][w.toLowerCase()] || w) : t; };
+const lexHit = t => !!(LEXL.any && (LEXL.any.lastIndex = 0, LEXL.any.test(String(t))));
+try { setLexique(JSON.parse(localStorage.getItem('lc.lexique') || 'null')); } catch (e) {}
+const enSay = t => EN_TITLES.reduce((x, [re, r]) => x.replace(re, r), lexLive(t, 'en')).replace(EN_NAME_RE, m => EN_NAMES[m]);
 function speechParts(text, lang) {
   if (lang === 'en') return [{ lang, text: enSay(text) }];
   if (lang !== 'fr') return [{ lang, text: lang === 'ar' ? arSpeak(text) : text }];
@@ -480,7 +501,8 @@ const AUD = { title: '', total: 0, rec: false, marks: null, long: false };
 // son empreinte (h) correspond au texte actuel de la leçon : une leçon modifiée n'est jamais lue avec un ancien son.
 const audioHash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
 const REC = (() => { const m = {}; Object.values(window.AUDIO || {}).forEach(x => { if (x && x.h) m[x.h] = x; }); return m; })();
-const recFor = text => REC[audioHash(String(text))] || null;
+// keep : le shadowing garde l'enregistrement (c'est le modèle à imiter), même si le lexique en ligne a changé un de ses mots
+const recFor = (text, keep) => (!keep && lexHit(text)) ? null : REC[audioHash(String(text))] || null;
 const recIdx = () => { const m = AUD.marks || [], t = player.currentTime; let k = 0; while (k + 1 < m.length && m[k + 1] <= t + 0.05) k++; return k; };
 function recSeek(i) { const m = AUD.marks || []; if (!m.length) return; i = Math.max(0, Math.min(m.length - 1, i)); recGo(m[i]); lpUpdate(); }
 // Aller à un moment de l'enregistrement. Si l'hébergeur ne permet pas de lire le fichier par morceaux (pas de requêtes
@@ -770,6 +792,19 @@ const words = (t, i0) => t.split(' ').filter(Boolean).map((w, k) => `<span class
 // tableau de bord de l'accueil : voir campus.js (campusTop, objectifs du jour, parcours)
 // mises à jour de Lisân Campus (cours, livres, fonctions du site) : envoyées par WhatsApp ou par e-mail à tous les inscrits ;
 // l'élève connecté en est informé une fois sur l'accueil et peut les refuser (maj = false), ici ou dans « Mes informations »
+// ---------- remerciement : une suggestion vocale de l'élève a été prise en compte (merci/{uid}, écrit par l'administration)
+// une lecture au plus par jour ; chaque remerciement n'est montré qu'une fois sur l'appareil (lc.merciVu)
+const MERCI_CAT = { pron: 'de prononciation', erreur: 'sur une erreur', flou: 'sur un passage pas clair', idee: '' };
+async function merciCheck() {
+  const A = AUTH(); if (!A || !A.user() || !A.merciGet) return;
+  const day = new Date().toISOString().slice(0, 10); if (store.get('merciJour', '') === day) return; store.set('merciJour', day);
+  const vu = store.get('merciVu', []), items = (await A.merciGet()).filter(x => x && x.id && !vu.includes(x.id)); if (!items.length) return;
+  const x = items[0], n = items.length, d = document.createElement('div'); d.className = 'merci-note'; d.setAttribute('role', 'status');
+  d.innerHTML = `<button type="button" class="pr-x" aria-label="Fermer">×</button><b>🙏 Merci pour votre suggestion !</b>
+    <p>${n > 1 ? `${n} de vos suggestions vocales ont été prises en compte, dont votre suggestion ${MERCI_CAT[x.cat] || ''}` : `Votre suggestion ${MERCI_CAT[x.cat] || ''}`}${x.sujet ? ` « ${esc(x.sujet)} »` : ''}${n > 1 ? '.' : ' a été prise en compte.'} Le site a été amélioré grâce à vous.</p>`;
+  d.querySelector('button').addEventListener('click', () => d.remove()); document.body.appendChild(d);
+  store.set('merciVu', vu.concat(items.map(i => i.id)).slice(-200)); setTimeout(() => { if (d.isConnected) d.remove(); }, 20000);
+}
 function newsAsk() {
   const A = AUTH(), i = A && A.user() && A.info && A.info();
   if (!i || i.majVu || i.maj === false) return '';
@@ -1215,7 +1250,7 @@ function viewLesson(found) {
         <button type="button" class="btn done-toggle" data-done="${key}" data-need="${needFor(l)}" aria-pressed="${d}">${d ? '✓ Leçon terminée' : 'Marquer comme terminée'}</button>
         <p class="meta done-msg" id="done-msg" aria-live="polite"></p>
         <button type="button" class="linkbtn sugg-link" data-suggest="${esc(s.title + ' · ' + l.title)}">💡 Suggérer une amélioration</button>
-        ${window.lcPron ? lcPron.button(s.title + ' · ' + l.title) : ''}
+        ${window.lcPron ? lcPron.voice(s.title + ' · ' + l.title, '', 'pron') : ''}
         <div class="actions">${prev ? `<a class="btn ghost small" href="#l-${s.id}.${prev.id}">← Précédente</a>` : ''}<a class="btn small${d ? '' : ' is-locked'}" data-next="1" href="${next ? `#l-${s.id}.${next.id}` : `#q-${s.id}`}">${next ? 'Suivante →' : 'Passer l’évaluation →'}</a></div>
       </div>
     </article>${side}</div>`;
@@ -1554,7 +1589,7 @@ const PAGES = {
       '**Si vous utilisez le micro** dans l’espace Anglais (exercices « Répéter » et « Jouer le dialogue ») : votre navigateur vous demande d’abord l’autorisation d’utiliser le micro. Ce que vous dites est transcrit par le **service de reconnaissance vocale de votre navigateur** (celui de Google pour Chrome, d’Apple pour Safari) ; le texte reconnu est comparé à la phrase attendue **sur votre appareil**. Lisân Campus ne reçoit, n’enregistre et ne conserve **ni votre voix, ni ce texte**. Les réponses écrites des dictées restent elles aussi sur votre appareil.',
       '**Si vous récitez au micro dans le Mouss-haf en couleurs** (bouton « Réciter ») : votre récitation est transcrite de la même façon par le service de reconnaissance vocale de votre navigateur, puis comparée au verset **sur votre appareil**. Votre rythme est estimé à partir du temps de parole que signale cette reconnaissance. Si vous choisissez de vous enregistrer pour vous réécouter (bouton « M’enregistrer »), l’enregistrement reste **en mémoire sur votre appareil, le temps de la page** : il n’est jamais envoyé ni conservé, et disparaît quand vous quittez la page. Seule la liste des versets récités sans faute est gardée, sur votre appareil.',
       '**Si vous faites du shadowing** (espaces Parler anglais et Anglais juridique) : la reconnaissance de la voix fonctionne comme pour les exercices « Répéter » ; seul votre meilleur score de chaque texte est gardé, avec votre progression.',
-      '**Si vous proposez une meilleure prononciation** (bouton « 🎙️ Proposer une meilleure prononciation », compte connecté) : votre enregistrement (30 secondes au plus), le mot ou le passage concerné, votre précision éventuelle, votre nom et la page d’où vous l’envoyez sont enregistrés dans notre base Firebase. Ils ne sont écoutés que par l’administration de Lisân Campus, pour corriger les voix du site, et sont supprimés une fois la suggestion traitée, ou à votre demande (page Contact).',
+      '**Si vous envoyez une suggestion vocale** (boutons « 🎙️ Dire ma suggestion » et « 🎙️ Proposer une meilleure prononciation », compte connecté) : votre enregistrement (une minute au plus), le genre de suggestion (prononciation, erreur, passage pas clair, idée), le mot ou le passage concerné, le passage sélectionné ou en cours d’écoute, votre précision éventuelle, votre nom et la page d’où vous l’envoyez sont enregistrés dans notre base Firebase. Ils ne sont écoutés et lus que par l’administration de Lisân Campus, pour corriger et améliorer le site. Une prononciation validée devient une règle de prononciation du site (le mot et la façon de le dire, sans votre nom ni votre voix). Une fois la suggestion prise en compte, l’enregistrement est effacé et un remerciement vous est adressé sur le site (le genre et le sujet de la suggestion sont gardés pour cela dans votre compte) ; vous pouvez aussi demander la suppression à tout moment (page Contact).',
       '**Si vous donnez votre avis** à la fin d’un parcours ou d’un espace : votre note (de 1 à 5 étoiles), vos impressions et vos suggestions d’amélioration, enregistrées avec votre fiche. Elles servent à améliorer les cours ; la note n’a aucune incidence sur le certificat.',
       '**Qui y a accès** : seuls les Éditions Lisân, administrateur du site, consultent les comptes, les fiches d’inscription et la progression enregistrée dans les comptes (leçons terminées, résultats aux évaluations, temps d’étude), pour gérer les inscriptions, suivre et encourager les élèves et les contacter au sujet de leurs cours.',
       '**Si vous nous écrivez** par le formulaire de contact : votre nom, votre adresse e-mail et votre message, uniquement pour vous répondre.'] },
@@ -2144,7 +2179,7 @@ if (LA && LA.ready) {
   // on ne la redessine à la réponse de Google que si l'élève n'est pas celui que l'on croyait
   if (!LA.likely || LA.user()) boot();
   const sameUser = () => (LA.user() ? LA.user().uid : null) === bootUid;
-  LA.ready.then(() => { if (!booted) boot(); else if (!sameUser() || /^#(admin|certificat-|profil|inscription-)/.test(location.hash)) route(); if (typeof probeAdmin === 'function') probeAdmin(); }, boot);
+  LA.ready.then(() => { if (!booted) boot(); else if (!sameUser() || /^#(admin|certificat-|profil|inscription-)/.test(location.hash)) route(); if (typeof probeAdmin === 'function') probeAdmin(); setTimeout(merciCheck, 4000); }, boot);
   setTimeout(boot, 7000);
 } else boot();
 

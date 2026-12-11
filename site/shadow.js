@@ -18,9 +18,9 @@
   function items(s, l) {
     const out = [];
     l.body.forEach((b, i) => {
-      if (b.enstory) b.enstory.forEach(([en, fr], k) => { const rec = recFor(en); const seg = sent(en);
+      if (b.enstory) b.enstory.forEach(([en, fr], k) => { const rec = recFor(en, 1); const seg = sent(en);
         if (rec && rec.t && rec.t.length === seg.length) out.push({ key: `${s.id}/${l.id}~${i}-${k}`, kind: 'p', rec, seg: seg.map(x => ({ en: x })), fr }); });
-      if (b.endialog) { const L = b.endialog.lines, rec = recFor(L.map(x => x[2]).join(' '));
+      if (b.endialog) { const L = b.endialog.lines, rec = recFor(L.map(x => x[2]).join(' '), 1);
         if (rec && rec.t && rec.t.length === L.length) out.push({ key: `${s.id}/${l.id}#${i}`, kind: 'd', rec, situ: b.endialog.situation,
           seg: L.map(x => ({ who: x[0], col: x[1], en: x[2], fr: x[3] })) }); }
     });

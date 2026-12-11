@@ -120,7 +120,7 @@ function loadAdmin() {
   AUTH().adminList().then(async list => { adminRun.list = list; adminRun.rulesOk = await AUTH().certRulesOk(); adminLive();
     adminRun.registry = null; try { adminRun.registry = await AUTH().adminRegistry(); } catch (e) {}
     adminRun.msgs = []; if (AUTH().adminMessages) { try { adminRun.msgs = await AUTH().adminMessages(); } catch (e) {} }
-    adminRun.prons = []; if (AUTH().adminPron) { try { adminRun.prons = await AUTH().adminPron(); } catch (e) {} } await felicLoad(); adminRun.acces = {}; adminRun.accesOk = false; if (AUTH().adminAcces) { try { adminRun.acces = await AUTH().adminAcces(); adminRun.accesOk = true; } catch (e) {} } adminRun.loading = false; setAdminCached(true); drawAdmin(); if (typeof renderDrawer === 'function') renderDrawer(); })
+    adminRun.prons = []; if (AUTH().adminPron) { try { adminRun.prons = await AUTH().adminPron(); } catch (e) {} } adminRun.lex = {}; if (AUTH().adminLexGet) { try { adminRun.lex = await AUTH().adminLexGet(); } catch (e) {} } await svAutoMark(); await felicLoad(); adminRun.acces = {}; adminRun.accesOk = false; if (AUTH().adminAcces) { try { adminRun.acces = await AUTH().adminAcces(); adminRun.accesOk = true; } catch (e) {} } adminRun.loading = false; setAdminCached(true); drawAdmin(); if (typeof renderDrawer === 'function') renderDrawer(); })
     .catch(e => { adminRun.loading = false; adminRun.list = null;
       adminRun.err = e && /permission/.test(e.code || e.message || '') ? 'denied' : 'network'; if (adminRun.err === 'denied') setAdminCached(false); drawAdmin(); });
 }
@@ -208,20 +208,34 @@ service cloud.firestore {
     match /felicitations/{uid} {
       allow read, write: if isAdmin();
     }
-    // Suggestions de prononciation en audio (30 s au plus) : l'élève connecté envoie la sienne, l'administrateur seul les écoute
+    // Suggestions vocales (prononciation, erreur, passage pas clair, idée ; 60 s au plus) : l'élève connecté envoie la sienne,
+    // l'administrateur seul les écoute, les valide et les marque corrigées
     match /prononciations/{id} {
       allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'nom', 'lieu', 'route', 'mot', 'note', 'audio', 'mime', 'dur', 'date'])
+        && request.resource.data.keys().hasOnly(['uid', 'nom', 'cat', 'lieu', 'route', 'mot', 'extrait', 'note', 'audio', 'mime', 'dur', 'date'])
         && request.resource.data.nom is string && request.resource.data.nom.size() <= 100
+        && (!('cat' in request.resource.data) || request.resource.data.cat in ['pron', 'erreur', 'flou', 'idee'])
         && request.resource.data.lieu is string && request.resource.data.lieu.size() <= 200
         && request.resource.data.route is string && request.resource.data.route.size() <= 200
-        && request.resource.data.mot is string && request.resource.data.mot.size() > 0 && request.resource.data.mot.size() <= 200
+        && request.resource.data.mot is string && request.resource.data.mot.size() <= 200
+        && (request.resource.data.mot.size() > 0 || request.resource.data.get('cat', 'pron') != 'pron')
+        && (!('extrait' in request.resource.data) || (request.resource.data.extrait is string && request.resource.data.extrait.size() <= 300))
         && request.resource.data.note is string && request.resource.data.note.size() <= 600
         && request.resource.data.audio is string && request.resource.data.audio.size() > 100 && request.resource.data.audio.size() <= 700000
         && request.resource.data.mime is string && request.resource.data.mime.matches('audio/[a-z0-9.+-]+')
-        && request.resource.data.dur is number && request.resource.data.dur > 0 && request.resource.data.dur <= 31
+        && request.resource.data.dur is number && request.resource.data.dur > 0 && request.resource.data.dur <= 61
         && request.resource.data.date == request.time;
       allow read, update, delete: if isAdmin();
+    }
+    // Lexique en ligne (prononciations validées par l'administrateur) : lu par tous, appliqué aussitôt à la voix du site
+    match /lexique/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // Remerciements : l'élève lit les siens (suggestions prises en compte), l'administrateur les écrit
+    match /merci/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if isAdmin();
     }
     // Espace de révision personnel de l'administrateur (contenu et fiche déposés depuis #admin) : administrateur seul
     match /perso/{doc=**} {
@@ -229,7 +243,7 @@ service cloud.firestore {
     }
     // repère de version des règles (vérifié par la page d'administration)
     match /regles/{v} {
-      allow get: if v == 'v9';
+      allow get: if v == 'v10';
     }
   }
 }`;
@@ -270,19 +284,22 @@ function drawAdmin() {
     <button type="button" class="chip" data-admin-tab="avis" aria-pressed="${R.tab === 'avis'}">⭐ Avis (${avis.length})</button>
     <button type="button" class="chip" data-admin-tab="sugg" aria-pressed="${R.tab === 'sugg'}">💡 Suggestions (${suggs.length})</button>
     <button type="button" class="chip" data-admin-tab="msg" aria-pressed="${R.tab === 'msg'}">✉️ Messages (${(R.msgs || []).length})</button>
-    <button type="button" class="chip" data-admin-tab="pron" aria-pressed="${R.tab === 'pron'}">🎙️ Prononciations${(R.prons || []).filter(x => !x.fait).length ? ` (${(R.prons || []).filter(x => !x.fait).length} à écouter)` : ''}</button></div>`;
+    <button type="button" class="chip" data-admin-tab="pron" aria-pressed="${R.tab === 'pron'}">🎙️ Suggestions vocales${svTodo(R.prons).length ? ` (${svTodo(R.prons).length} à écouter)` : ''}</button></div>`;
   const head = `<span class="eyebrow">Éditions Lisân</span><h1>Administration</h1>
-    ${R.rulesOk === true ? '' : `<div class="notice bad-n">${R.rulesOk === false ? 'Les règles Firebase doivent être mises à jour (certificats, parcours ouverts à un élève, livrets du maître, classement de la semaine, félicitations, mises à jour envoyées, suggestions de prononciation et espace de révision personnel)' : 'Impossible de vérifier les règles Firebase pour le moment (connexion) : par précaution, republiez-les'} : copiez-les et publiez-les dans la console Firebase.</div>${rulesBox(A, { title: 'Mettre à jour les règles', open: true })}`}
+    ${R.rulesOk === true ? '' : `<div class="notice bad-n">${R.rulesOk === false ? 'Les règles Firebase doivent être mises à jour (certificats, parcours ouverts à un élève, livrets du maître, classement de la semaine, félicitations, mises à jour envoyées, suggestions vocales, lexique de prononciation, remerciements et espace de révision personnel)' : 'Impossible de vérifier les règles Firebase pour le moment (connexion) : par précaution, republiez-les'} : copiez-les et publiez-les dans la console Firebase.</div>${rulesBox(A, { title: 'Mettre à jour les règles', open: true })}`}
     <div class="stats">${stat(list.length, 'comptes créés')}${stat(all.length, 'inscriptions')}${stat(fresh, 'nouvelles (7 jours)')}${stat(noIns, 'comptes sans inscription')}${stat(today, 'connectés aujourd’hui')}${stat(active, 'actifs (7 jours)')}
       ${stat(certs.length, 'certificats délivrés')}${stat(avis.length ? (avis.reduce((a, r) => a + r.x.note, 0) / avis.length).toFixed(1).replace('.', ',') + ' ★' : '—', avis.length + ' avis')}${stat(suggs.length, 'suggestions')}
       </div><p class="adm-spc">${SPACES.map(sp => `<span class="tag">${sp.icon} ${esc(sp.title)} : <b>${count(sp.id)}</b></span>`).join(' ')}</p>${tabs}
     <p class="meta adm-live" id="adm-live" aria-live="polite">${adminLiveLine()}</p>
     <div class="actions"><button type="button" class="btn small" data-admin="xlsx">⬇ Télécharger en Excel</button>${R.tab === 'sugg' ? '<button type="button" class="btn ghost small" data-admin="sugdoc">⬇ Document des suggestions</button>' : ''}${R.tab === 'ins' ? '<button type="button" class="btn ghost small" data-admin="csv">⬇ CSV</button>' : ''}
       <button type="button" class="btn ghost small" data-admin="reload">↻ Actualiser</button></div>
-    ${R.rulesOk === true ? rulesBox(A, { title: '🔐 Règles Firebase : à jour (version v9) — les copier pour les republier' }) : ''}`;
+    ${R.rulesOk === true ? rulesBox(A, { title: '🔐 Règles Firebase : à jour (version v10) — les copier pour les republier' }) : ''}`;
   if (R.tab === 'cert') { box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite">${certs.length} certificat${certs.length > 1 ? 's' : ''} délivré${certs.length > 1 ? 's' : ''}.</p><div class="adm-list">${certCards(certs)}</div>`; return; }
-  if (R.tab === 'pron') { const ps = R.prons || [];
-    box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite">${ps.length} suggestion${ps.length > 1 ? 's' : ''} de prononciation en audio, de la plus récente à la plus ancienne. Après correction de la voix du site, supprimez l’enregistrement (la politique de confidentialité le prévoit).</p><div class="adm-list">${pronCards(ps)}</div>`; pronHydrate(ps); return; }
+  if (R.tab === 'pron') { const ps = svSort(R.prons || []), nv = ps.filter(x => x.etat === 'valide').length;
+    box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite">${ps.length} suggestion${ps.length > 1 ? 's' : ''} vocale${ps.length > 1 ? 's' : ''} : d’abord celles à écouter, puis celles validées, puis les corrigées.</p>
+      <section class="panel"><h2>Comment ça marche</h2><ol><li>Écoutez la suggestion.</li><li><b>Prononciation</b> : écrivez comment le mot doit se dire, puis « Appliquer tout de suite » : la voix du téléphone de tous les élèves le dit ainsi dès leur prochaine visite.</li><li><b>Erreur, passage pas clair, idée</b> : écrivez la correction à faire, puis « Valider pour correction ».</li><li>Touchez « Préparer pour Claude » et joignez le fichier à Claude : il corrige les leçons, refait les enregistrements et publie. À la version suivante, les suggestions sont marquées corrigées ici, l’enregistrement est effacé et l’élève reçoit un remerciement sur le site.</li></ol>
+        <div class="actions"><button type="button" class="btn" data-sv-export="1"${nv ? '' : ' disabled'}>📦 Préparer pour Claude (${nv} validée${nv > 1 ? 's' : ''})</button></div></section>
+      ${svLexPanel(R.lex || {})}<div class="adm-list">${pronCards(ps)}</div>`; pronHydrate(ps); return; }
   if (R.tab === 'msg') { const ms = R.msgs || [];
     box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite">${ms.length} message${ms.length > 1 ? 's' : ''} reçu${ms.length > 1 ? 's' : ''} par le formulaire de contact.</p><div class="adm-list">${msgCards(ms)}</div>`; return; }
   if (R.tab === 'acc') {
@@ -490,14 +507,53 @@ function certCards(rows) {
     <div class="actions" id="rv-${esc(c.num)}"><a class="btn ghost small" href="#verifier-${esc(c.num)}">Voir le certificat</a>${waLink(u.info) ? `<a class="btn ghost small" href="${waLink(u.info)}" target="_blank" rel="noopener">Féliciter sur WhatsApp</a>` : ''}
       ${revoked || !adminRun.registry ? '' : `<button type="button" class="linkbtn small-l" data-revoke="${esc(c.num)}">Annuler ce certificat</button>`}</div></article>`; }).join('');
 }
+// ---------- suggestions vocales (prononce.js) : états — nouvelle, valide (lexique appliqué ou correction à faire), corrigee (version publiée), fait (sans suite)
+const SV_CAT = { pron: '🗣️ Prononciation', erreur: '⚠️ Erreur', flou: '🤔 Pas clair', idee: '💡 Idée' };
+const svTodo = ps => (ps || []).filter(x => !x.fait && !x.etat);
+const svRank = x => x.etat === 'corrigee' || x.fait ? 2 : x.etat === 'valide' ? 1 : 0;
+const svSort = ps => ps.slice().sort((a, b) => svRank(a) - svRank(b) || String(b.date).localeCompare(String(a.date)));
+const svLang = x => /anglais|shadowing|roman|english|\ben\b|lit2?\b|#?l-(?:en|lit|ang)/i.test((x.lieu || '') + ' ' + (x.route || '')) ? 'en' : 'fr';
+function svLexPanel(lex) {
+  const rows = ['en', 'fr'].flatMap(l => Object.entries(lex[l] || {}).map(([k, v]) => ({ l, k, v })));
+  return `<section class="panel"><h2>Lexique en ligne (${rows.length})</h2><p class="meta">Prononciations appliquées aussitôt à la voix du site. Une fois intégrées aux enregistrements par Claude, elles sont retirées d’ici automatiquement.</p>
+    ${rows.length ? `<ul class="sv-lex">${rows.map(r => `<li><b>${r.l === 'en' ? '🇬🇧' : '🇫🇷'} ${esc(r.k)}</b> → ${esc(r.v)}<button type="button" data-sv-lexdel="${esc(r.l)}" data-k="${esc(r.k)}" aria-label="Retirer ${esc(r.k)}">×</button></li>`).join('')}</ul>` : '<p class="meta">Aucune règle pour le moment.</p>'}</section>`;
+}
 function pronCards(ps) {
-  if (!ps.length) return '<p class="meta">Aucune suggestion de prononciation pour le moment.</p>';
-  return ps.map(x => `<article class="adm-card ${x.fait ? 'c-g pron-done' : 'c-e'}" id="pron-${esc(x.id)}"><div class="adm-top"><b>« ${esc(x.mot)} »</b><small>${x.date ? dateFr(x.date) : ''}${x.fait ? ' · traitée ✓' : ''}</small></div>
+  if (!ps.length) return '<p class="meta">Aucune suggestion vocale pour le moment.</p>';
+  return ps.map(x => { const cat = x.cat || 'pron', done = x.etat === 'corrigee' || x.fait, st = x.etat === 'corrigee' ? `corrigée ✓${x.ver ? ' (version ' + esc(x.ver) + ')' : ''}` : x.fait ? 'traitée sans suite' : x.etat === 'valide' ? 'validée, à corriger' : 'à écouter';
+    return `<article class="adm-card ${done ? 'c-g pron-done' : x.etat === 'valide' ? 'c-f' : 'c-e'}" id="pron-${esc(x.id)}"><div class="adm-top"><b><span class="sv-cat ${esc(cat)}">${SV_CAT[cat] || cat}</span>${x.mot ? ` « ${esc(x.mot)} »` : ''}<span class="sv-st ${esc(x.etat || '')}">${st}</span></b><small>${x.date ? dateFr(x.date) : ''}</small></div>
     <small>${x.route ? `<a href="#${esc(x.route)}">${esc(x.lieu || x.route)}</a>` : esc(x.lieu || '')}</small>
-    ${x.note ? `<p class="sugg-text">${esc(x.note)}</p>` : ''}
-    ${/^data:audio\/[a-z0-9.+-]+(;[^,]*)?;base64,/.test(x.audio || '') ? `<audio controls preload="none" data-pron-a="${esc(x.id)}"></audio>` : '<p class="meta">Enregistrement illisible.</p>'}<small>${esc(String(x.dur || ''))} s · de ${esc(x.nom || 'un élève')}</small>
-    <div class="actions"><button type="button" class="btn small${x.fait ? ' ghost' : ''}" data-pron-done="${esc(x.id)}" data-v="${x.fait ? '' : '1'}">${x.fait ? 'Remettre à traiter' : 'Marquer traitée'}</button>
-      <button type="button" class="linkbtn small-l" data-pron-del="${esc(x.id)}">Supprimer</button></div></article>`).join('');
+    ${x.extrait ? `<p class="meta">Passage : « ${esc(x.extrait)} »</p>` : ''}${x.note ? `<p class="sugg-text">${esc(x.note)}</p>` : ''}
+    ${x.audio ? (/^data:audio\/[a-z0-9.+-]+(;[^,]*)?;base64,/.test(x.audio) ? `<audio controls preload="none" data-pron-a="${esc(x.id)}"></audio>` : '<p class="meta">Enregistrement illisible.</p>') : '<p class="meta">Enregistrement effacé.</p>'}<small>${esc(String(x.dur || ''))} s · de ${esc(x.nom || 'un élève')}</small>
+    ${x.regle ? `<p class="meta">Lexique : ${x.regle.lang === 'en' ? '🇬🇧' : '🇫🇷'} <b>${esc(x.regle.mot)}</b> → ${esc(x.regle.dit)}</p>` : ''}${x.corr ? `<p class="meta">Correction : ${esc(x.corr)}</p>` : ''}
+    ${done ? '' : `<div class="sv-form" data-sv="${esc(x.id)}">
+      <div class="row"><select data-sv-lang aria-label="Langue de la voix"><option value="en"${svLang(x) === 'en' ? ' selected' : ''}>Voix anglaise</option><option value="fr"${svLang(x) === 'fr' ? ' selected' : ''}>Voix française</option></select>
+        <input type="text" data-sv-mot maxlength="60" value="${esc((x.regle && x.regle.mot) || (cat === 'pron' ? String(x.mot || '').split(/[,;]/)[0].trim().slice(0, 60) : ''))}" placeholder="Mot tel qu’il est écrit">
+        <input type="text" data-sv-dit maxlength="80" value="${esc((x.regle && x.regle.dit) || '')}" placeholder="Se dit (ex. : Nyang-yeh)"><button type="button" class="btn small" data-sv-lex="${esc(x.id)}">Appliquer tout de suite</button></div>
+      <div class="row"><textarea data-sv-corr rows="2" maxlength="600" placeholder="Correction à faire, ou ce qu’il faut retenir de cette suggestion">${esc(x.corr || '')}</textarea><button type="button" class="btn small" data-sv-ok="${esc(x.id)}">Valider pour correction</button></div></div>`}
+    <div class="actions">${x.etat === 'corrigee' ? '' : `<button type="button" class="btn small ghost" data-pron-done="${esc(x.id)}" data-v="${x.fait ? '' : '1'}">${x.fait ? 'Remettre à traiter' : 'Sans suite'}</button>`}
+      <button type="button" class="linkbtn small-l" data-pron-del="${esc(x.id)}">Supprimer</button></div></article>`; }).join('');
+}
+// « Préparer pour Claude » : un fichier JSON sans nom, ni compte, ni enregistrement (suggestions validées et lexique en ligne)
+function svExport() {
+  const ps = (adminRun.prons || []).filter(x => x.etat === 'valide'), lex = adminRun.lex || {};
+  const out = { genere: new Date().toISOString(), consigne: 'Lisân Campus : suggestions vocales validées. Appliquer selon outils/suggestions/LISEZMOI.md.',
+    lexique: { en: lex.en || {}, fr: lex.fr || {} },
+    suggestions: ps.map(x => ({ id: x.id, cat: x.cat || 'pron', lieu: x.lieu || '', route: x.route || '', mot: x.mot || '', extrait: x.extrait || '', note: x.note || '', correction: x.corr || '', regle: x.regle || null, date: x.date || '' })) };
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+  a.download = `suggestions-lisan-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+// à la version suivante : data/corrections.js (window.LC_CORRIGES = { version, ids, lexique: ['en:Mot'] }) dit ce que Claude a corrigé ;
+// les suggestions sont marquées corrigées (enregistrement effacé), l'élève est remercié et les règles intégrées quittent le lexique en ligne
+function svScript() { return new Promise(res => { const o = document.getElementById('lc-corriges'); if (o) o.remove(); const t = document.createElement('script'); t.id = 'lc-corriges'; t.src = 'data/corrections.js?t=' + Date.now(); t.onload = t.onerror = () => res(); document.head.appendChild(t); }); }
+async function svAutoMark() {
+  try { await svScript(); const C = window.LC_CORRIGES; if (!C || !C.version) return; const A = AUTH(), ids = new Set(C.ids || []);
+    for (const x of adminRun.prons || []) if (ids.has(x.id) && x.etat !== 'corrigee') {
+      await A.adminPronSet(x.id, { etat: 'corrigee', ver: C.version, audio: null });
+      if (x.uid) await A.adminMerci(x.uid, { id: x.id, cat: x.cat || 'pron', sujet: String(x.mot || x.extrait || x.lieu || '').slice(0, 80), ver: C.version }).catch(() => {});
+      Object.assign(x, { etat: 'corrigee', ver: C.version, audio: '' }); }
+    for (const k of C.lexique || []) { const [l, ...w] = String(k).split(':'), mot = w.join(':'); if (adminRun.lex && adminRun.lex[l] && mot in adminRun.lex[l]) { await A.adminLexDel(l, mot); delete adminRun.lex[l][mot]; } }
+  } catch (e) {}
 }
 // la politique de sécurité n'autorise pas les sons « data: » : chaque enregistrement est recopié dans un fichier local au navigateur (blob:)
 const pronUrls = {};
@@ -674,6 +730,22 @@ function exportCsv() {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-admin]'), c = e.target.closest('[data-admin-sp]');
   if (c) { adminRun.sp = c.dataset.adminSp; drawAdmin(); return; }
+  const svx = e.target.closest('[data-sv-export]'); if (svx) { svExport(); return; }
+  const svl = e.target.closest('[data-sv-lex]'), svo = e.target.closest('[data-sv-ok]'), svd = e.target.closest('[data-sv-lexdel]');
+  if (svd) { svd.disabled = true; const l = svd.dataset.svLexdel, k = svd.dataset.k;
+    AUTH().adminLexDel(l, k).then(() => { if (adminRun.lex && adminRun.lex[l]) delete adminRun.lex[l][k]; drawAdmin(); }, () => { svd.disabled = false; }); return; }
+  if (svl || svo) { const id = (svl || svo).dataset[svl ? 'svLex' : 'svOk'], f = document.querySelector(`[data-sv="${CSS.escape(id)}"]`), x = (adminRun.prons || []).find(p => p.id === id); if (!f || !x) return;
+    const msg = document.getElementById('admin-msg'), b = svl || svo, corr = f.querySelector('[data-sv-corr]').value.trim();
+    let upd;
+    if (svl) { const lang = f.querySelector('[data-sv-lang]').value, mot = f.querySelector('[data-sv-mot]').value.trim(), dit = f.querySelector('[data-sv-dit]').value.trim();
+      if (!mot || !dit) { if (msg) msg.textContent = 'Écrivez le mot et la façon de le dire.'; return; }
+      if (/[.$#\[\]\/`]/.test(mot)) { if (msg) msg.textContent = 'Le mot ne peut pas contenir . $ # [ ] / ou ` : écrivez-le sans ces signes (ex. : Mr au lieu de Mr.).'; return; }
+      upd = { etat: 'valide', regle: { lang, mot, dit } }; if (corr) upd.corr = corr;
+      b.disabled = true; AUTH().adminLexSet(lang, mot, dit).then(() => { adminRun.lex = adminRun.lex || {}; (adminRun.lex[lang] = adminRun.lex[lang] || {})[mot] = dit; return AUTH().adminPronSet(id, upd); })
+        .then(() => { Object.assign(x, upd); drawAdmin(); const m2 = document.getElementById('admin-msg'); if (m2) m2.textContent = `« ${mot} » se dit désormais « ${dit} » (voix ${lang === 'en' ? 'anglaise' : 'française'}).`; }, () => { b.disabled = false; if (msg) msg.textContent = 'Échec de l’enregistrement : les règles Firebase (v10) sont-elles publiées ?'; }); return; }
+    if (!corr) { if (msg) msg.textContent = 'Écrivez la correction à faire.'; return; }
+    upd = { etat: 'valide', corr }; b.disabled = true;
+    AUTH().adminPronSet(id, upd).then(() => { Object.assign(x, upd); drawAdmin(); }, () => { b.disabled = false; if (msg) msg.textContent = 'Échec de l’enregistrement : les règles Firebase (v10) sont-elles publiées ?'; }); return; }
   const pd = e.target.closest('[data-pron-done]'), px = e.target.closest('[data-pron-del]');
   if (pd) { const id = pd.dataset.pronDone, v = !!pd.dataset.v; pd.disabled = true;
     AUTH().adminPronDone(id, v).then(() => { (adminRun.prons || []).forEach(x => { if (x.id === id) x.fait = v; }); drawAdmin(); }, () => { pd.disabled = false; }); return; }

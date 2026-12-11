@@ -288,6 +288,7 @@ function viewSuggest() {
       <label class="fld" data-f="texte"><span class="lbl">Votre message <span class="req" aria-hidden="true">*</span></span>
         <textarea name="texte" rows="6" maxlength="2000" required placeholder="Décrivez votre idée le plus précisément possible."></textarea><small class="hint" id="sugg-count">0 / 2000</small><small class="err" hidden></small></label>
     </fieldset><div class="actions"><button type="submit" class="btn">Envoyer ma suggestion</button></div><p class="meta" id="sugg-msg" aria-live="polite"></p></form>
+    ${window.lcPron ? `<section class="panel sugg-voice"><h2>🎙️ Vous préférez parler ?</h2><p>Enregistrez votre suggestion de vive voix (une minute au plus) : une prononciation à corriger, une erreur dans un cours, un passage pas clair ou une idée.</p><div class="actions">${lcPron.voice(suggestCtx || 'Boîte à idées', 'suggestion', 'idee').replace('linkbtn sugg-link', 'btn')}</div></section>` : ''}
     ${mine.length ? `<section class="panel"><h2>Mes dernières suggestions</h2>${mine.map(x => `<div class="sugg-item"><small>${dateFr(x.date)} · ${esc(x.type)}${x.contexte ? ' · ' + esc(x.contexte) : ''}</small><p>${esc(x.texte)}</p></div>`).join('')}</section>` : ''}</div>`;
 }
 function bindSuggest() {

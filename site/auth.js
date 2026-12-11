@@ -131,7 +131,7 @@
       catch (e) { if (/permission/.test((e && (e.code || e.message)) || '')) return false; throw e; }
     },
     async certRulesOk() {                                // les règles Firestore autorisent-elles déjà les certificats ?
-      try { await fb.firestore().collection('regles').doc('v9').get({ source: 'server' }); return true; }
+      try { await fb.firestore().collection('regles').doc('v10').get({ source: 'server' }); return true; }
       catch (e) { return /permission/.test((e && (e.code || e.message)) || '') ? false : null; }   // null : vérification impossible (réseau)
     },
     // classement de la semaine (collection classement/{uid}) : lu par les élèves connectés, écrit par chacun pour sa ligne
@@ -153,19 +153,32 @@
       return snap.docs.map(d => Object.assign({ id: d.id }, d.data(), { date: iso(d.data().date) })).sort((a, b) => String(b.date).localeCompare(String(a.date)));
     },
     adminDeleteMessage: id => within(fb.firestore().collection('messages').doc(id).delete()),
-    // suggestions de prononciation en audio (prononce.js, règles v9) : l'élève connecté envoie, l'administrateur seul écoute
+    // suggestions vocales (prononce.js, règles v10) : l'élève connecté envoie (prononciation, erreur, passage pas clair, idée),
+    // l'administrateur seul écoute, valide (lexique en ligne ou correction à faire) et marque « corrigée »
     sendPron(x) {
       if (!user) return Promise.reject(new Error('non connecté'));
-      const rec = { uid: user.uid, nom: String(user.displayName || '').slice(0, 100), lieu: String(x.lieu || '').slice(0, 200), route: String(x.route || '').slice(0, 200),
-        mot: String(x.mot || '').slice(0, 200), note: String(x.note || '').slice(0, 600), audio: String(x.audio || ''), mime: String(x.mime || '').slice(0, 40),
-        dur: Math.max(0.1, Math.min(31, +x.dur || 0)), date: fb.firestore.FieldValue.serverTimestamp() };
-      return within(fb.firestore().collection('prononciations').add(rec), 30000);
+      const cat = ['pron', 'erreur', 'flou', 'idee'].includes(x.cat) ? x.cat : 'pron';
+      const rec = { uid: user.uid, nom: String(user.displayName || '').slice(0, 100), cat, lieu: String(x.lieu || '').slice(0, 200), route: String(x.route || '').slice(0, 200),
+        mot: String(x.mot || '').slice(0, 200), extrait: String(x.extrait || '').slice(0, 300), note: String(x.note || '').slice(0, 600), audio: String(x.audio || ''),
+        mime: String(x.mime || '').slice(0, 40), dur: Math.max(0.1, Math.min(61, +x.dur || 0)), date: fb.firestore.FieldValue.serverTimestamp() };
+      return within(fb.firestore().collection('prononciations').add(rec), 30000).then(r => { if (!r) throw new Error('délai'); return r; });
     },
     async adminPron() {
       const snap = await fb.firestore().collection('prononciations').get({ source: 'server' });
-      return snap.docs.map(d => Object.assign({ id: d.id }, d.data(), { date: iso(d.data().date) })).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      return snap.docs.map(d => Object.assign({ id: d.id }, d.data(), { date: iso(d.data().date), le: iso(d.data().le) })).sort((a, b) => String(b.date).localeCompare(String(a.date)));
     },
     adminPronDone: (id, v) => within(fb.firestore().collection('prononciations').doc(id).update({ fait: !!v })),
+    adminPronSet: (id, f) => fb.firestore().collection('prononciations').doc(id).update(Object.assign({}, f, f.audio === null ? { audio: fb.firestore.FieldValue.delete() } : {}, { le: fb.firestore.FieldValue.serverTimestamp() })),
+    // lexique en ligne (règles v10 : lu par tous, écrit par l'administrateur) : { en: { mot: dit }, fr: { mot: dit }, maj }
+    async adminLexGet() { const d = await fb.firestore().collection('lexique').doc('actif').get({ source: 'server' }); return d.exists ? d.data() : {}; },
+    adminLexSet: (lang, mot, dit) => fb.firestore().collection('lexique').doc('actif').set({ [lang]: { [mot]: dit }, maj: fb.firestore.FieldValue.serverTimestamp() }, { merge: true }).then(() => loadLex(true)),
+    adminLexDel: (lang, mot) => fb.firestore().collection('lexique').doc('actif').update(new fb.firestore.FieldPath(lang, mot), fb.firestore.FieldValue.delete(), 'maj', fb.firestore.FieldValue.serverTimestamp()).then(() => loadLex(true)),
+    // remerciement à l'élève dont la suggestion a été prise en compte (merci/{uid} : écrit par l'administrateur, lu par l'élève)
+    adminMerci: (uid, item) => fb.firestore().collection('merci').doc(uid).set({ items: fb.firestore.FieldValue.arrayUnion(item) }, { merge: true }),
+    async merciGet() {
+      if (!user) return [];
+      try { const d = await fb.firestore().collection('merci').doc(user.uid).get(); return d.exists ? (d.data().items || []) : []; } catch (e) { return []; }
+    },
     adminPronDel: id => within(fb.firestore().collection('prononciations').doc(id).delete()),
     // Livrets du maître (administrateur seul, règles v6) : le PDF est rangé dans Firestore en morceaux de 700 Ko,
     // maitre/{livre} (parts, size, name, at) et maitre/{livre}/parts/{i} (d : octets) ; il n'est jamais déposé sur le site public.
@@ -403,5 +416,16 @@
         if (first) { first = false; res(); } else if (typeof route === 'function') route();
       });
     });
+    loadLex();
   })().catch(() => { LisanAuth.enabled = false; pending = false; });
+  // lexique en ligne : relu au plus toutes les 6 heures (une lecture), copie sur l'appareil, appliqué par setLexique() d'app.js
+  function loadLex(force) {
+    let c = null; try { c = JSON.parse(localStorage.getItem('lc.lexique') || 'null'); } catch (e) {}
+    if (!force && c && c.at && Date.now() - c.at < 6 * 3600e3) return Promise.resolve(c);
+    return fb.firestore().collection('lexique').doc('actif').get({ source: 'server' }).then(d => {
+      const x = d.exists ? d.data() : {}, v = { at: Date.now(), en: x.en || {}, fr: x.fr || {} };
+      try { localStorage.setItem('lc.lexique', JSON.stringify(v)); } catch (e) {}
+      if (typeof setLexique === 'function') setLexique(v); return v;
+    }).catch(() => c);
+  }
 })();

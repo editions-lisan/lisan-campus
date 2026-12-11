@@ -18,14 +18,16 @@
   // une case : le dessin (SVG) et les bulles (HTML, pour que le texte reste net, lisible et cliquable)
   function panel(p, k, ep) {
     const w = p.w || 600, h = p.h || 400, A = window.BDArt;
-    const art = A.bg(p.bg, w, h, p.bgo) + (p.chars || []).map(c => A.char(c.id, c)).join('') + (p.fx || []).map(f => A.fx(f[0], w, h, f[1])).join('');
+    // case illustrée (image dessinée, img/bd/<fichier>) ; sinon, dessin vectoriel de bd-art.js
+    const pic = p.img ? `<img class="bdi" src="img/bd/${esc(p.img)}" alt="" loading="lazy" decoding="async"${p.pos ? ` style="object-position:${esc(p.pos)}"` : ''}>` : '';
+    const art = pic ? '' : A.bg(p.bg, w, h, p.bgo) + (p.chars || []).map(c => A.char(c.id, c)).join('') + (p.fx || []).map(f => A.fx(f[0], w, h, f[1])).join('');
     const bubbles = (p.b || []).map((b, j) => {
       const kind = b.k || (b.who ? 'say' : 'cap'), who = b.who ? (ep.names && ep.names[b.who]) || b.who : '';
       const st = `left:${b.x}%;${b.yb != null ? `bottom:${b.yb}%` : `top:${b.y}%`};${b.w ? `width:${b.w}%;` : ''}`;
       return `<button type="button" class="bb bb-${kind}${b.tail ? ' t-' + b.tail : ''}" style="${st}" data-bsay="${esc(b.t)}" data-who="${esc(b.who || 'narr')}" data-n="${k}-${j}"${who ? ` aria-label="${esc(who)} : ${esc(b.t)}"` : ''}>
         <span class="bt">${mdi(b.t)}</span>${b.fr ? `<span class="bf">${mdi(b.fr)}</span>` : ''}</button>`;
     }).join('');
-    return `<figure class="bdp${p.half ? ' half' : ''}${p.tilt ? ' tilt' : ''}" style="aspect-ratio:${w}/${h}" data-p="${k}"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art}</svg>${bubbles}</figure>`;
+    return `<figure class="bdp${p.half ? ' half' : ''}${p.tilt ? ' tilt' : ''}" style="aspect-ratio:${w}/${h}" data-p="${k}">${pic || `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art}</svg>`}${bubbles}</figure>`;
   }
   function episode(id, ep) {
     const rows = []; let k = 0;
