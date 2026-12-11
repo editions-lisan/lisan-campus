@@ -125,6 +125,7 @@
     // clé publique de vérification publiée par l'administration (cles/certificats, lue par tous)
     async certKey() { const d = await fb.firestore().collection('cles').doc('certificats').get(); return d.exists ? d.data() : null; },
     adminSetCertKey: k => fb.firestore().collection('cles').doc('certificats').set({ kid: k.kid, jwk: k.jwk, maj: fb.firestore.FieldValue.serverTimestamp() }),
+    adminCertResign: (num, sig, kid) => fb.firestore().collection('certificats').doc(num).update({ sig, kid }),   // nouvelle signature, même contenu (clé remplacée)
     async adminDemandes() { const snap = await fb.firestore().collection('demandes').get({ source: 'server' }); return snap.docs.map(d => Object.assign({ id: d.id }, d.data(), { date: iso(d.data().date) })); },
     async adminCertDocs() { const snap = await fb.firestore().collection('certificats').get({ source: 'server' }); return snap.docs.map(d => Object.assign({ id: d.id }, d.data(), { date: iso(d.data().date) })); },
     adminSignCert(rec) {                                 // inscrit au registre le certificat signé et retire la demande

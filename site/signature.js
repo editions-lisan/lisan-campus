@@ -27,9 +27,9 @@
     return S.deriveKey({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   }
   const pubOnly = j => ({ kty: j.kty, crv: j.crv, x: j.x, y: j.y });
-  async function install(privJwk) {                       // la clé privée devient non exportable dans ce navigateur
+  async function install(privJwk, backup) {               // la clé privée devient non exportable dans ce navigateur
     const priv = await S.importKey('jwk', privJwk, ALG, false, ['sign']), jwk = pubOnly(privJwk), kid = await kidOf(jwk);
-    cur = { priv, jwk, kid, at: new Date().toISOString() }; await putKey(cur); return cur;
+    cur = { priv, jwk, kid, at: new Date().toISOString(), backup: backup || null }; await putKey(cur); return cur;
   }
   // création : nouvelle clé, sauvegarde chiffrée téléchargée, clé installée
   async function create(pass) {
@@ -37,9 +37,10 @@
     const kp = await S.generateKey(ALG, true, ['sign', 'verify']), privJwk = await S.exportKey('jwk', kp.privateKey);
     const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
     const ct = await S.encrypt({ name: 'AES-GCM', iv }, await derive(pass, salt), enc(JSON.stringify(privJwk)));
-    const k = await install(privJwk);
-    const backup = { format: 'lisan-cle-certificats', v: 1, kid: k.kid, cree: k.at, pub: k.jwk, kdf: { alg: 'PBKDF2-SHA256', iter: ITER, salt: b64(salt) }, aes: { alg: 'AES-GCM-256', iv: b64(iv) }, ct: b64(ct) };
-    download(`cle-certificats-lisan-${k.kid}.json`, JSON.stringify(backup, null, 1));
+    const kid = await kidOf(pubOnly(privJwk)), at = new Date().toISOString();
+    const backup = JSON.stringify({ format: 'lisan-cle-certificats', v: 1, kid, cree: at, pub: pubOnly(privJwk), kdf: { alg: 'PBKDF2-SHA256', iter: ITER, salt: b64(salt) }, aes: { alg: 'AES-GCM-256', iv: b64(iv) }, ct: b64(ct) }, null, 1);
+    const k = await install(privJwk, backup);             // la sauvegarde (chiffrée) reste aussi sur l'appareil, pour la télécharger ou la partager à nouveau
+    try { download(fileName(k), backup); } catch (e) {}
     return k;
   }
   async function restore(text, pass) {
@@ -47,10 +48,13 @@
     if (!b || b.format !== 'lisan-cle-certificats') throw new Error('Ce fichier n’est pas une sauvegarde de clé Lisân Campus.');
     let jwk; try { const pt = await S.decrypt({ name: 'AES-GCM', iv: unb64(b.aes.iv) }, await derive(pass, unb64(b.kdf.salt)), unb64(b.ct)); jwk = JSON.parse(new TextDecoder().decode(pt)); }
     catch (e) { throw new Error('Phrase secrète incorrecte.'); }
-    return install(jwk);
+    return install(jwk, text);
   }
+  const fileName = k => `cle-certificats-lisan-${k.kid}.json`;
   function download(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
   async function sign(payload) { const k = await load(); if (!k) throw new Error('Aucune clé de signature sur cet appareil.');
     return { sig: b64u(await S.sign(SIG, k.priv, enc(payload))), kid: k.kid }; }
-  window.lcSign = { ready: true, load, create, restore, sign, kidOf, forget: () => { cur = null; return idb('readwrite', st => st.delete('certificats')); } };
+  // sauvegarde chiffrée gardée sur l'appareil : téléchargement, partage (Drive, e-mail…) ou copie, par un geste de l'administrateur
+  async function backupFile() { const k = await load(); if (!k || !k.backup) return null; return { name: fileName(k), text: k.backup }; }
+  window.lcSign = { ready: true, load, create, restore, sign, kidOf, backupFile, download, forget: () => { cur = null; return idb('readwrite', st => st.delete('certificats')); } };
 })();

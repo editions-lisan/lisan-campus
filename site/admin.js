@@ -567,16 +567,39 @@ async function cgKeyStatus() {
       ${pubOk ? '<p class="meta">Clé publique publiée : les certificats signés sont vérifiables par tous.</p>' : '<p class="notice">La clé publique n’est pas encore publiée : <button type="button" class="btn small" data-cg-pub="1">Publier la clé publique</button></p>'}
       ${typeof CERT_KEYS !== 'undefined' && CERT_KEYS.length ? (CERT_KEYS.some(x => x.kid === k.kid) ? '<p class="meta">✓ Clé fixée dans le code du site (protection maximale).</p>' : '<p class="notice bad-n">Cette clé n’est pas celle fixée dans le code du site : ses signatures seront refusées.</p>') : '<p class="meta">Pour une protection maximale, touchez « Copier la clé publique » et envoyez-la à Claude : elle sera fixée dans le code du site.</p>'}
       <label class="cg-auto"><input type="checkbox" data-cg-auto="1"${auto ? ' checked' : ''}> Signer automatiquement, à l’ouverture de l’administration, les demandes dont toutes les vérifications sont réussies</label>
-      <div class="actions"><button type="button" class="btn ghost small" data-cg-copy="1">Copier la clé publique</button></div>${adminRun.cgAutoN ? `<p class="meta">✓ ${adminRun.cgAutoN} certificat${adminRun.cgAutoN > 1 ? 's' : ''} signé${adminRun.cgAutoN > 1 ? 's' : ''} automatiquement à l’ouverture.</p>` : ''}`;
+      <div class="actions"><button type="button" class="btn ghost small" data-cg-copy="1">Copier la clé publique</button></div>${adminRun.cgAutoN ? `<p class="meta">✓ ${adminRun.cgAutoN} certificat${adminRun.cgAutoN > 1 ? 's' : ''} signé${adminRun.cgAutoN > 1 ? 's' : ''} automatiquement à l’ouverture.</p>` : ''}
+      <p class="cg-msg meta" aria-live="polite"></p>${cgBackupBox(k)}`;
     box._k = k; return; }
   box.innerHTML = `<h2>🔐 Signature numérique</h2>
     <p>Les certificats sont désormais signés par la clé des Éditions Lisân. Elle est créée ici, sur cet appareil, et n’en sort jamais en clair.${pub ? ` Une clé est déjà publiée (empreinte <code>${esc(pub.kid)}</code>) : installez-la depuis son fichier de sauvegarde.` : ''}</p>
     <div class="cg-forms"><form class="cg-f" data-cg-create="1"><h3>Créer la clé</h3><label>Phrase secrète (12 caractères au moins)<input type="password" name="p1" autocomplete="new-password" minlength="12" required></label>
       <label>La même, encore une fois<input type="password" name="p2" autocomplete="new-password" minlength="12" required></label>
       <p class="meta">Un fichier de sauvegarde chiffré est téléchargé : gardez-le en lieu sûr (clé USB, Drive) avec la phrase secrète, à part. Sans eux, une clé perdue ne se retrouve pas.</p>
-      <button type="submit" class="btn small">Créer la clé et la sauvegarde</button></form>
+      <button type="submit" class="btn small">Créer la clé et la sauvegarde</button><p class="cg-msg meta" aria-live="polite"></p></form>
     <form class="cg-f" data-cg-restore="1"><h3>Installer depuis une sauvegarde</h3><label>Fichier de sauvegarde<input type="file" name="f" accept="application/json,.json" required></label>
-      <label>Phrase secrète<input type="password" name="p" autocomplete="current-password" required></label><button type="submit" class="btn small ghost">Installer la clé</button></form></div>`;
+      <label>Phrase secrète<input type="password" name="p" autocomplete="current-password" required></label><button type="submit" class="btn small ghost">Installer la clé</button><p class="cg-msg meta" aria-live="polite"></p></form></div>`;
+}
+// sauvegarde chiffrée de la clé : gardée sur l'appareil, à télécharger, à partager (Google Drive, e-mail) ou à copier, d'un geste
+const cgBkDone = k => store.get('cgbk', '') === k.kid;
+function cgBackupBox(k) {
+  if (!k.backup) return `<div class="cg-bk warn"><h3>⚠ Sauvegarde introuvable</h3><p>La sauvegarde de cette clé n’a pas été gardée sur cet appareil : si l’appareil ou le navigateur est réinitialisé, la clé sera perdue. Créez une nouvelle clé avec sa sauvegarde ; elle remplace celle-ci, et les certificats déjà signés sont signés de nouveau avec elle.</p>
+    <form class="cg-f" data-cg-create="1" data-replace="1"><label>Phrase secrète (12 caractères au moins)<input type="password" name="p1" autocomplete="new-password" minlength="12" required></label>
+      <label>La même, encore une fois<input type="password" name="p2" autocomplete="new-password" minlength="12" required></label>
+      <button type="submit" class="btn small">Créer une nouvelle clé et sa sauvegarde</button><p class="cg-msg meta" aria-live="polite"></p></form></div>`;
+  const share = !!(navigator.canShare && (() => { try { return navigator.canShare({ files: [new File(['x'], 'x.json', { type: 'application/json' })] }); } catch (e) { return false; } })());
+  return `<div class="cg-bk${cgBkDone(k) ? '' : ' todo'}"><h3>${cgBkDone(k) ? '✓ Sauvegarde de la clé' : '① Enregistrez maintenant la sauvegarde de la clé'}</h3>
+    <p class="meta">Fichier chiffré <code>cle-certificats-lisan-${esc(k.kid)}.json</code> : sans votre phrase secrète, il est inutilisable. Mettez-le sur Google Drive et envoyez-le-vous par e-mail ; gardez la phrase secrète à part (papier ou gestionnaire de mots de passe), jamais dans le même endroit.</p>
+    <div class="actions">${share ? '<button type="button" class="btn small" data-cg-bk="share">Enregistrer dans Drive ou envoyer…</button>' : ''}<button type="button" class="btn small${share ? ' ghost' : ''}" data-cg-bk="dl">⤓ Télécharger le fichier</button><button type="button" class="btn small ghost" data-cg-bk="copy">Copier le contenu</button></div>
+    <p class="meta">« Copier le contenu » : collez-le dans un e-mail à vous-même ou dans un document Google Docs. Pour réinstaller la clé, ce texte doit être remis dans un fichier <code>.json</code>.</p></div>`;
+}
+function cgSay(x, el) {                                   // message à côté du bouton touché, et en haut de l'onglet
+  const top = document.getElementById('admin-msg'); if (top) top.textContent = x;
+  const m = ((el && el.closest('.cg-f')) || document.getElementById('cg-key') || document).querySelector('.cg-msg'); if (m) { m.textContent = x; m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+}
+async function cgResignAll(oldKid) {                      // clé remplacée : les certificats signés par l'ancienne clé sont signés de nouveau (même contenu)
+  let n = 0; for (const d of (adminRun.regDocs || []).filter(x => x.sig && x.kid === oldKid)) {
+    const sg = await lcSign.sign(certPayload(d)); await AUTH().adminCertResign(d.num, sg.sig, sg.kid); d.sig = sg.sig; d.kid = sg.kid; n++; }
+  return n;
 }
 function cgDemPanel() {
   const ds = (adminRun.dem || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
@@ -597,23 +620,36 @@ function cgOldPanel() {
 }
 document.addEventListener('submit', async e => {
   const cf = e.target.closest('[data-cg-create]'), rf = e.target.closest('[data-cg-restore]'); if (!cf && !rf) return; e.preventDefault();
-  const msg = document.getElementById('admin-msg'), b = e.target.querySelector('button[type=submit]'); b.disabled = true;
-  try { let k;
-    if (cf) { if (cf.p1.value !== cf.p2.value) throw new Error('Les deux phrases secrètes ne sont pas identiques.'); k = await lcSign.create(cf.p1.value); }
-    else { const f = rf.f.files[0]; if (!f) throw new Error('Choisissez le fichier de sauvegarde.'); k = await lcSign.restore(await f.text(), rf.p.value); }
-    const pub = await AUTH().certKey().catch(() => null); if (!pub || cf) await AUTH().adminSetCertKey(k);
-    if (msg) msg.textContent = cf ? `Clé créée (empreinte ${k.kid}) et publiée ; la sauvegarde chiffrée est téléchargée.` : `Clé installée (empreinte ${k.kid}).`;
-    await cgAuto(); drawAdmin();
-  } catch (er) { b.disabled = false; if (msg) msg.textContent = er.message || 'Échec.'; }
+  const b = e.target.querySelector('button[type=submit]'), f0 = e.target; b.disabled = true;
+  try { let k, oldKid = null, n = 0;
+    if (cf) { if (cf.p1.value !== cf.p2.value) throw new Error('Les deux phrases secrètes ne sont pas identiques.');
+      if (cf.p1.value.length < 12) throw new Error('La phrase secrète doit avoir au moins 12 caractères.');
+      if (cf.dataset.replace) { const o = await lcSign.load(); oldKid = o && o.kid; }
+      cgSay('Création de la clé et de sa sauvegarde chiffrée… (quelques secondes)', f0); k = await lcSign.create(cf.p1.value); }
+    else { const f = rf.f.files[0]; if (!f) throw new Error('Choisissez le fichier de sauvegarde.'); cgSay('Installation de la clé… (quelques secondes)', f0); k = await lcSign.restore(await f.text(), rf.p.value); store.set('cgbk', k.kid); }
+    let pubErr = ''; try { const pub = await AUTH().certKey().catch(() => null); if (!pub || cf) await AUTH().adminSetCertKey(k); } catch (er) { pubErr = ' La clé publique n’a pas pu être publiée (réseau ou règles) : touchez « Publier la clé publique ».'; }
+    if (oldKid && oldKid !== k.kid) { try { n = await cgResignAll(oldKid); } catch (er) { pubErr += ' Certains certificats n’ont pas pu être signés de nouveau : rouvrez l’administration pour réessayer.'; } }
+    await cgAuto(); drawAdmin(); await cgKeyStatus();
+    cgSay((cf ? `Clé créée (empreinte ${k.kid}). Enregistrez maintenant sa sauvegarde avec les boutons ci-dessous.` : `Clé installée (empreinte ${k.kid}).`) + (n ? ` ${n} certificat${n > 1 ? 's' : ''} signé${n > 1 ? 's' : ''} de nouveau.` : '') + pubErr);
+    const bx = document.querySelector('#cg-key .cg-bk'); if (bx) bx.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } catch (er) { b.disabled = false; cgSay(er.message || 'Échec.', f0); }
 });
 document.addEventListener('change', e => { const a = e.target.closest('[data-cg-auto]'); if (a) store.set('autosign', a.checked); });
 document.addEventListener('click', async e => {
   const t = e.target, msg = () => document.getElementById('admin-msg'), say = x => { const m = msg(); if (m) m.textContent = x; };
-  const sg = t.closest('[data-cg-sign]'), all = t.closest('[data-cg-signall]'), rf = t.closest('[data-cg-refuse]'), old = t.closest('[data-cg-old]'), cp = t.closest('[data-cg-copy]'), pb = t.closest('[data-cg-pub]');
-  if (!sg && !all && !rf && !old && !cp && !pb) return; e.preventDefault();
+  const sg = t.closest('[data-cg-sign]'), all = t.closest('[data-cg-signall]'), rf = t.closest('[data-cg-refuse]'), old = t.closest('[data-cg-old]'), cp = t.closest('[data-cg-copy]'), pb = t.closest('[data-cg-pub]'), bk = t.closest('[data-cg-bk]');
+  if (!sg && !all && !rf && !old && !cp && !pb && !bk) return; e.preventDefault();
   try {
-    if (cp) { const k = await lcSign.load(); const txt = JSON.stringify({ kid: k.kid, jwk: k.jwk }); await navigator.clipboard.writeText(txt).catch(() => {}); say('Clé publique copiée : ' + txt); return; }
-    if (pb) { const k = await lcSign.load(); await AUTH().adminSetCertKey(k); say('Clé publique publiée.'); cgKeyStatus(); return; }
+    if (bk) { const f = await lcSign.backupFile(); if (!f) throw new Error('Aucune sauvegarde sur cet appareil.'); const k = await lcSign.load(), how = bk.dataset.cgBk;
+      if (how === 'share') { try { await navigator.share({ files: [new File([f.text], f.name, { type: 'application/json' })], title: 'Sauvegarde de la clé des certificats' }); }
+        catch (er) { if (er && er.name === 'AbortError') return; throw new Error('Le partage n’a pas fonctionné : utilisez « Télécharger le fichier » ou « Copier le contenu ».'); }
+        cgSay('Choisissez Google Drive (ou votre messagerie) dans la fenêtre de partage, puis enregistrez.', bk); }
+      else if (how === 'dl') { lcSign.download(f.name, f.text); cgSay(`Fichier ${f.name} téléchargé (dossier Téléchargements). Sur Google Drive : Nouveau › Importer un fichier. Si rien n’apparaît, utilisez « Copier le contenu ».`, bk); }
+      else { let ok = true; await navigator.clipboard.writeText(f.text).catch(() => { ok = false; }); cgSay(ok ? 'Contenu de la sauvegarde copié : collez-le dans un e-mail à vous-même ou dans un document Google Docs.' : 'La copie a été refusée par le navigateur : utilisez « Télécharger le fichier ».', bk); if (!ok) return; }
+      if (!cgBkDone(k)) { store.set('cgbk', k.kid); const h = document.querySelector('#cg-key .cg-bk h3'); if (h) h.textContent = '✓ Sauvegarde de la clé'; const bx = document.querySelector('#cg-key .cg-bk'); if (bx) bx.classList.remove('todo'); }
+      return; }
+    if (cp) { const k = await lcSign.load(); const txt = JSON.stringify({ kid: k.kid, jwk: k.jwk }); await navigator.clipboard.writeText(txt).catch(() => {}); cgSay('Clé publique copiée (rien de secret) : collez-la dans la conversation avec Claude. ' + txt, cp); return; }
+    if (pb) { const k = await lcSign.load(); await AUTH().adminSetCertKey(k); await cgKeyStatus(); cgSay('Clé publique publiée.'); return; }
     if (rf) { if (!confirm('Refuser et supprimer cette demande de certificat ?')) return; await AUTH().adminRefuseCert(rf.dataset.cgRefuse); adminRun.dem = (adminRun.dem || []).filter(x => x.num !== rf.dataset.cgRefuse); drawAdmin(); return; }
     if (sg) { sg.disabled = true; const d = (adminRun.dem || []).find(x => x.num === sg.dataset.cgSign); await cgSign(d, !!sg.dataset.force); drawAdmin(); say('Certificat ' + d.num + ' signé et inscrit au registre.'); return; }
     if (all) { all.disabled = true; let n = 0; for (const d of (adminRun.dem || []).slice()) { const ch = cgCheck(d); if (ch.ok && !ch.warn.length) { await cgSign(d); n++; } } drawAdmin(); say(`${n} certificat${n > 1 ? 's' : ''} signé${n > 1 ? 's' : ''}.`); return; }

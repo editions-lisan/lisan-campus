@@ -503,6 +503,11 @@ details.panel summary { cursor: pointer; }
 .cv-st { font-size: 1.35cqw; } .cv-st.ok { color: #04594b; } .cv-st.wait { color: #7a5200; } .cv-st.bad { color: #8f1414; } .cv-st.old { color: #0f1c4d; }
 .cv-qr { display: flex; align-items: center; gap: 1cqw; font-size: 1.05cqw; color: var(--ink2); } .cv-qr svg { width: 7cqw; height: 7cqw; }
 .cv-legal { margin: 1cqw 0 0; font-size: .95cqw; line-height: 1.4; color: var(--ink2); }
+.cg-msg:empty { display: none; } .cg-msg { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.cg-bk { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); display: grid; gap: 8px; }
+.cg-bk h3 { margin: 0; font-size: 17px; } .cg-bk .actions { flex-wrap: wrap; } .cg-bk code { overflow-wrap: anywhere; }
+.cg-bk.todo { border: 2px solid #c08a1e; background: color-mix(in srgb, #c08a1e 10%, var(--bg)); }
+.cg-bk.warn { border: 2px solid #b3261e; background: color-mix(in srgb, #b3261e 8%, var(--bg)); }
 .cg-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
 .cg-f { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
 .cg-f h3 { margin: 0; font-size: 17px; } .cg-f label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
