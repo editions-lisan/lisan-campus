@@ -574,9 +574,9 @@ window.MINI = {
     { q: "Sur l'histoire africaine, il est utile de…", a: ["comparer avec les historiens africains et ton cours", "se fier à une seule source étrangère", "ne rien vérifier"], c: 0, e: "Certaines sources reflètent un regard extérieur." },
   ],
   "iae/religion": [
-    { q: "Pour une fatwa sur sa situation personnelle, on s'adresse…", a: ["à un imam ou un savant reconnu", "à l'IA", "à un réseau social"], c: 0, e: "Une fatwa tient compte de la personne et du contexte." },
-    { q: "Un hadith donné par l'IA…", a: ["se vérifie dans le recueil, avec un enseignant", "peut être cité directement", "est toujours authentique"], c: 0, e: "Elle peut inventer un hadith, une chaîne ou un numéro." },
-    { q: "Un verset en arabe se copie…", a: ["depuis un Mouṣ-ḥaf ou une application fiable", "depuis une réponse de l'IA", "de mémoire, sans contrôle"], c: 0, e: "Une lettre ou une voyelle fausse change le sens." },
+    { q: "Pour une question de foi sur sa situation personnelle, on s'adresse…", a: ["à un responsable religieux ou un enseignant qualifié", "à l'IA", "à un réseau social"], c: 0, e: "La réponse dépend de la personne, du contexte et des sources." },
+    { q: "Une citation d'un texte sacré donnée par l'IA…", a: ["se vérifie dans le texte, avec sa référence exacte", "peut être citée directement", "est toujours exacte"], c: 0, e: "Elle peut inventer une citation ou une référence, ou mal l'attribuer." },
+    { q: "Un texte dans sa langue d'origine (hébreu, grec, arabe…) se copie…", a: ["depuis une édition ou une application fiable", "depuis une réponse de l'IA", "de mémoire, sans contrôle"], c: 0, e: "Une lettre ou un accent faux change le sens." },
   ],
   "iae/examens": [
     { q: "La technique de révision la plus efficace est de…", a: ["se tester plutôt que relire", "relire dix fois le cours", "tout réviser la veille"], c: 0, e: "« Interroge-moi sur le chapitre 3, sans me donner les réponses. »" },
@@ -586,7 +586,7 @@ window.MINI = {
   "iaen/preparer": [
     { q: "Dans la préparation d'une séance, l'enseignant garde…", a: ["sa connaissance de la classe et du programme", "rien : l'IA fait tout", "seulement la correction"], c: 0, e: "Claude fournit un premier jet et des idées." },
     { q: "Pour que Claude prépare ce que les élèves doivent vraiment apprendre, on lui donne…", a: ["le programme officiel ou le passage du manuel", "le nom de l'école", "rien de particulier"], c: 0, e: "Il adapte alors sa préparation." },
-    { q: "En enseignement religieux, les textes (versets, hadiths, passages de la Bible, règles de culte)…", a: ["se prennent dans les sources et se vérifient", "se prennent dans l'IA", "n'ont pas besoin de référence"], c: 0, e: "L'IA ne remplace ni les livres saints ni la transmission du maître." },
+    { q: "En enseignement religieux, les textes (passages de la Bible ou du Coran, paroles rapportées, règles de culte)…", a: ["se prennent dans les sources et se vérifient", "se prennent dans l'IA", "n'ont pas besoin de référence"], c: 0, e: "L'IA ne remplace ni les livres saints ni la transmission du maître." },
   ],
   "iaen/exercices": [
     { q: "Avant de distribuer des exercices créés par l'IA, l'enseignant…", a: ["les résout lui-même", "les distribue directement", "les fait corriger par les élèves"], c: 0, e: "Les corrigés de l'IA peuvent contenir des erreurs." },
