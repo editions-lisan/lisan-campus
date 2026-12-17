@@ -4,6 +4,7 @@
 @font-face { font-family: "Literata"; font-weight: 600; font-display: swap; src: url("fonts/literata-600-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Literata"; font-weight: 800; font-display: swap; src: url("fonts/literata-800.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Literata"; font-weight: 800; font-display: swap; src: url("fonts/literata-800-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Noto Sans NKo"; font-weight: 400; font-display: swap; src: url("fonts/NotoSansNKo.woff2") format("woff2"); unicode-range: U+07C0-07FF, U+2E1C-2E1D, U+FD3E-FD3F; }
 @font-face { font-family: "Aref Ruqaa"; font-weight: 700; font-display: swap; src: url("fonts/ArefRuqaa-Bold.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url("fonts/atkinson-400.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url("fonts/atkinson-400-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -2269,3 +2270,9 @@ a.pg-st:hover { border-color: color-mix(in srgb, var(--k) 45%, var(--line)); }
 .st-row.live .st-state { color: #c0392b; }
 .st-rec.rec { background: #c0392b; border-color: #c0392b; color: #fff; }
 @media (max-width: 640px) { .st-row { grid-template-columns: 1fr; } .st-act { justify-content: flex-start; } .st-state { text-align: left; } }
+
+/* ===== Espace N’ko : texte N’ko ({{…}} dans les leçons), police Noto Sans NKo (licence OFL, fonts/NotoSansNKo-OFL.txt) ===== */
+.nko { font-family: "Noto Sans NKo", sans-serif; font-size: 1.3em; line-height: 1.7; unicode-bidi: isolate; }
+td .nko, .cardface .term .nko { font-size: 2em; line-height: 1.4; }
+.cardface .term .nko { font-size: 2.8em; }
+.opt .nko, .mini .nko { font-size: 1.4em; }

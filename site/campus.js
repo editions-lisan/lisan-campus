@@ -1,5 +1,5 @@
 // ===== Lisân Campus · le campus : accueil personnel, parcours en étoiles, objectifs du jour, barre de navigation,
-// page « Apprendre » (#apprendre : les six espaces ; #apprendre-<espace> mène à la page de l’espace) et page « Mes progrès » (#progression) avec les distinctions.
+// page « Apprendre » (#apprendre : les sept espaces ; #apprendre-<espace> mène à la page de l’espace) et page « Mes progrès » (#progression) avec les distinctions.
 // Chargé avant app.js : les fonctions d'app.js (state, SUBJECTS, access, nextStep…) ne sont appelées qu'à l'affichage.
 // Règle : tout ce qui est affiché vient de l'état réel de l'élève ou des contenus ; aucun chiffre décoratif.
 
@@ -256,7 +256,7 @@ document.addEventListener('click', e => {
   const sc = document.querySelector('.cshort'); if (sc) sc.outerHTML = campusShortcuts();
 });
 
-// ---------- page « Apprendre » : la porte d'entrée unique vers les six espaces (une ligne par espace, ceux en cours d'abord)
+// ---------- page « Apprendre » : la porte d'entrée unique vers les sept espaces (une ligne par espace, ceux en cours d'abord)
 // L'organisation du Campus a quatre niveaux, une seule page par niveau : Apprendre (les espaces) › l'espace (ses parcours,
 // ses ressources) › le parcours (ses leçons) › la leçon. L'ancienne adresse #apprendre-<espace> mène à la page de l'espace.
 function viewApprendre() {
@@ -271,11 +271,11 @@ function viewApprendre() {
       <span class="esp-go">${ci('arrow')}</span><span class="wm" aria-hidden="true">${sp.icon}</span></a>`; };
   const started = SPACES.filter(sp => spaceProgress(sp).d > 0 || (A && A.user() && A.enrolled(sp.id))), others = SPACES.filter(sp => !started.includes(sp));
   return `${crumbs(['Apprendre'])}<div class="appr">
-    <div class="appr-h"><h1>Apprendre</h1><p class="lead">Six espaces. Chacun propose ses parcours ; chaque parcours a ses leçons, son évaluation et son certificat. Touchez un espace pour y entrer.</p></div>
+    <div class="appr-h"><h1>Apprendre</h1><p class="lead">Sept espaces. Chacun propose ses parcours ; chaque parcours a ses leçons, son évaluation et son certificat. Touchez un espace pour y entrer.</p></div>
     <ol class="org" aria-label="Comment le Campus est rangé"><li><span aria-hidden="true">🧭</span><b>Espace</b><small>une matière, une langue</small></li><li><span aria-hidden="true">📚</span><b>Parcours</b><small>les étapes de l’espace</small></li><li><span aria-hidden="true">📖</span><b>Leçons</b><small>une à une, dans l’ordre</small></li><li><span aria-hidden="true">🎓</span><b>Évaluation</b><small>puis le certificat</small></li></ol>
     ${persoCard ? `<div class="esp-list perso-ap">${persoCard}</div>` : ''}
     ${started.length ? `<h2 class="esp-h">Mes espaces</h2><div class="esp-list">${started.map(row).join('')}</div>` : ''}
-    ${others.length ? `<h2 class="esp-h">${started.length ? 'Les autres espaces' : 'Les six espaces'}</h2><p class="meta">La première leçon de chaque espace est en accès libre.</p><div class="esp-list">${others.map(row).join('')}</div>` : ''}
+    ${others.length ? `<h2 class="esp-h">${started.length ? 'Les autres espaces' : 'Les sept espaces'}</h2><p class="meta">La première leçon de chaque espace est en accès libre.</p><div class="esp-list">${others.map(row).join('')}</div>` : ''}
   </div>`;
 }
 // les parcours d'un espace, chacun replié (titre, progression, état) ; celui en cours est ouvert, avec ses étapes en étoiles

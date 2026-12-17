@@ -20,7 +20,7 @@ const save = k => { store.set(k, state[k]); if (window.LisanAuth && window.Lisan
 // (chaque bloc : paragraphe, titre, liste, encadré, citation et tableaux, lus ligne par ligne avec le nom des colonnes ;
 // parenthèses, guillemets, crochets et barres marquent une pause : voir blockSpeech() et pausePunct() plus bas)
 const lessonSpeech = l => speechBlocks(l).join('. ');
-const lessonText = l => lessonSpeech(l).replace(/\[\[.+?\]\]/g, '');
+const lessonText = l => lessonSpeech(l).replace(/\[\[.+?\]\]/g, '').replace(/\{\{|\}\}/g, '');
 // durée de l'écoute à vitesse normale : 0,36 s par mot français, 0,7 s par mot arabe, 0,25 s de pause par phrase
 function audioSeconds(text) {
   const t = String(text), ar = (t.match(/\[\[(.+?)\]\]/g) || []).map(x => x.slice(2, -2)).filter(x => x.split(/\s+/).length <= 8);
@@ -95,8 +95,8 @@ function revAnswer(id, ok) {
 
 // ---------- outils de texte
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const md = s => esc(s).replace(/\[\[(.+?)\]\]/g, '<span class="ara" lang="ar" dir="rtl">$1</span>').replace(/\[([^\]]+)\]\((#[\w.~-]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
-const plain = s => String(s).replace(/\[\[.+?\]\]/g, '').replace(/\*\*|\*/g, '');
+const md = s => esc(s).replace(/\[\[(.+?)\]\]/g, '<span class="ara" lang="ar" dir="rtl">$1</span>').replace(/\{\{(.+?)\}\}/g, '<span class="nko" lang="nqo" dir="rtl">$1</span>').replace(/\[([^\]]+)\]\((#[\w.~-]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
+const plain = s => String(s).replace(/\[\[.+?\]\]|\{\{.+?\}\}/g, '').replace(/\*\*|\*/g, '');
 const arOnly = s => String(s).replace(/\[\[|\]\]/g, '');
 const ICON = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>';
 const subj = id => SUBJECTS.find(s => s.id === id);
@@ -117,7 +117,7 @@ const SPACES = [
       'Chaque leçon s’écoute à voix haute. Le quiz et les cartes de révision de chaque matière servent à vérifier ce que vous avez retenu. Vérifiez toujours avec le cours de vos enseignants.'] },
   { id: 'ia', title: 'Formation à l’IA avec Claude', eyebrow: 'Ouvert à tous', icon: '🤖', color: 'i',
     lead: 'Comprendre l’intelligence artificielle et maîtriser Claude dans toutes les disciplines : étudier, enseigner, travailler, le droit, en toute sécurité.',
-    intro: ['Huit parcours pour tous les profils : comprendre l’IA, bien formuler ses demandes, étudier (sciences, lettres, sciences humaines, sciences islamiques), enseigner et former, travailler (bureau, commerce, projets), l’IA juridique, l’éthique et la sécurité, et des projets pratiques.',
+    intro: ['Huit parcours pour tous les profils : comprendre l’IA, bien formuler ses demandes, étudier (sciences, lettres, sciences humaines, religions et textes sacrés), enseigner et former, travailler (bureau, commerce, projets), l’IA juridique, l’éthique et la sécurité, et des projets pratiques.',
       'Chaque parcours a son évaluation, ses cartes de révision et son certificat. Les consignes de la bibliothèque se copient d’un geste pour être collées dans Claude.'] },
   { id: 'arabe', title: 'Apprendre l’arabe', eyebrow: 'Collections « Je lis l’arabe ! » et « Je parle arabe ! »', icon: '💬', color: 'k',
     lead: 'Les compagnons des livres, du niveau 0 au niveau 3 : écouter les lettres, les mots et les dialogues, s’exercer et réviser.',
@@ -129,6 +129,11 @@ const SPACES = [
     intro: ['Trois niveaux pour passer de « hello » à une vraie conversation : **Premiers pas** (A1), **Se débrouiller** (A2) et **S’exprimer** (B1). Chaque leçon a ses mots à écouter, un dialogue, la grammaire expliquée en français, un point de prononciation, une dictée et un exercice corrigé.',
       'On apprend en **parlant** : touchez 🎤 **Répéter**, dites la phrase, et le téléphone vous montre les mots bien ou mal prononcés. Dans chaque dialogue, vous pouvez **jouer le rôle** d’un personnage. Toutes les phrases sont enregistrées par des voix anglaises ; réglez la vitesse d’écoute dans les **Paramètres**.',
       'Après chaque niveau, un **mini-roman** écrit avec les mots et la grammaire du niveau terminé : on lit, on écoute, on comprend une histoire entière en anglais.'] },
+  { id: 'nko', title: 'Lire et écrire le N’ko', eyebrow: 'L’écriture des langues mandingues', icon: '✍🏾', color: 'd',
+    lead: 'L’alphabet créé à Bingerville par Solomana Kanté pour écrire le dioula, le malinké et le bambara : lettres, sons, tons et premiers mots.',
+    intro: ['Le **N’ko** est l’écriture des langues mandingues, achevée à Bingerville en 1949. Le **niveau 1** vous apprend tout l’alphabet : les sept voyelles, les dix-neuf consonnes, les sons du nez, les signes du ton, les chiffres, puis vos premiers mots et votre prénom.',
+      'Chaque leçon donne pour chaque lettre le son français le plus proche, des syllabes à lire avec leur corrigé et un mini-exercice ; les cartes de révision font revoir toutes les lettres.',
+      'Les sons et les tons s’apprennent aussi avec l’oreille : faites-vous lire les mots par une personne qui parle dioula, malinké ou bambara.'] },
   { id: 'islam', title: 'Vivre l’islam en famille', eyebrow: 'Collection « Vivre l’islam en famille »', icon: '🕌', color: 'b',
     lead: 'L’enseignement islamique pour toute la famille, rite mâlikite : les récits de Mamie Kadi, les leçons, les versets et les hadiths, niveaux 1 et 2.',
     intro: ['Le compagnon des livres « Vivre l’islam en famille » : **niveau 1, l’Islâm** (je pratique ma religion) et **niveau 2, l’Îmân** (je crois et je comprends). Chaque séance part d’une histoire racontée par Mamie Kadi à la famille Traoré, conduit à une leçon et se termine par une pratique.',
@@ -855,7 +860,7 @@ function viewHome() {
   const hero = `<div class="home-hero">${ROSETTE}<section class="hero">
       <span class="eyebrow hz" style="--hd:.05s">Éditions Lisân · la langue qui ouvre les portes</span>
       <h1>${words('Apprendre, réviser et', 0)} <em>${words('se', 3)}</em> <span class="nw"><em>${words('former', 4)}</em>${words(',', 5)}</span> ${words('à son rythme', 6)}</h1>
-      <p class="lead hz" style="--hd:.85s">L’arabe du niveau 0 au niveau 3, l’anglais parlé, la lecture du Coran, la Licence 1 Droit et une formation à l’intelligence artificielle : des leçons courtes, la voix pour écouter, des quiz corrigés et des cartes de révision, sur téléphone et même hors connexion.</p>
+      <p class="lead hz" style="--hd:.85s">L’arabe du niveau 0 au niveau 3, l’anglais parlé, l’écriture N’ko, la lecture du Coran, la Licence 1 Droit et une formation à l’intelligence artificielle : des leçons courtes, la voix pour écouter, des quiz corrigés et des cartes de révision, sur téléphone et même hors connexion.</p>
       <div class="hero-cta hz" style="--hd:1.05s"><button type="button" class="btn" data-scrollto="espaces">Choisir un espace</button><a class="btn ghost" href="#apropos">Découvrir Lisân</a></div>
     </section>${heroVideo(!fresh)}</div>`;
   // accueil de l'élève : où j'en suis, reprendre, mes espaces, objectifs, outils ; la présentation du Campus a sa propre page (#apropos)
@@ -864,8 +869,8 @@ function viewHome() {
       <div class="c-side">${campusTop()}${campusQuests()}${campusLeague()}${campusShortcuts()}</div></div>`;
   // quatre portes d'aide, chacune dans sa couleur, avec son symbole en filigrane
   const hh = (href, cls, ic, t, sub) => `<a class="hh ${cls}" href="${href}"><span class="hh-ic" aria-hidden="true">${ic}</span><b>${t}</b><small>${sub}</small><span class="wm" aria-hidden="true">${ic}</span></a>`;
-  const help = `<section class="home-help" aria-label="Aide et ressources">${hh('#apprendre', 'h-esp', '🧭', 'Tous les espaces', 'Arabe, anglais, Coran, islam, droit, IA')}${hh('#guide', 'h-vid', '🎬', 'Mode d’emploi en vidéo', `${GUIDE_DUR} pour tout comprendre`)}${hh('#bibliotheque', 'h-lib', '📚', 'Bibliothèque', 'Livres, cours, textes officiels')}${hh('#apropos', 'h-dec', '✨', 'Découvrir Lisân Campus', 'Les espaces, les outils, les certificats')}</section>`;
-  const spaces = `<div class="sec-h" id="espaces"><span class="orn" aria-hidden="true">${ORN}</span><h2>Les six espaces</h2><p>Choisissez votre espace : la première leçon de chaque espace est en accès libre.</p></div>
+  const help = `<section class="home-help" aria-label="Aide et ressources">${hh('#apprendre', 'h-esp', '🧭', 'Tous les espaces', 'Arabe, anglais, N’ko, Coran, islam, droit, IA')}${hh('#guide', 'h-vid', '🎬', 'Mode d’emploi en vidéo', `${GUIDE_DUR} pour tout comprendre`)}${hh('#bibliotheque', 'h-lib', '📚', 'Bibliothèque', 'Livres, cours, textes officiels')}${hh('#apropos', 'h-dec', '✨', 'Découvrir Lisân Campus', 'Les espaces, les outils, les certificats')}</section>`;
+  const spaces = `<div class="sec-h" id="espaces"><span class="orn" aria-hidden="true">${ORN}</span><h2>Les sept espaces</h2><p>Choisissez votre espace : la première leçon de chaque espace est en accès libre.</p></div>
     <section class="spaces">${SPACES.map(sp => { const p = spaceProgress(sp);
       const ins = A && A.user() ? (A.enrolled(sp.id) ? '<span class="tag ok">Inscrit</span>' : '<span class="tag">Non inscrit</span>') : '';
       return `<a class="spacecard c-${sp.color}" href="#espace-${sp.id}"><span class="sp-icon" aria-hidden="true">${sp.icon}</span>
@@ -1579,12 +1584,13 @@ function viewAccount() {
 const PAGES = {
   apropos: { title: 'À propos', body: [
     { p: '**Lisân Campus** est le site d’apprentissage des **Éditions Lisân**, maison d’édition fondée à Abidjan par **Mouhamadou CISSEMA**, enseignant et auteur de méthodes. Sa devise : « la langue qui ouvre les portes ».' },
-    { h: 'Six espaces' },
+    { h: 'Sept espaces' },
     { ul: ['**Droit · Licence 1** : les matières de la première année de droit, pour tous les étudiants en droit.',
       '**Formation à l’IA avec Claude** : comprendre l’intelligence artificielle et s’en servir avec méthode et prudence, dans toutes les disciplines.',
       '**Vivre l’islam en famille** : l’enseignement islamique pour toute la famille, compagnon des livres (niveaux 1 et 2).',
       '**Apprendre l’arabe** : les compagnons des livres « Je lis l’arabe ! » (niveau 0) et « Je parle arabe ! » (niveaux 1 à 3).',
       '**Parler anglais** : trois niveaux pour comprendre l’anglais oral, le parler et bien le prononcer, avec un mini-roman après chaque niveau.',
+      '**Lire et écrire le N’ko** : l’alphabet des langues mandingues (dioula, malinké, bambara), créé à Bingerville en 1949 par Solomana Kanté.',
       '**Lire le Coran pas à pas** : les compagnons des livres (niveau 1 : la lecture ; niveau 2 : le tajwîd), avec la récitation lente d’al-Ḥouṣarî, et le **Mouss-haf en couleurs** : le Coran entier, chaque règle du tajwîd dans sa couleur, chaque verset à écouter et à réciter au micro.'] },
     { h: 'Comment utiliser le Campus' },
     { ol: ['Choisissez un espace sur la page d’accueil, puis un parcours.', 'Lisez ou écoutez chaque leçon, réussissez son mini-exercice, puis marquez-la comme terminée.', 'Révisez avec les cartes et « Mes révisions », puis passez l’évaluation du certificat.',
@@ -1926,7 +1932,7 @@ function renderDrawer() {
     <nav aria-label="Menu principal">
       <div class="dr-sec">Étudier</div>
       ${item('accueil', '🏠', 'Accueil : mon tableau de bord')}
-      ${item('apprendre', '🧭', 'Apprendre : les six espaces')}
+      ${item('apprendre', '🧭', 'Apprendre : les sept espaces')}
       ${item('revisions', '🔁', 'Mes révisions' + (revDue().length ? ` (${revDue().length})` : ''))}
       ${item('progression', '⭐', 'Mes progrès et distinctions')}
       ${typeof viewBoard === 'function' ? item('classement', '🏆', 'Classement de la semaine') : ''}

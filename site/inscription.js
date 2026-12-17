@@ -49,10 +49,15 @@ const PARCOURS = [
 const PARCOURS_LABEL = { etab: 'Établissement', etabAutre: 'Établissement (précision)', filiere: 'Filière', niveau: 'Niveau d’études', annee: 'Année universitaire', classe: 'Classe',
   ecole: 'Établissement scolaire', formation: 'Formation', metier: 'Profession', projet: 'Projet d’études', reprise: 'Reprise prévue', precision: 'Précision' };
 const SOURCES = ['Un enseignant ou un maître', 'Un livre des Éditions Lisân', 'Un ami ou la famille', 'WhatsApp', 'Facebook', 'Une recherche sur Google', 'Mon université', 'Autre'];
-const SPACE_CODE = { droit: 'DR', ia: 'IA', arabe: 'AR', coran: 'QR', islam: 'IS', anglais: 'EN' };
+const SPACE_CODE = { droit: 'DR', ia: 'IA', arabe: 'AR', coran: 'QR', islam: 'IS', anglais: 'EN', nko: 'NK' };
 
 // Questions propres à chaque espace
 const QUESTIONS = {
+  nko: [
+    { k: 'niveau', t: 'radio', l: 'Votre niveau en N’ko', req: 1, o: ['Je découvre le N’ko', 'Je reconnais quelques lettres', 'Je lis lentement', 'Je lis et j’écris déjà'] },
+    { k: 'langue', t: 'radio', l: 'La langue mandingue que vous voulez écrire', req: 1, o: ['Dioula', 'Malinké', 'Bambara', 'Mandinka', 'Une autre langue mandingue', 'Je ne parle pas encore de langue mandingue'] },
+    { k: 'objectif', t: 'radio', l: 'Pourquoi apprendre le N’ko ?', req: 1, o: ['Pour écrire ma langue', 'Pour lire des livres en N’ko', 'Pour la culture et l’histoire', 'Pour enseigner', 'Autre'] },
+  ],
   anglais: [
     { k: 'niveau', t: 'radio', l: 'Votre anglais aujourd’hui', req: 1, o: ['Je débute : je connais quelques mots', 'Je comprends un peu, mais je ne parle pas', 'Je me débrouille dans les situations simples', 'Je parle, mais je veux m’améliorer'] },
     { k: 'objectif', t: 'radio', l: 'Pourquoi apprendre l’anglais ?', req: 1, o: ['Pour mes études', 'Pour mon travail', 'Pour voyager', 'Pour parler avec des anglophones', 'Pour un examen', 'Autre'] },
