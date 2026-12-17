@@ -64,6 +64,26 @@ html,body{background:#000}
 .f916.p3 .in{padding:250px 70px 250px}
 .f916.p3 .bloom{top:380px}
 .f916.p3 .ar{font-size:62px;margin-top:30px}.f916.p3 .fr{font-size:64px;line-height:78px;margin-top:28px}
+
+/* ===== Affiche unique (p=4) : le diptyque retenu réuni en une image (prière | message), coins arrondis ===== */
+.duo{position:relative;background:var(--out)}
+.duo.f45{width:2232px;height:1422px}.duo.f916{width:1080px;height:1920px}
+.duo .card{position:absolute;inset:36px;border-radius:56px;overflow:hidden;display:flex;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.duo.f916 .card{inset:150px 30px;flex-direction:column}
+.duo .card>.poster{flex:1;width:auto;height:auto}
+/* prière : l'arabe en premier mais plus petit, le français en avant, l'anglais discret */
+.duo .p1 .hero{font-size:84px;line-height:1.9;top:290px}
+.duo .p1 .tr{top:640px}
+.duo .p1 .fr{font-family:Literata;font-weight:800;font-size:66px;line-height:80px;letter-spacing:-.014em}
+.duo .p1 .en{font-size:22px;line-height:34px;margin-top:30px}
+.duo .p1 .kick{top:64px}
+.duo.f916 .p1 .kick{top:70px}.duo.f916 .p1 .hero{top:150px;font-size:56px}.duo.f916 .p1 .tr{top:370px}
+.duo.f916 .p1 .fr{font-size:46px;line-height:56px}.duo.f916 .p1 .en{font-size:17px;line-height:26px;margin-top:16px}
+.duo.f916 .p1 .bloom{top:-160px}
+.duo .p2 .kick{top:72px}.duo .p2 .msg{top:240px}
+.duo.f916 .p2 .kick{top:70px}.duo.f916 .p2 .msg{top:150px;font-size:56px;line-height:64px}.duo.f916 .p2 .fall{height:44px;margin:16px 0 16px 6px}
+.duo .p2 .sig{bottom:72px}.duo.f916 .p2 .sig{bottom:36px}
+.duo .sig em{font-size:28px}
 </style></head><body>
 <div id="root"></div>
 <script>
@@ -86,12 +106,13 @@ const PAL = {
 const C = PAL[K] || PAL.nuit; const rs = document.documentElement.style;
 for (const k of ['b1','h1','f1','t1','b2','i2','s2','a2']) rs.setProperty('--' + k, C[k]);
 rs.setProperty('--fr', C.t1.replace(/[\d.]+\)$/, '.32)'));
+rs.setProperty('--out', C.out || '#E2DCD1');
 rs.setProperty('--gl1', `rgba(${C.gl},.16)`); rs.setProperty('--gl2', `rgba(${C.gl},.06)`);
 const SIG = `<div class="sig"><em>« Un peu, mais toujours. »</em><span class="sep"><img src="icon-512.png" alt=""><b>Lisân Campus</b></span></div>`;
 const P1 = `<div class="poster p1 f${F}"><div class="bloom"></div>
   <div class="kick">جُمُعَة مُبَارَكَة</div>
   <div class="hero">اللَّهُمَّ صَلِّ وَسَلِّمْ<br>عَلَى نَبِيِّنَا مُحَمَّدٍ</div>
-  <div class="tr"><p class="fr">«&nbsp;Ô Allah, prie sur notre Prophète Muhammad<br>et accorde-lui la paix.&nbsp;»</p>
+  <div class="tr"><p class="fr">«&nbsp;Ô Allah, prie sur notre<br>Prophète Muhammad<br>et accorde-lui la paix.&nbsp;»</p>
     <p class="en">“O Allah, send Your blessings and peace upon our Prophet Muhammad.”</p></div>
   ${SIG}</div>`;
 const P2 = `<div class="poster p2 f${F}">
@@ -108,5 +129,6 @@ const P3 = `<div class="poster p3 f${F}"><div class="bloom"></div><div class="fr
     <p class="m1">Un sourire. Un salut sincère. Un verre d’eau.</p>
     <p class="m2">Ce que tu crois petit,<br><span class="t">quelqu’un l’attendait.</span></p></div>
   ${SIG}</div></div>`;
-document.getElementById('root').innerHTML = P === '3' ? P3 : P === '2' ? P2 : P1;
+const DUO = `<div class="duo f${F}"><div class="card">${P1.replace('${SIG}','').replace(SIG,'')}${P2}</div></div>`;
+document.getElementById('root').innerHTML = P === '4' ? DUO : P === '3' ? P3 : P === '2' ? P2 : P1;
 </script></body></html>
