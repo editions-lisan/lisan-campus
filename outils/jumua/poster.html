@@ -44,6 +44,26 @@ html,body{background:#000}
 .f916.p2 .kick{top:270px}.f916.p2 .msg{top:420px;font-size:88px;line-height:104px}
 .f916.p2 .fall{height:120px;margin:40px 0 40px 6px}
 .p2 .sig{color:var(--i2)}
+
+/* ===== Affiche unique (p=3) : la prière en haut, le message dans un encart aux couleurs inversées, cadre aux coins arrondis ===== */
+.p3{background:var(--b1);color:var(--t1)}
+.p3 .frame{position:absolute;inset:26px;border:2px solid var(--fr);border-radius:56px}
+.p3 .bloom{position:absolute;width:1000px;height:760px;left:40px;top:40px;background:radial-gradient(closest-side,var(--gl1),var(--gl2) 55%,transparent)}
+.p3 .in{position:absolute;inset:26px;padding:62px 70px 54px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.p3 .kick{font-family:Amiri;font-weight:400;font-size:30px;line-height:44px;direction:rtl;color:var(--t1)}
+.p3 .ar{font-family:Amiri;font-weight:700;font-size:58px;line-height:1.85;color:var(--h1);direction:rtl;margin-top:14px;opacity:.9}
+.p3 .fr{font-family:Literata;font-weight:800;font-size:60px;line-height:72px;letter-spacing:-.012em;color:var(--f1);margin-top:18px}
+.p3 .en{font-family:Literata;font-style:italic;font-weight:500;font-size:21px;line-height:32px;margin-top:22px;opacity:.72;max-width:760px}
+.p3 .top{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:28px}
+.p3 .box{width:100%;background:var(--b2);color:var(--i2);border-radius:40px;padding:42px 48px 46px}
+.p3 .box .k{font-family:Atkinson;font-weight:700;font-size:15px;letter-spacing:.18em;line-height:24px;color:var(--a2)}
+.p3 .box .m1{font-family:Literata;font-weight:600;font-size:32px;line-height:44px;color:var(--s2);margin-top:16px}
+.p3 .box .m2{font-family:Literata;font-weight:800;font-size:46px;line-height:56px;letter-spacing:-.01em;margin-top:14px}
+.p3 .box .m2 .t{color:var(--a2)}
+.p3 .sig{position:static;margin-top:34px;color:var(--t1)}
+.f916.p3 .in{padding:250px 70px 250px}
+.f916.p3 .bloom{top:380px}
+.f916.p3 .ar{font-size:62px;margin-top:30px}.f916.p3 .fr{font-size:64px;line-height:78px;margin-top:28px}
 </style></head><body>
 <div id="root"></div>
 <script>
@@ -65,6 +85,7 @@ const PAL = {
 };
 const C = PAL[K] || PAL.nuit; const rs = document.documentElement.style;
 for (const k of ['b1','h1','f1','t1','b2','i2','s2','a2']) rs.setProperty('--' + k, C[k]);
+rs.setProperty('--fr', C.t1.replace(/[\d.]+\)$/, '.32)'));
 rs.setProperty('--gl1', `rgba(${C.gl},.16)`); rs.setProperty('--gl2', `rgba(${C.gl},.06)`);
 const SIG = `<div class="sig"><em>« Un peu, mais toujours. »</em><span class="sep"><img src="icon-512.png" alt=""><b>Lisân Campus</b></span></div>`;
 const P1 = `<div class="poster p1 f${F}"><div class="bloom"></div>
@@ -77,5 +98,15 @@ const P2 = `<div class="poster p2 f${F}">
   <div class="kick">AUCUN BIEN N’EST PETIT</div>
   <div class="msg">Un sourire.<br>Un salut sincère.<br>Un verre d’eau.<i class="fall"></i>Ce que tu crois petit,<br><span class="t">quelqu’un l’attendait.</span></div>
   ${SIG}</div>`;
-document.getElementById('root').innerHTML = P === '2' ? P2 : P1;
+// affiche unique : l'arabe d'abord mais plus petit, le français en avant, l'anglais discret ; le message dans l'encart
+const P3 = `<div class="poster p3 f${F}"><div class="bloom"></div><div class="frame"></div><div class="in"><div class="top">
+  <div class="kick">جُمُعَة مُبَارَكَة</div>
+  <div class="ar">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</div>
+  <p class="fr">«&nbsp;Ô Allah, prie sur notre<br>Prophète Muhammad<br>et accorde-lui la paix.&nbsp;»</p>
+  <p class="en">“O Allah, send Your blessings and peace upon our Prophet Muhammad.”</p></div>
+  <div class="box"><div class="k">AUCUN BIEN N’EST PETIT</div>
+    <p class="m1">Un sourire. Un salut sincère. Un verre d’eau.</p>
+    <p class="m2">Ce que tu crois petit,<br><span class="t">quelqu’un l’attendait.</span></p></div>
+  ${SIG}</div></div>`;
+document.getElementById('root').innerHTML = P === '3' ? P3 : P === '2' ? P2 : P1;
 </script></body></html>

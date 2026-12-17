@@ -1,5 +1,7 @@
 # Affiches du vendredi (Jumu'a)
 
+**Depuis le 18 décembre 2026 : une affiche unique** (`poster.html?p=3`, `node shot1.js <palette> [dossier]` → `jumua-<palette>-45.png` et `-916.png`) : cadre aux coins arrondis ; en haut la prière sur le Prophète ﷺ, l'arabe en premier mais plus petit, la traduction française en avant (le plus grand texte), l'anglais discret ; en bas le message du vendredi dans un encart arrondi aux couleurs inversées de la palette ; la signature sous l'encart. Le diptyque ci-dessous (`p=1`, `p=2`, `shot.js`) reste disponible.
+
 Diptyque hebdomadaire partagé sur WhatsApp : affiche 1, la prière sur le Prophète ﷺ (arabe, français, anglais) ; affiche 2, le message du vendredi (français).
 
 - `poster.html?p=1|2&f=45|916&pal=<palette>` : affiche 1 ou 2, format 4:5 (1080 × 1350) ou statut 9:16 (1080 × 1920, zones de sécurité de 250 px).
