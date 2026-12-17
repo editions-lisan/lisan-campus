@@ -4901,7 +4901,7 @@ const M_CONST = {
       ] } },
       { p: "L'article 52 de la Constitution ivoirienne le résume : sont électeurs « les nationaux ivoiriens des deux sexes, âgés d'au moins dix-huit ans et jouissant de leurs droits civils et politiques »." },
       { h: "Les conditions d'exercice du droit de vote" },
-      { p: "Elles permettent à ceux qui remplissent les conditions de jouissance de **voter réellement**. Elles tiennent à l'**inscription sur la liste électorale**, qui suppose un lien avec la circonscription (domicile, résidence). Dans de nombreux pays, l'inscription est obligatoire sans être assortie de sanction. La liste électorale est **permanente** et **révisée** chaque fois que nécessaire ; en Côte d'Ivoire, elle est établie par la Commission électorale indépendante (CEI)." },
+      { p: "Elles permettent à ceux qui remplissent les conditions de jouissance de **voter réellement**. Elles tiennent à l'**inscription sur la liste électorale**, qui suppose un lien avec la circonscription (domicile, résidence). Dans de nombreux pays, l'inscription est obligatoire sans être assortie de sanction. La liste électorale est **permanente** et **révisée** chaque fois que nécessaire ; en Côte d'Ivoire, elle était établie par la Commission électorale indépendante (CEI), dissoute par l'ordonnance n° 2026-265 du 6 mai 2026 ; le nouveau Code électoral, encore en projet, confie la préparation des élections à l'administration." },
       { h: "B. Les caractères du suffrage" },
       { p: "Le suffrage est **universel, libre, égal et secret** (Constitution ivoirienne, article 52)." },
       { table: { h: ["Caractère", "Signification"], r: [

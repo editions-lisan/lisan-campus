@@ -5,8 +5,442 @@
 // petit test (bonne réponse en premier, l'ordre est mélangé à l'affichage) et leçons du site. La plus récente en premier ;
 // 60 informations au plus. Règles de rédaction : outils/actus/LISEZMOI.md.
 window.ACTUS = {
-  maj: '2026-12-10',
+  maj: '2026-12-17',
   items: [
+    {
+      "id": "code-electoral-loi-organique-conseil-ministres",
+      "d": "2026-12-16",
+      "cat": "institutions",
+      "verif": "2026-12-17",
+      "titre": "Nouveau Code électoral : le Gouvernement adopte un projet de loi organique après la dissolution de la CEI",
+      "texte": "Le 16 décembre 2026, le Conseil des ministres a adopté, sur le rapport du ministre de l’Intérieur et de la Sécurité, un projet de loi organique portant Code électoral. Selon le communiqué, le texte ne modifie ni le droit de vote, ni les modes de scrutin, ni les conditions d’éligibilité et les incompatibilités : il réforme l’organisation des élections après la dissolution de la Commission électorale indépendante (CEI). Il répartit les tâches entre deux acteurs : l’administration chargée des élections (administration territoriale, préfets et sous-préfets), pour la préparation matérielle et logistique des scrutins, et une Commission nationale de recensement des votes, qui collecte les procès-verbaux, compile et proclame les résultats provisoires ; présidée par le premier président de la cour d’appel d’Abidjan, avec des démembrements locaux dirigés par des magistrats, elle ne siégera que pendant les périodes électorales. Le projet doit maintenant être examiné par le Parlement.",
+      "src": [
+        "AIP",
+        "https://www.aip.ci/cote-divoire-aip-le-nouveau-code-electoral-confie-le-recensement-des-votes-a-des-commissions-presidees-par-des-magistrats-conseil-des-ministres/"
+      ],
+      "etapes": [
+        "loi",
+        0
+      ],
+      "comprendre": [
+        [
+          "Qu’est-ce qu’une loi organique, et pourquoi le Code électoral en est-il une ?",
+          "La Constitution distingue les **lois ordinaires** et les **lois organiques**. Les lois organiques « ont pour objet de préciser ou de compléter les dispositions relatives à l’organisation ou au fonctionnement des Institutions » prévues par la Constitution (**article 102**). Pour les élections, c’est la Constitution elle-même qui le demande : les modalités de l’élection du Président de la République et des membres du Parlement « sont déterminées par la Constitution et précisées par **une loi organique** » (**article 51**). Le Code électoral prolonge donc directement la Constitution : il se place **au-dessus des lois ordinaires** et au-dessous de la Constitution dans la **hiérarchie des normes** (voir [La loi : notion, loi et règlement](#l-intro.loi)). On parle aussi de **constitution au sens matériel** : sans faire partie du texte constitutionnel, il règle la dévolution du pouvoir (voir [La Constitution (1)](#l-const.constitution))."
+        ],
+        [
+          "Une loi organique se vote-t-elle comme une loi ordinaire ?",
+          "Non, la procédure est plus exigeante (**article 102**). Le texte ne peut être discuté par la première chambre saisie qu’**après un délai de quinze jours** suivant son dépôt, pour laisser le temps de l’étudier. Il doit être adopté par **chacune des deux chambres à la majorité absolue de ses membres en fonction** (plus de la moitié de tous les députés ou sénateurs, et non des seuls présents). Si les deux chambres ne s’accordent pas, l’Assemblée nationale ne peut adopter le texte en dernière lecture qu’à la **majorité des deux tiers** de ses membres en fonction. Enfin, une loi organique ne peut être promulguée qu’après que le **Conseil constitutionnel** l’a déclarée conforme à la Constitution (articles 102 et 134) : ce contrôle est **obligatoire**, alors qu’il est seulement possible pour une loi ordinaire (article 113)."
+        ],
+        [
+          "Que vérifiera le Conseil constitutionnel ?",
+          "Saisi obligatoirement par le Président de la République, le Président de l’Assemblée nationale ou le Président du Sénat (**article 134**), il contrôlera que le nouveau Code respecte **toute la Constitution** : le suffrage « universel, libre, égal et secret » (**article 52**), les règles de l’élection présidentielle (article 56), et l’**article 51**, qui prévoit encore, dans sa rédaction actuelle, qu’une « Commission indépendante chargée de l’organisation du référendum, des élections présidentielle, législatives et locales […] est une Autorité administrative indépendante ». C’est un **contrôle a priori** (avant la promulgation) : si une disposition est jugée contraire à la Constitution, elle ne peut pas entrer en vigueur (voir [Le contrôle de constitutionnalité des lois](#l-const.controle)). Le même article 51 confie au Conseil constitutionnel le contrôle de la régularité des élections présidentielle et législatives : cette compétence reste la sienne."
+        ],
+        [
+          "Pourquoi confier le recensement des votes à des magistrats ?",
+          "Le **recensement des votes** est l’opération qui réunit les **procès-verbaux** des bureaux de vote, additionne les voix et proclame les **résultats provisoires** ; les résultats **définitifs** de l’élection présidentielle sont proclamés par le **Conseil constitutionnel** (article 127), juge de la régularité de l’élection (article 51). En plaçant à la tête de cette commission le premier président d’une cour d’appel et des magistrats, le Gouvernement s’appuie sur des personnes dont la Constitution garantit l’**indépendance** : « Le juge n’obéit qu’à l’autorité de la loi » (article 140 ; voir [Contraintes, droits et avantages des magistrats](#l-oj.statut)). Une commission **non permanente** ne siège qu’en période électorale : elle n’a ni budget ni personnel propres entre deux scrutins. Les modalités pratiques seront précisées par des textes d’application."
+        ],
+        [
+          "Que signifie « le texte ne touche ni au droit de vote, ni aux modes de scrutin, ni à l’éligibilité » ?",
+          "Ce sont trois notions différentes du droit électoral (voir [Le régime représentatif et le suffrage](#l-const.suffrage) et [Les modes de scrutin](#l-const.scrutins)). Le **droit de vote** désigne qui peut voter (électeurs ivoiriens âgés d’au moins dix-huit ans et jouissant de leurs droits civils et politiques, article 52). Le **mode de scrutin** est la technique qui transforme les voix en sièges ou en élu (scrutin majoritaire à deux tours pour le Président de la République, article 56). L’**éligibilité** désigne les conditions pour être candidat, et les **incompatibilités** les fonctions qu’un élu ne peut pas cumuler avec son mandat. Le projet ne change que l’**organisation administrative** des élections : qui prépare le scrutin, qui recense les votes."
+        ],
+        [
+          "Où en est la procédure ?",
+          "L’adoption en Conseil des ministres n’est que la **première étape** : le projet est un texte du Gouvernement (le Président de la République a l’**initiative des lois**, article 74). Il sera **déposé** sur le bureau d’une chambre, examiné par sa **commission** puis voté en **séance plénière**, puis par l’autre chambre (articles 109 et 110), à la majorité absolue requise pour une loi organique, contrôlé par le Conseil constitutionnel, **promulgué** dans les trente jours (article 74) et **publié** au Journal officiel. Il fait suite à la dissolution de la CEI par l’ordonnance n° 2026-265 du 6 mai 2026, dont la ratification a été votée le même jour par l’Assemblée nationale (voir [l’information du 16 décembre](#actu-cei-dissolution-pleniere))."
+        ]
+      ],
+      "retenir": "Le Code électoral est une **loi organique** (article 51) : votée à la **majorité absolue** des membres de chaque chambre et **obligatoirement** contrôlée par le Conseil constitutionnel avant sa promulgation (articles 102 et 134).",
+      "textes": [
+        "Constitution, articles 51, 52, 56, 74, 102, 109, 110, 113, 127, 134 et 140",
+        "Ordonnance n° 2026-265 du 6 mai 2026 portant dissolution de la Commission électorale indépendante"
+      ],
+      "test": [
+        [
+          "Avant sa promulgation, une loi organique doit…",
+          [
+            "être déclarée conforme à la Constitution par le Conseil constitutionnel",
+            "être approuvée par référendum",
+            "être signée par le premier président de la cour d’appel"
+          ],
+          "Articles 102 et 134 : le contrôle est obligatoire pour les lois organiques."
+        ],
+        [
+          "Une loi organique est adoptée par chaque chambre à la majorité…",
+          [
+            "absolue de ses membres en fonction",
+            "simple des présents",
+            "des trois quarts des votants"
+          ],
+          "Article 102 ; en cas de désaccord, l’Assemblée nationale statue à la majorité des deux tiers de ses membres."
+        ],
+        [
+          "Le « mode de scrutin » désigne…",
+          [
+            "la technique qui transforme les voix en sièges ou en élu",
+            "l’âge minimum pour voter",
+            "l’autorité qui proclame les résultats"
+          ],
+          "Exemple : le scrutin majoritaire à deux tours de l’élection présidentielle (article 56)."
+        ]
+      ],
+      "cours": [
+        [
+          "La Constitution (4) : le contrôle de constitutionnalité des lois",
+          "#l-const.controle"
+        ],
+        [
+          "Le régime représentatif et le suffrage",
+          "#l-const.suffrage"
+        ],
+        [
+          "Les modes de scrutin",
+          "#l-const.scrutins"
+        ],
+        [
+          "La loi : notion, loi et règlement",
+          "#l-intro.loi"
+        ]
+      ]
+    },
+    {
+      "id": "cei-dissolution-pleniere",
+      "d": "2026-12-16",
+      "cat": "lois",
+      "verif": "2026-12-17",
+      "titre": "Dissolution de la CEI : l’Assemblée nationale vote la loi de ratification en séance plénière",
+      "texte": "Le 16 décembre 2026, réunie en séance plénière, l’Assemblée nationale a adopté à l’unanimité des membres présents le projet de loi portant ratification de l’ordonnance n° 2026-265 du 6 mai 2026, qui dissout la Commission électorale indépendante (CEI) et abroge la loi n° 2001-634 du 9 octobre 2001 qui l’avait créée, ainsi que ses lois modificatives. Selon le rapport de la commission des affaires générales et institutionnelles, l’ordonnance a été prise sur le fondement de l’habilitation donnée au Président de la République par la loi de finances pour 2026. Le texte avait été adopté en commission le 17 novembre ; il doit encore être examiné par le Sénat.",
+      "src": [
+        "KOACI",
+        "https://www.koaci.com/article/2026/12/16/cote-divoire/politique/cote-divoire-fin-de-la-cei-les-deputes-ouvrent-la-voie-a-une-nouvelle-ere-electorale_203754.html"
+      ],
+      "etapes": [
+        "ordonnance",
+        4
+      ],
+      "comprendre": [
+        [
+          "La commission avait déjà voté : pourquoi un nouveau vote ?",
+          "La **commission** (ici la commission des affaires générales et institutionnelles, CAGI) **prépare** le travail : elle entend le ministre, discute le texte et peut l’amender, puis désigne un **rapporteur** qui présente ses conclusions. Mais seule la **séance plénière**, qui réunit tous les députés, **vote au nom de l’Assemblée nationale** : c’est ce vote qui compte. Voir l’étape précédente : [le vote en commission du 17 novembre](#actu-cei-ratification)."
+        ],
+        [
+          "« À l’unanimité des membres présents » : tous les députés ont-ils voté pour ?",
+          "Non : tous les députés **présents dans l’hémicycle au moment du vote** ont voté pour, sans voix contre ni abstention. Les absents ne sont pas comptés, sauf s’ils ont **délégué** leur vote à un collègue (article 96). L’unanimité des présents n’est donc pas l’unanimité de tous les membres de l’Assemblée. Pour une loi ordinaire comme une loi de ratification, la **majorité simple** des suffrages exprimés suffit ; seules certaines lois exigent une majorité plus forte, comme les lois organiques (majorité absolue des membres, article 102)."
+        ],
+        [
+          "Qu’est-ce qu’une loi d’habilitation, et pourquoi la loi de finances ?",
+          "Pour prendre une ordonnance, le Président de la République doit d’abord obtenir du Parlement, **par une loi**, l’autorisation d’agir « pendant un délai limité » dans le domaine de la loi : c’est la **loi d’habilitation** (**article 106**). Elle peut être une loi propre ou un article d’une autre loi : en Côte d’Ivoire, la **loi de finances** de l’année contient souvent cette habilitation, valable pour l’année budgétaire. L’ordonnance de mai 2026 a été prise en **Conseil des ministres** et s’applique depuis sa **publication** : la CEI n’existe donc plus depuis cette date, même avant la ratification."
+        ],
+        [
+          "Que change la ratification ?",
+          "Avant la ratification, l’ordonnance est un acte du **pouvoir exécutif** : elle a une valeur **réglementaire** et pourrait être contestée devant le juge. La **loi de ratification** lui donne **valeur de loi**. Après le délai d’habilitation, ses dispositions qui relèvent du domaine de la loi ne peuvent plus être modifiées que **par une loi** (article 106, alinéa 3). La loi de ratification ne sera définitive qu’une fois adoptée dans les mêmes termes par le **Sénat** (article 110), puis **promulguée** (article 74) et **publiée** au Journal officiel."
+        ],
+        [
+          "Que signifie « abroger » une loi ?",
+          "**Abroger**, c’est supprimer une règle **pour l’avenir** : la loi n° 2001-634 du 9 octobre 2001 et les lois qui l’avaient modifiée cessent de produire des effets à partir de l’entrée en vigueur du texte abrogatoire, sans effacer ce qui a été fait sous leur empire (les élections organisées par la CEI restent valables). L’abrogation est **expresse** quand un texte la prononce, comme ici, et **tacite** quand une loi nouvelle est incompatible avec l’ancienne (voir [La force obligatoire de la loi](#l-intro.forceloi) et [L’application de la loi dans le temps](#l-intro.temps)). Le même jour, le Gouvernement a adopté le projet de **Code électoral** qui organise la suite (voir [l’information sur le Code électoral](#actu-code-electoral-loi-organique-conseil-ministres))."
+        ]
+      ],
+      "retenir": "Une ordonnance s’applique dès sa publication (article 106), mais seule la **loi de ratification**, votée par les deux chambres en séance plénière, lui donne valeur législative ; abroger une loi, c’est la supprimer pour l’avenir.",
+      "textes": [
+        "Constitution, articles 74, 96, 102, 106 et 110",
+        "Ordonnance n° 2026-265 du 6 mai 2026 portant dissolution de la CEI",
+        "Loi n° 2001-634 du 9 octobre 2001 portant création de la CEI (abrogée)"
+      ],
+      "test": [
+        [
+          "Qui vote une loi au nom de l’Assemblée nationale ?",
+          [
+            "la séance plénière",
+            "la commission compétente",
+            "le rapporteur"
+          ],
+          "La commission prépare ; seule la plénière adopte le texte au nom de la chambre."
+        ],
+        [
+          "« À l’unanimité des membres présents » signifie que…",
+          [
+            "aucun député présent n’a voté contre ni ne s’est abstenu",
+            "tous les députés de l’Assemblée ont voté pour",
+            "la loi a été adoptée sans vote"
+          ],
+          "Les absents ne sont pas comptés, sauf délégation de vote (article 96)."
+        ],
+        [
+          "Abroger une loi, c’est…",
+          [
+            "la supprimer pour l’avenir",
+            "l’annuler depuis son origine",
+            "la suspendre provisoirement"
+          ],
+          "L’abrogation n’efface pas les effets déjà produits."
+        ]
+      ],
+      "cours": [
+        [
+          "La loi : notion, loi et règlement",
+          "#l-intro.loi"
+        ],
+        [
+          "La force obligatoire de la loi",
+          "#l-intro.forceloi"
+        ],
+        [
+          "L’application de la loi dans le temps",
+          "#l-intro.temps"
+        ]
+      ]
+    },
+    {
+      "id": "code-penal-reforme-pleniere",
+      "d": "2026-12-16",
+      "cat": "lois",
+      "verif": "2026-12-17",
+      "titre": "Code pénal : l’Assemblée nationale adopte la réforme en séance plénière, avec dix autres projets de loi",
+      "texte": "Le 16 décembre 2026, l’Assemblée nationale a adopté en séance plénière onze projets de loi, dont celui qui modifie la loi n° 2019-574 du 26 juin 2019 portant Code pénal, adopté en commission le 3 décembre : il renforce notamment la répression de l’orpaillage clandestin (jusqu’à vingt ans d’emprisonnement et 500 millions de FCFA d’amende pour ses commanditaires et bénéficiaires). Au cours de la séance, un amendement présenté par un député sur la privation des droits civiques a été rejeté par 175 voix contre, 25 pour et 3 abstentions. Les députés ont aussi adopté, entre autres, les projets de loi portant réglementation bancaire et réglementation de la microfinance, et la ratification de l’ordonnance qui dissout la CEI. Ces textes doivent encore être examinés par le Sénat.",
+      "src": [
+        "AIP",
+        "https://www.aip.ci/cote-divoire-aip-les-deputes-adoptent-11-projets-de-loi-pour-reformer-plusieurs-secteurs-economiques/"
+      ],
+      "etapes": [
+        "loi",
+        3
+      ],
+      "comprendre": [
+        [
+          "Qu’est-ce qu’un amendement ?",
+          "Un **amendement** est une proposition de **modification** d’un texte en discussion : ajouter, supprimer ou réécrire une phrase ou un article. « Le Président de la République et les membres du Parlement ont le **droit d’amendement** » (**article 107**). Chaque amendement est discuté puis **mis aux voix** séparément, avant le vote sur l’ensemble du texte. Un amendement **rejeté** ne modifie pas le texte ; un amendement adopté y est intégré. Les amendements des parlementaires ne sont pas recevables s’ils diminuent les ressources publiques ou créent une charge publique sans compensation (même article)."
+        ],
+        [
+          "Que montrent les chiffres 175, 25 et 3 ?",
+          "Ils décrivent un **scrutin public** sur l’amendement : 175 députés ont voté **contre**, 25 **pour** et 3 se sont **abstenus**, soit 203 votants. Les **suffrages exprimés** sont les voix pour et contre (200) : l’amendement a recueilli 25 voix sur 200, soit **12,5 %**, loin de la **majorité simple** (plus de la moitié des suffrages exprimés, ici au moins 101 voix). L’abstention montre qu’un député prend part au vote sans se prononcer ; dans le calcul de la majorité simple, elle ne compte ni pour ni contre."
+        ],
+        [
+          "Que sont les « droits civiques » ?",
+          "Les **droits civiques** sont les droits liés à la qualité de citoyen : **voter**, **être élu**, exercer une fonction publique, être juré ou témoin en justice… Le droit pénal permet au juge, dans les cas prévus par la loi, de prononcer contre un condamné une **privation des droits civiques** à titre de **peine complémentaire**, qui s’ajoute à la peine principale (emprisonnement, amende). La Constitution réserve à la loi « la citoyenneté, les **droits civiques** » et « la détermination des crimes et délits ainsi que des peines » (**article 101**), et ne reconnaît la qualité d’électeur qu’aux nationaux « jouissant de leurs droits civils et politiques » (**article 52**) : c’est pourquoi le débat a lieu au Parlement."
+        ],
+        [
+          "Le nouveau Code pénal s’applique-t-il déjà ?",
+          "Non. Le texte a franchi l’étape de la **première chambre** (commission, puis séance plénière). Il doit encore être adopté **dans les mêmes termes** par le **Sénat** (article 110), puis **promulgué** par le Président de la République dans les trente jours (article 74) et **publié** au Journal officiel. Et même alors, les peines nouvelles, plus sévères, ne s’appliqueront qu’aux faits commis **après** son entrée en vigueur : « Nul ne peut être poursuivi […] qu’en vertu d’une loi promulguée antérieurement aux faits » (**article 7**) ; c’est la **non-rétroactivité de la loi pénale plus sévère** (voir [L’application de la loi dans le temps](#l-intro.temps)). Voir l’étape précédente : [le vote en commission du 3 décembre](#actu-code-penal-reforme-commission)."
+        ],
+        [
+          "Pourquoi tant de textes votés le même jour ?",
+          "En fin de **session ordinaire**, l’Assemblée nationale examine en séance plénière les textes déjà étudiés par ses commissions : ici, des lois financières (réglementation **bancaire** et de la **microfinance**, qui transposent des lois uniformes de l’UMOA), des **lois de ratification d’ordonnances** (Fonds souverain, Caisse des dépôts et consignations, dissolution des fonds de soutien liés au Covid-19, CEI) et la réforme du Code pénal. Chaque texte fait l’objet d’un **vote distinct**. Voir aussi [la loi bancaire en commission](#actu-loi-bancaire-commission) et [la microfinance en commission](#actu-microfinance-loi-commission)."
+        ]
+      ],
+      "retenir": "Un **amendement** modifie un texte en discussion (article 107) ; il est voté séparément, à la majorité des suffrages exprimés. Le Code pénal réformé ne s’appliquera qu’après le vote du Sénat, la promulgation et la publication, et jamais à des faits antérieurs (article 7).",
+      "textes": [
+        "Constitution, articles 7, 52, 74, 101, 107 et 110",
+        "Loi n° 2019-574 du 26 juin 2019 portant Code pénal, modifiée par les lois n° 2021-893 du 21 décembre 2021 et n° 2024-358 du 11 juin 2024"
+      ],
+      "test": [
+        [
+          "Un amendement est…",
+          [
+            "une proposition de modification d’un texte en discussion",
+            "le vote final sur l’ensemble du texte",
+            "la décision de promulguer la loi"
+          ],
+          "Article 107 : droit d’amendement du Président de la République et des parlementaires."
+        ],
+        [
+          "Sur 175 voix contre, 25 pour et 3 abstentions, combien y a-t-il de suffrages exprimés ?",
+          [
+            "200",
+            "203",
+            "178"
+          ],
+          "Les abstentions ne sont pas des suffrages exprimés : 175 + 25 = 200."
+        ],
+        [
+          "Une peine plus sévère votée en 2026 s’applique-t-elle à un fait commis en 2025 ?",
+          [
+            "Non, la loi pénale plus sévère n’est jamais rétroactive",
+            "Oui, dès la promulgation",
+            "Oui, si le juge le décide"
+          ],
+          "Article 7 de la Constitution."
+        ]
+      ],
+      "cours": [
+        [
+          "Les matières du droit (notions de droit pénal)",
+          "#l-intro.matieres"
+        ],
+        [
+          "L’application de la loi dans le temps",
+          "#l-intro.temps"
+        ],
+        [
+          "La loi : notion, loi et règlement",
+          "#l-intro.loi"
+        ]
+      ]
+    },
+    {
+      "id": "juridictions-administratives-ordonnance",
+      "d": "2026-12-16",
+      "cat": "justice",
+      "verif": "2026-12-17",
+      "titre": "Juridictions administratives : une ordonnance organise la transition avant leur entrée en activité",
+      "texte": "Le 16 décembre 2026, le Conseil des ministres a adopté, sur le rapport du garde des Sceaux, ministre de la Justice et des Droits de l’Homme, une ordonnance portant dispositions transitoires relatives aux procédures devant les juridictions administratives, ainsi que le projet de loi de ratification de cette ordonnance. Selon le communiqué, en attendant l’adoption de deux codes de procédure distincts, l’un civil, l’autre administratif, les tribunaux de première instance et les cours d’appel gardent leur compétence en matière administrative et le code de procédure actuel continue de s’appliquer à ces affaires ; les nouvelles juridictions administratives ne connaîtront que des litiges nés après leur ouverture, et les affaires déjà en cours seront jugées jusqu’à leur terme par les juridictions qui en sont saisies.",
+      "src": [
+        "Afrik Soir (communiqué du Conseil des ministres)",
+        "https://afriksoir.net/cote-divoire-communbique-du-conseil-des-ministres-du-mercredi-16-decembre-2026/"
+      ],
+      "etapes": [
+        "ordonnance",
+        1
+      ],
+      "comprendre": [
+        [
+          "Qu’est-ce qu’une juridiction administrative ?",
+          "C’est un tribunal chargé de juger les litiges entre les particuliers et l’**Administration** (l’État, les collectivités territoriales, les établissements publics) : annulation d’un acte administratif illégal, responsabilité de l’Administration, contrats administratifs… La Constitution prévoit deux **ordres de juridictions** : l’**ordre judiciaire**, au sommet duquel se trouve la **Cour de cassation**, et l’**ordre administratif**, au sommet duquel se trouve le **Conseil d’État** (articles 148 et 149). La justice est rendue notamment par « les tribunaux de Première instance, les **tribunaux administratifs** » (**article 143**). Le Conseil d’État juge en appel ou en cassation les décisions des tribunaux administratifs, et directement les recours en annulation contre les actes des autorités administratives centrales (article 149). Voir [Cour de cassation, Conseil d’État et Tribunal des conflits](#l-oj.cassation)."
+        ],
+        [
+          "Pourquoi les tribunaux de première instance jugent-ils encore des affaires administratives ?",
+          "Parce que les **tribunaux administratifs** prévus par la Constitution doivent être **effectivement installés** (locaux, magistrats, greffes) avant de pouvoir juger. En attendant, l’ordonnance maintient la solution actuelle : les **tribunaux de première instance** et les **cours d’appel**, juridictions de l’ordre judiciaire, continuent de trancher le contentieux administratif qui leur revient, selon le **code de procédure** en vigueur. C’est une **disposition transitoire** : elle évite un vide pendant lequel aucun juge ne serait compétent, ce qui porterait atteinte au **droit d’accès à la justice** (voir [Le tribunal de première instance](#l-oj.tpi))."
+        ],
+        [
+          "Pourquoi les affaires déjà en cours restent-elles devant le même juge ?",
+          "Pour la **sécurité juridique** des justiciables. Une règle nouvelle de **compétence** ou de **procédure** s’applique en principe **immédiatement** aux procès, mais le législateur peut l’écarter : ici, l’ordonnance prévoit que les nouvelles juridictions ne jugeront que les **litiges nés après leur ouverture** et que les affaires **pendantes** (déjà engagées) seront jugées jusqu’à la **décision définitive** par le juge déjà saisi. On évite ainsi qu’un procès commencé devant un tribunal soit transféré en cours de route, avec retards et frais. C’est une application des règles des **conflits de lois dans le temps** : non-rétroactivité et effet immédiat aménagé par des dispositions transitoires (voir [L’application de la loi dans le temps](#l-intro.temps))."
+        ],
+        [
+          "Pourquoi passer par une ordonnance ?",
+          "L’« organisation des juridictions judiciaires, administratives et financières ainsi que la **procédure** suivie devant ces juridictions » relève du **domaine de la loi** (**article 101**). Le Gouvernement ne peut donc pas régler la question par décret. Avec l’**habilitation** du Parlement, le Président de la République peut prendre une **ordonnance** en Conseil des ministres ; elle s’applique dès sa **publication**, mais devient **caduque** si le projet de loi de **ratification** n’est pas déposé à temps (**article 106**). C’est pourquoi le Gouvernement a adopté, le même jour, le projet de loi de ratification."
+        ],
+        [
+          "Un code de procédure civile et un code de procédure administrative : pourquoi deux codes ?",
+          "Le juge administratif ne juge pas comme le juge civil. La **procédure civile** est **accusatoire** : les parties conduisent le procès et apportent leurs preuves. La **procédure administrative** est **écrite** et **inquisitoire** : le juge dirige l’instruction, car le particulier est en position de faiblesse face à l’Administration, qui détient les documents. Séparer les deux codes donne à chaque ordre de juridictions des règles adaptées. En attendant ces codes, la procédure actuelle reste applicable."
+        ]
+      ],
+      "retenir": "L’ordre administratif (tribunaux administratifs, Conseil d’État) juge les litiges avec l’Administration (articles 143 et 149) ; jusqu’à leur ouverture, les tribunaux de première instance et les cours d’appel restent compétents, et les affaires en cours restent devant le juge déjà saisi.",
+      "textes": [
+        "Constitution, articles 101, 106, 143, 148 et 149"
+      ],
+      "test": [
+        [
+          "La plus haute juridiction de l’ordre administratif est…",
+          [
+            "le Conseil d’État",
+            "la Cour de cassation",
+            "le Conseil constitutionnel"
+          ],
+          "Article 149 de la Constitution."
+        ],
+        [
+          "Selon l’ordonnance, un litige administratif déjà engagé devant un tribunal de première instance…",
+          [
+            "reste jugé par ce tribunal jusqu’à la décision définitive",
+            "est transféré au tribunal administratif dès son ouverture",
+            "est annulé"
+          ],
+          "Les nouvelles juridictions ne connaîtront que des litiges nés après leur ouverture."
+        ],
+        [
+          "La procédure suivie devant les juridictions relève…",
+          [
+            "du domaine de la loi",
+            "du pouvoir réglementaire autonome",
+            "du règlement intérieur des tribunaux"
+          ],
+          "Article 101 ; d’où l’ordonnance, prise sur habilitation (article 106)."
+        ]
+      ],
+      "cours": [
+        [
+          "Cour de cassation, Conseil d’État et Tribunal des conflits",
+          "#l-oj.cassation"
+        ],
+        [
+          "Le tribunal de première instance (TPI)",
+          "#l-oj.tpi"
+        ],
+        [
+          "L’application de la loi dans le temps",
+          "#l-intro.temps"
+        ]
+      ]
+    },
+    {
+      "id": "loi-finances-2027-senat-adoptee",
+      "d": "2026-12-10",
+      "cat": "lois",
+      "verif": "2026-12-17",
+      "titre": "Loi de finances 2027 : le Sénat adopte le budget à l’unanimité, fin de la navette parlementaire",
+      "texte": "Le 10 décembre 2026 à Yamoussoukro, le Sénat a adopté à l’unanimité, en séance plénière, le projet de loi de finances pour 2027 et son annexe fiscale, déjà votés par l’Assemblée nationale : un budget de 18 466,1 milliards de FCFA. Selon les comptes rendus, le déficit budgétaire passerait de 3,8 % du PIB en 2026 à 3,5 % en 2027, avec l’objectif de revenir à la norme communautaire de 3 % en 2028. L’annexe fiscale, de 41 articles, prévoit notamment une taxe sur l’or variable selon le cours de l’once (jusqu’à 12 %), l’extension du marquage fiscal aux boissons autres que l’eau et le relèvement de 5 % à 7 % du droit unique de sortie sur la noix de cajou brute. Le texte, adopté dans les mêmes termes par les deux chambres, doit maintenant être promulgué et publié pour s’appliquer au 1er janvier 2027.",
+      "src": [
+        "Abidjan.net",
+        "https://news.abidjan.net/articles/750386/cote-divoire-le-senat-adopte-a-lunanimite-le-budget-2027-de-18466-milliards-de-fcfa"
+      ],
+      "etapes": [
+        "finances",
+        5
+      ],
+      "comprendre": [
+        [
+          "Que veut dire « fin de la navette parlementaire » ?",
+          "La **navette** est le va-et-vient d’un texte entre les deux chambres jusqu’à ce qu’elles adoptent un **texte identique** (**article 110**). Pour le budget, l’Assemblée nationale vote en premier, puis le Sénat. Ici, le Sénat a adopté le texte **dans les mêmes termes** que l’Assemblée : il est donc **définitivement adopté** par le Parlement, sans deuxième lecture ni commission mixte paritaire. Voir les étapes précédentes : [la commission du Sénat](#actu-loi-finances-2027-senat-commission) et [la commission de l’Assemblée nationale](#actu-loi-finances-2027-commission)."
+        ],
+        [
+          "Qu’est-ce que l’« annexe fiscale » ?",
+          "C’est la partie de la loi de finances qui **modifie les impôts et taxes** : création d’une taxe, changement d’un taux, d’une exonération ou d’un crédit d’impôt. Ces règles relèvent de la loi : elle fixe « l’assiette, le taux et les modalités de recouvrement des impositions de toute nature » (**article 101**), car c’est au Parlement de **consentir l’impôt** (« le Parlement vote la loi et consent l’impôt », **article 93**). Les mesures fiscales nouvelles sont regroupées dans l’annexe et votées avec le budget. Exemple de calcul : passer d’un droit de 5 % à 7 % augmente la taxe de **40 %** (2 points sur 5)."
+        ],
+        [
+          "« Budget en équilibre » et « déficit de 3,5 % » : n’est-ce pas contradictoire ?",
+          "Non. La Constitution impose que le Parlement vote « le budget en équilibre » et que le projet prévoie « les recettes nécessaires à la couverture intégrale des dépenses » (**article 112**) : toutes les dépenses autorisées doivent être **financées**, par les impôts mais aussi par les **emprunts**. Le **déficit budgétaire**, lui, mesure l’écart entre les dépenses et les seules **recettes définitives** (impôts, dons…), en pourcentage du **produit intérieur brut** (PIB, la richesse produite en un an) : c’est la part couverte par l’emprunt. La « norme de 3 % » est un **critère de convergence** de l’**UEMOA** : les États membres s’engagent à ne pas dépasser ce plafond, pour la stabilité de la monnaie commune."
+        ],
+        [
+          "Que reste-t-il à faire avant le 1er janvier ?",
+          "Le Président de la République doit **promulguer** la loi dans les **trente jours** suivant sa transmission (cinq en cas d’urgence) ; il peut, avant, demander une **seconde délibération** que le Parlement ne peut refuser (**article 74**). La loi peut aussi être déférée au **Conseil constitutionnel** avant sa promulgation par les autorités prévues à l’**article 113** (Président de la République, présidents des chambres, un dixième des députés ou des sénateurs, groupes parlementaires) ; la saisine suspend le délai de promulgation. La loi est ensuite **publiée** au Journal officiel et s’applique à l’**exercice budgétaire** qui commence le 1er janvier 2027 : c’est le principe d’**annualité budgétaire**."
+        ]
+      ],
+      "retenir": "Le budget devient définitif quand les deux chambres ont adopté un **texte identique** (article 110) ; l’**annexe fiscale** est la part de la loi de finances qui modifie les impôts, que seul le Parlement peut consentir (articles 93 et 101).",
+      "textes": [
+        "Constitution, articles 74, 93, 101, 110, 112 et 113",
+        "Loi organique n° 2014-336 du 5 juin 2014 relative aux lois de finances"
+      ],
+      "test": [
+        [
+          "La navette parlementaire prend fin quand…",
+          [
+            "les deux chambres ont adopté un texte identique",
+            "le Sénat a voté, quel que soit son texte",
+            "le Président de la République a signé le projet"
+          ],
+          "Article 110 : examen successif en vue de l’adoption d’un texte identique."
+        ],
+        [
+          "Qui consent l’impôt selon la Constitution ?",
+          [
+            "le Parlement",
+            "le ministre des Finances",
+            "la Cour des comptes"
+          ],
+          "Article 93 : « Le Parlement vote la loi et consent l’impôt »."
+        ],
+        [
+          "Un droit de sortie passe de 5 % à 7 %. De combien augmente-t-il ?",
+          [
+            "de 40 %",
+            "de 2 %",
+            "de 7 %"
+          ],
+          "Il gagne 2 points ; 2 ÷ 5 = 0,4, soit 40 %."
+        ]
+      ],
+      "cours": [
+        [
+          "La loi : notion, loi et règlement",
+          "#l-intro.loi"
+        ],
+        [
+          "La force obligatoire de la loi",
+          "#l-intro.forceloi"
+        ],
+        [
+          "Le Conseil constitutionnel et la Cour des comptes",
+          "#l-oj.cc-comptes"
+        ]
+      ]
+    },
     { id: 'loi-finances-2027-senat-commission', d: '2026-12-08', cat: 'lois', verif: '2026-12-10',
       titre: 'Loi de finances 2027 : le Sénat examine le budget en commission, ministère par ministère',
       texte: 'Le 7 décembre 2026 à Yamoussoukro, le ministre de l’Économie, des Finances et du Budget a présenté à la commission des affaires économiques et financières (CAEF) du Sénat le projet de loi de finances pour 2027, déjà examiné par l’Assemblée nationale : un budget de 18 466,1 milliards de FCFA en équilibre. Les sénateurs en examinent depuis les crédits ministère par ministère, adoptés à l’unanimité (par exemple 173,3 milliards de FCFA pour les Affaires étrangères le 7 décembre et 1 719,8 milliards de FCFA pour l’Éducation nationale le 8 décembre). Le 7 décembre, la commission a aussi adopté à l’unanimité le projet de loi de finances rectificative pour 2026, qui porte le budget de l’année de 17 350,2 à 17 372,7 milliards de FCFA, et le projet de loi de règlement du budget 2025. Ces textes doivent encore être votés en séance plénière du Sénat, puis promulgués.',
