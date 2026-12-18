@@ -2288,3 +2288,6 @@ td .nko, .cardface .term .nko { font-size: 2em; line-height: 1.4; }
 .nk-keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
 .nk-out { min-height: 2.6em; padding: 8px 12px; border-radius: 12px; background: var(--soft, #f6f1e6); margin-bottom: 4px; text-align: right; }
 .nk-lat2 { font-weight: 700; font-size: 1.1em; }
+
+.st-dire { display: block; font-size: 1.05rem; margin-top: 4px; }
+.st-txt .nko { font-size: 32px; }

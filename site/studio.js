@@ -17,12 +17,15 @@
   const is = h => h === 'studio' || /^studio~(a[0-3]|nk1)(~tout)?$/.test(h);
   const ar = s => /[؀-ۿ]/.test(s), nk = s => /[߀-߿]/.test(s);
   const NK = lv => lv === 'nk1';
+  // ce qu'il faut dire, en lettres latines, avec une aide pour les sons que l'écriture française note autrement
+  const AIDE = { e: 'é (bouche presque fermée)', 'ɛ': 'è (bouche ouverte)', o: 'o fermé, comme « eau »', 'ɔ': 'o ouvert, comme « or »', u: 'ou', ja: 'dja', ca: 'tcha', 'ɲa': 'gna', gba: 'gba (un seul son, lèvres fermées)', rra: 'rra (r roulé appuyé)', ra: 'ra (r roulé léger)', n: 'n seul, sans voyelle', an: 'an (nasal)', kan: 'kan (nasal)', sen: 'sen (nasal, comme « sin »)' };
+  const dire = x => { const k = x.lat.toLowerCase(); const a = AIDE[k]; return `<span class="st-dire">À dire : <b>${esc(x.lat)}</b>${a ? ` <span class="meta">— ${esc(a)}</span>` : ''}${x.lat.length > 3 && /[\u0300-\u030C]/.test(x.lat.normalize('NFD')) ? ' <span class="meta">— avec les tons : á haut, à bas, â descendant</span>' : ''}</span>`; };
 
   // les textes de chaque niveau, dans l'ordre des leçons, sans doublon (une empreinte = un enregistrement)
   function items(lv) {
     if (NK(lv)) { const s = SUBJECTS.find(x => x.id === 'nko1'); if (!s) return []; const out = [], seen = new Set();
       s.lessons.forEach(l => (l.body || []).forEach(b => (b.nkw || []).forEach(([n, lat, fr]) => { n = String(n || '').trim(); if (!n || !nk(n)) return; const h = audioHash(n); if (seen.has(h)) return; seen.add(h);
-        out.push({ h, t: n, fr: (lat ? '*' + lat + '*' : '') + (fr ? ' · ' + fr : ''), kind: [...n].length <= 3 ? 'Lettre ou syllabe' : 'Mot', lesson: l.title, nk: 1 }); })));
+        out.push({ h, t: n, fr: fr || '', lat: lat || '', kind: [...n].length <= 3 ? 'Lettre ou syllabe' : 'Mot', lesson: l.title, nk: 1 }); })));
       return out; }
     const s = SUBJECTS.find(x => x.id === lv); if (!s) return [];
     const out = [], seen = new Set();
@@ -61,7 +64,7 @@
     let cur = '';
     const rows = list.map(x => { const g = x.lesson !== cur ? (cur = x.lesson, `<h3 class="st-les">${esc(x.lesson)}</h3>`) : '', ok = IDX && IDX[x.h];
       return `${g}<div class="st-row${ok ? ' ok' : ''}" data-st="${x.h}">
-        <div class="st-txt">${x.nk ? `<span class="nko" lang="nqo" dir="rtl">${esc(x.t)}</span>` : `<span class="ara" lang="ar" dir="rtl">${esc(x.t)}</span>`}<small>${esc(x.kind)}${x.fr ? ' · ' + md(x.fr) : ''}</small></div>
+        <div class="st-txt">${x.nk ? `<span class="nko" lang="nqo" dir="rtl">${esc(x.t)}</span>${dire(x)}` : `<span class="ara" lang="ar" dir="rtl">${esc(x.t)}</span>`}<small>${esc(x.kind)}${x.fr ? ' · ' + md(x.fr) : ''}</small></div>
         <div class="st-act"><span class="st-state" aria-live="polite">${ok ? `✓ ${(+ok.d || 0).toFixed(1)} s` : ''}</span>
           <button type="button" class="btn small st-rec" data-st-rec="${x.h}">🎙️ ${ok ? 'Refaire' : 'Enregistrer'}</button>
           ${ok ? `<button type="button" class="btn ghost small" data-st-play="${x.h}">▶ Écouter</button>` : ''}</div></div>`; }).join('');
@@ -73,7 +76,7 @@
           <li>Pièce calme, sans ventilateur ni télévision ; téléphone à 20 cm de la bouche, toujours à la même distance.</li>
           <li>Touchez 🎙️, attendez « Parlez », dites le texte <b>une seule fois</b>, posément, avec toutes ses voyelles, puis touchez ■.</li>
           <li>Prononcez exactement ce qui est écrit (tanwîn, chadda, voyelles longues) ; les silences du début et de la fin sont retirés ensuite.</li>
-          ${NK(lv) ? '<li>N’ko : une consonne seule se dit par son nom (ba, pa, ta…), une syllabe telle qu’écrite ; un mot avec <b>exactement les tons</b> écrits (voir la lecture en lettres latines sous chaque texte).</li>' : '<li>Une lettre seule (carte « ا », « ب »…) : dites son <b>nom</b> (alif, bâ’…), comme le maître la présente.</li>'}
+          ${NK(lv) ? '<li>N’ko : inutile de savoir lire le N’ko ; dites ce qui est indiqué après <b>« À dire »</b>, en lettres latines : une voyelle seule (a, é, è…), une consonne par son nom (ba, pa, ta…), un mot avec <b>exactement les tons</b> indiqués (á haut, à bas, â descendant).</li>' : '<li>Une lettre seule (carte « ا », « ب »…) : dites son <b>nom</b> (alif, bâ’…), comme le maître la présente.</li>'}
           <li>Une prise ne vous plaît pas : touchez « Refaire », la nouvelle remplace l’ancienne.</li></ul></details>
         <div class="actions"><label class="st-auto"><input type="checkbox" data-st-auto${autoplay ? ' checked' : ''}> Réécouter chaque prise juste après</label>
           <a class="btn ghost small" href="#studio~${lv}${all ? '' : '~tout'}">${all ? 'Voir seulement ce qui reste' : 'Voir aussi les textes enregistrés'}</a>
