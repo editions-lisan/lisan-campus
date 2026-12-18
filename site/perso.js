@@ -47,7 +47,8 @@
   }
   function viewIndex() {
     if (!R && !rloading && !rtried) { rtried = true; rload().then(x => { if (x && location.hash === '#perso') route(); }); }
-    if (!P) { if (!loading && !tried) { tried = true; load().then(() => { if (location.hash === '#perso') route(); }); }
+    if (!P && !loading && !tried) { tried = true; load().then(() => { if (location.hash === '#perso') route(); }); }
+    if (!P && !R) {
       return `${crumbs(['Ma révision'])}${head()}<section class="perso-up"><h2>Déposer le contenu de l’espace</h2>
         <p>${err === 'rules' ? 'Publiez d’abord les nouvelles règles Firebase (page Administration, bandeau rouge), puis revenez ici.' : err === 'vide' || err === 'net' ? 'Choisissez le fichier <b>perso-espace.json</b> reçu avec la fiche : il sera rangé dans votre compte, invisible pour les élèves, puis gardé sur cet appareil.' : 'Recherche du contenu dans votre compte…'}</p>
         <div class="actions">${upload('Déposer perso-espace.json', 'application/json,.json', ID)}${err === 'net' ? '<button type="button" class="btn ghost small" data-perso-reload="1">Réessayer</button>' : ''}</div><p class="meta" id="perso-msg" aria-live="polite">${esc(upMsg)}</p></section>`; }
@@ -77,7 +78,7 @@
   }
   function view(h) {
     if (!adm()) return lock;
-    if (h === 'perso' || !P) return viewIndex();
+    if (h === 'perso' || (!P && !R)) return viewIndex();
     const [sid, lid] = h.slice(6).split('.'), s = sub(sid); if (!s) return viewIndex();
     if (!lid) return viewSubject(s);
     const i = s.lessons.findIndex(l => l.id === lid); return i < 0 ? viewSubject(s) : viewLesson(s, i);

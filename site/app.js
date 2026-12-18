@@ -1128,7 +1128,7 @@ function maitreRow(d) {
   const m = MAITRE.info[d.book], up = MAITRE.up[d.book];
   const pick = label => `<label class="btn ghost small lib-up">${label}<input type="file" accept="application/pdf,.pdf" data-maitre-up="${esc(d.book)}" hidden></label>`;
   const info = up ? `Envoi en cours : ${up}` : m ? `Réservé au compte d’administration · ${(m.size / 1048576).toFixed(1).replace('.', ',')} Mo${m.at ? ' · déposé le ' + new Date(m.at).toLocaleDateString('fr-FR') : ''}`
-    : `Réservé au compte d’administration : déposez le PDF ${d.book === 'perso-fiche' ? 'de la fiche' : 'du livret'} depuis votre appareil ; il restera invisible pour les élèves.`;
+    : `Réservé au compte d’administration : déposez le PDF ${d.book === 'perso-fiche' ? 'de la fiche' : /^perso-roman-/.test(d.book) ? 'du roman' : 'du livret'} depuis votre appareil ; il restera invisible pour les élèves.`;
   const act = up ? '' : m ? `<a class="btn small" href="#lire-${esc(d.book)}~maitre">Lire en ligne</a><button type="button" class="btn ghost small" data-maitre-dl="${esc(d.book)}">Télécharger</button>${pick('Remplacer')}` : pick('Déposer le PDF');
   return `<div class="lib-doc">${lock}<div class="lib-dt"><span class="tag">Administration</span>${name}<small>${esc(info)}</small></div><div class="lib-act">${act}</div></div>`;
 }
@@ -1138,7 +1138,7 @@ function maitreDownload(id, btn) {
   A.adminMaitreGet(id).then(buf => {
     if (!buf) throw new Error('absent');
     const url = URL.createObjectURL(new Blob([buf], { type: 'application/pdf' })), a = document.createElement('a');
-    a.href = url; a.download = id === 'perso-fiche' ? 'Fiche_de_revision_L1_Droit_illustree.pdf' : `Lisan_${id}_maitre.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    a.href = url; a.download = id === 'perso-fiche' ? 'Fiche_de_revision_L1_Droit_illustree.pdf' : /^perso-roman-/.test(id) ? `Mizan_Abidjan_tome_${id.slice(12)}.pdf` : `Lisan_${id}_maitre.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   }).catch(() => { if (typeof adminToast === 'function') adminToast('Le livret n’a pas pu être téléchargé. Réessayez.'); })
     .then(() => { if (btn) { btn.disabled = false; btn.textContent = 'Télécharger'; } });
 }
@@ -1150,7 +1150,7 @@ document.addEventListener('change', e => {
   if (f.size > 40 * 1048576) { if (typeof adminToast === 'function') adminToast('Fichier trop lourd (40 Mo au plus).'); return; }
   MAITRE.up[id] = 'lecture du fichier…'; route();
   f.arrayBuffer().then(ab => A.adminMaitrePut(id, new Uint8Array(ab), f.name, (i, n) => { MAITRE.up[id] = `${i} / ${n}`; if (/^#bibliotheque/.test(location.hash)) route(); }))
-    .then(() => { delete MAITRE.up[id]; MAITRE.state = 'idle'; if (typeof adminToast === 'function') adminToast(id === 'perso-fiche' ? 'Fiche de révision déposée.' : 'Livret du maître déposé.'); })
+    .then(() => { delete MAITRE.up[id]; MAITRE.state = 'idle'; if (typeof adminToast === 'function') adminToast(id === 'perso-fiche' ? 'Fiche de révision déposée.' : /^perso-roman-/.test(id) ? 'Roman déposé.' : 'Livret du maître déposé.'); })
     .catch(() => { delete MAITRE.up[id]; if (typeof adminToast === 'function') adminToast('L’envoi a échoué. Vérifiez la connexion, puis réessayez.'); })
     .then(() => { if (/^#bibliotheque/.test(location.hash)) route(); else maitreLoad(); });
 });
