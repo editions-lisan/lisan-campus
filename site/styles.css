@@ -2291,3 +2291,11 @@ td .nko, .cardface .term .nko { font-size: 2em; line-height: 1.4; }
 
 .st-dire { display: block; font-size: 1.05rem; margin-top: 4px; }
 .st-txt .nko { font-size: 32px; }
+
+/* espace personnel : romans juridiques en arabe (perso-romans.json, matières dir: rtl) */
+.perso-ar { font-family: "Lisan Naskh", "Amiri", serif; text-align: right; }
+.perso-ar p, .perso-ar li, .perso-ar td { font-size: 1.32rem; line-height: 2.05; }
+.perso-ar h1 { font-size: 2rem; line-height: 1.6; }
+.perso-ar h2, .perso-ar h3 { line-height: 1.7; }
+.perso-ar .box, .perso-ar table { direction: rtl; }
+.perso-ar .ar-fr { font-family: inherit; direction: ltr; unicode-bidi: isolate; font-size: .78em; opacity: .85; }
