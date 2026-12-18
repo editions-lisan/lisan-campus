@@ -51,7 +51,7 @@
     if (!P && !R) {
       return `${crumbs(['Ma révision'])}${head()}<section class="perso-up"><h2>Déposer le contenu de l’espace</h2>
         <p>${err === 'rules' ? 'Publiez d’abord les nouvelles règles Firebase (page Administration, bandeau rouge), puis revenez ici.' : err === 'vide' || err === 'net' ? 'Choisissez le fichier <b>perso-espace.json</b> reçu avec la fiche : il sera rangé dans votre compte, invisible pour les élèves, puis gardé sur cet appareil.' : 'Recherche du contenu dans votre compte…'}</p>
-        <div class="actions">${upload('Déposer perso-espace.json', 'application/json,.json', ID)}${err === 'net' ? '<button type="button" class="btn ghost small" data-perso-reload="1">Réessayer</button>' : ''}</div><p class="meta" id="perso-msg" aria-live="polite">${esc(upMsg)}</p></section>`; }
+        <div class="actions">${upload('Déposer perso-espace.json', 'application/json,.json', ID)}${upload('Déposer les romans (perso-romans.json)', 'application/json,.json', RID)}${err === 'net' ? '<button type="button" class="btn ghost small" data-perso-reload="1">Réessayer</button>' : ''}</div><p class="meta" id="perso-msg" aria-live="polite">${esc(upMsg)}</p></section>`; }
     return `${crumbs(['Ma révision'])}${head()}<div class="perso-grid">${subjects().map(s => { const p = prog(s);
       return `<a class="perso-card c-${s.color}" href="#perso-${s.id}"><span class="perso-num">${esc(s.num)}</span><span class="perso-ic" aria-hidden="true">${s.icon}</span>
         <b>${esc(s.title)}</b><small>${p.d} / ${p.n} fiches revues</small><span class="bar"><i style="width:${p.pct}%"></i></span></a>`; }).join('')}</div>
