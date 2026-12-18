@@ -60,7 +60,8 @@ L.append(dict(id='intro', title='Pour commencer · Du dioula que vous parlez au 
   {'h': 'Comment on écrit le dioula en lettres latines dans cet espace'},
   {'p': "On reprend l’écriture latine du dioula de Côte d’Ivoire, avec les tons : **á** haut, **à** bas, **â** descendant, **ǎ** montant, la voyelle longue doublée (**aa**), la voyelle nasale suivie de **n** (**kan**). Exemple : *Sòlòmànà Kántɛ́*. Vous retrouverez cette écriture dans l’**atelier** de la dernière leçon, qui transforme votre dioula en N’ko."},
   {'h': 'Écouter'},
-  {'p': "Les mots de chaque leçon sont enregistrés par un locuteur du dioula : touchez ▶ pour les entendre. Les boutons apparaissent au fur et à mesure des enregistrements."},
+  {'p': "Touchez ▶ à côté d’une lettre ou d’un mot pour l’entendre. La voix est une **voix de synthèse du dioula** : les sons sont justes, mais elle ne lit pas les signes de ton et peut placer un ton autrement que ce qui est écrit. Pour les tons, fiez-vous aux signes et à votre oreille ; les enregistrements d’un locuteur la remplaceront au fur et à mesure."},
+  {'box': "Voix de synthèse : modèle MMS-TTS de Meta pour le dioula (licence CC BY-NC 4.0, usage non commercial).", 'title': 'Crédit', 'kind': 'marge'},
   {'box': "Si des lettres s’affichent en petits carrés, rechargez la page une fois connecté à internet : Lisân Campus fournit la police N’ko (Noto Sans NKo).", 'title': 'Affichage', 'kind': 'marge'},
   {'box': f"N’ko = « je dis » ; achevé à Bingerville le 14 avril 1949 par Solomana Kanté. · On écrit de droite à gauche, lettres liées, toutes les voyelles, et le ton. · Vous écrivez votre dioula ; les livres sont souvent en kangbè.", 'title': 'À retenir', 'kind': 'cle'},
 ]))
