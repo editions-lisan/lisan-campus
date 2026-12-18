@@ -6,7 +6,7 @@
 // déclare dans data/audio.js : le site les joue alors partout où ce texte est écouté, à la place de la voix du téléphone.
 // Pages : #studio (niveau 0), #studio~a1, #studio~a2, #studio~a3 ; « ~tout » à la fin montre aussi les textes déjà enregistrés.
 (function () {
-  const LV = [['a0', 'Niveau 0'], ['a1', 'Niveau 1'], ['a2', 'Niveau 2'], ['a3', 'Niveau 3']];
+  const LV = [['a0', 'Arabe 0'], ['a1', 'Arabe 1'], ['a2', 'Arabe 2'], ['a3', 'Arabe 3'], ['nk1', 'N’ko 1']];   // nk1 : les mots de l'espace N’ko (dioula)
   const MAX = 12;                              // secondes au plus par prise
   let IDX = null, loading = null, err = '', msg = '', tries = 0;
   let rec = null;                              // prise en cours : { h, mr, chunks, t0, timer, stream }
@@ -14,11 +14,16 @@
   try { autoplay = localStorage.getItem('lc.studio.auto') !== '0'; } catch (e) {}
   const adm = () => typeof libAdmin === 'function' && libAdmin();
   const A = () => (typeof AUTH === 'function' ? AUTH() : null);
-  const is = h => h === 'studio' || /^studio~a[0-3](~tout)?$/.test(h);
-  const ar = s => /[؀-ۿ]/.test(s);
+  const is = h => h === 'studio' || /^studio~(a[0-3]|nk1)(~tout)?$/.test(h);
+  const ar = s => /[؀-ۿ]/.test(s), nk = s => /[߀-߿]/.test(s);
+  const NK = lv => lv === 'nk1';
 
   // les textes de chaque niveau, dans l'ordre des leçons, sans doublon (une empreinte = un enregistrement)
   function items(lv) {
+    if (NK(lv)) { const s = SUBJECTS.find(x => x.id === 'nko1'); if (!s) return []; const out = [], seen = new Set();
+      s.lessons.forEach(l => (l.body || []).forEach(b => (b.nkw || []).forEach(([n, lat, fr]) => { n = String(n || '').trim(); if (!n || !nk(n)) return; const h = audioHash(n); if (seen.has(h)) return; seen.add(h);
+        out.push({ h, t: n, fr: (lat ? '*' + lat + '*' : '') + (fr ? ' · ' + fr : ''), kind: [...n].length <= 3 ? 'Lettre ou syllabe' : 'Mot', lesson: l.title, nk: 1 }); })));
+      return out; }
     const s = SUBJECTS.find(x => x.id === lv); if (!s) return [];
     const out = [], seen = new Set();
     const add = (t, fr, kind, lesson) => { t = String(t || '').trim(); if (!t || !ar(t)) return; const h = audioHash(t); if (seen.has(h)) return; seen.add(h); out.push({ h, t, fr: fr || '', kind, lesson }); };
@@ -47,7 +52,7 @@
 
   function view(h) {
     if (!adm()) return lock();
-    const m = h.match(/^studio~(a[0-3])(~tout)?$/), lv = m ? m[1] : 'a0', all = !!(m && m[2]);
+    const m = h.match(/^studio~(a[0-3]|nk1)(~tout)?$/), lv = m ? m[1] : 'a0', all = !!(m && m[2]);
     if (!IDX && !loading && !err) load().then(() => { if (is(location.hash.slice(1))) route(); });
     const L = items(lv), done = L.filter(x => IDX && IDX[x.h]).length, pct = L.length ? Math.round(100 * done / L.length) : 0;
     const tabs = `<nav class="lib-tabs st-tabs" aria-label="Niveaux">${LV.map(([id, t]) => { const n = items(id), d = n.filter(x => IDX && IDX[x.h]).length;
@@ -56,19 +61,19 @@
     let cur = '';
     const rows = list.map(x => { const g = x.lesson !== cur ? (cur = x.lesson, `<h3 class="st-les">${esc(x.lesson)}</h3>`) : '', ok = IDX && IDX[x.h];
       return `${g}<div class="st-row${ok ? ' ok' : ''}" data-st="${x.h}">
-        <div class="st-txt"><span class="ara" lang="ar" dir="rtl">${esc(x.t)}</span><small>${esc(x.kind)}${x.fr ? ' · ' + md(x.fr) : ''}</small></div>
+        <div class="st-txt">${x.nk ? `<span class="nko" lang="nqo" dir="rtl">${esc(x.t)}</span>` : `<span class="ara" lang="ar" dir="rtl">${esc(x.t)}</span>`}<small>${esc(x.kind)}${x.fr ? ' · ' + md(x.fr) : ''}</small></div>
         <div class="st-act"><span class="st-state" aria-live="polite">${ok ? `✓ ${(+ok.d || 0).toFixed(1)} s` : ''}</span>
           <button type="button" class="btn small st-rec" data-st-rec="${x.h}">🎙️ ${ok ? 'Refaire' : 'Enregistrer'}</button>
           ${ok ? `<button type="button" class="btn ghost small" data-st-play="${x.h}">▶ Écouter</button>` : ''}</div></div>`; }).join('');
     return `${crumbs(['Administration', 'admin'], ['Studio arabe'])}
-      <header class="st-head"><span class="eyebrow">Administration · enregistrement des voix</span><h1>🎙️ Studio · Apprendre l’arabe</h1>
-        <p class="lead">Chaque mot, syllabe et réplique de l’espace Arabe, enregistré par une vraie voix : les élèves entendront exactement la bonne prononciation.</p>
+      <header class="st-head"><span class="eyebrow">Administration · enregistrement des voix</span><h1>🎙️ Studio · ${NK(lv) ? 'Écrire mon dioula en N’ko' : 'Apprendre l’arabe'}</h1>
+        <p class="lead">${NK(lv) ? 'Chaque lettre, syllabe et mot de l’espace N’ko, dit par un locuteur du dioula : les élèves entendront le son et le ton exacts de ce qui est écrit.' : 'Chaque mot, syllabe et réplique de l’espace Arabe, enregistré par une vraie voix : les élèves entendront exactement la bonne prononciation.'}</p>
         <div class="bar"><i style="width:${pct}%"></i></div><p class="meta">${LV.find(x => x[0] === lv)[1]} : ${done} / ${L.length} textes enregistrés</p>
         <details class="st-tips"><summary>Conseils pour une prise parfaite</summary><ul>
           <li>Pièce calme, sans ventilateur ni télévision ; téléphone à 20 cm de la bouche, toujours à la même distance.</li>
           <li>Touchez 🎙️, attendez « Parlez », dites le texte <b>une seule fois</b>, posément, avec toutes ses voyelles, puis touchez ■.</li>
           <li>Prononcez exactement ce qui est écrit (tanwîn, chadda, voyelles longues) ; les silences du début et de la fin sont retirés ensuite.</li>
-          <li>Une lettre seule (carte « ا », « ب »…) : dites son <b>nom</b> (alif, bâ’…), comme le maître la présente.</li>
+          ${NK(lv) ? '<li>N’ko : une consonne seule se dit par son nom (ba, pa, ta…), une syllabe telle qu’écrite ; un mot avec <b>exactement les tons</b> écrits (voir la lecture en lettres latines sous chaque texte).</li>' : '<li>Une lettre seule (carte « ا », « ب »…) : dites son <b>nom</b> (alif, bâ’…), comme le maître la présente.</li>'}
           <li>Une prise ne vous plaît pas : touchez « Refaire », la nouvelle remplace l’ancienne.</li></ul></details>
         <div class="actions"><label class="st-auto"><input type="checkbox" data-st-auto${autoplay ? ' checked' : ''}> Réécouter chaque prise juste après</label>
           <a class="btn ghost small" href="#studio~${lv}${all ? '' : '~tout'}">${all ? 'Voir seulement ce qui reste' : 'Voir aussi les textes enregistrés'}</a>
@@ -141,7 +146,7 @@
   // lot pour Claude : les prises du niveau, en base64, avec leur texte (aucune donnée d'élève)
   async function exportLevel(lv) {
     const L = items(lv).filter(x => IDX && IDX[x.h]); if (!L.length) return;
-    const out = { format: 'lisan-studio-arabe', v: 1, niveau: lv, date: new Date().toISOString(), items: [] };
+    const out = { format: 'lisan-studio-arabe', v: 1, espace: NK(lv) ? 'nko' : 'arabe', niveau: lv, date: new Date().toISOString(), items: [] };
     for (let i = 0; i < L.length; i++) {
       say(`Préparation : ${i + 1} / ${L.length}…`);
       const c = await A().adminStudioGet(L[i].h); if (!c) continue;
@@ -149,7 +154,7 @@
       out.items.push({ h: L[i].h, t: L[i].t, kind: L[i].kind, m: c.m, d: c.d, b64: btoa(bin) });
     }
     const blob = new Blob([JSON.stringify(out)], { type: 'application/json' }), a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `studio-arabe-${lv}-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+    a.href = URL.createObjectURL(blob); a.download = `studio-${NK(lv) ? 'nko' : 'arabe'}-${lv}-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     say(`Fichier prêt : ${out.items.length} prises. Envoyez-le à Claude dans la conversation.`);
   }

@@ -2276,3 +2276,15 @@ a.pg-st:hover { border-color: color-mix(in srgb, var(--k) 45%, var(--line)); }
 td .nko, .cardface .term .nko { font-size: 2em; line-height: 1.4; }
 .cardface .term .nko { font-size: 2.8em; }
 .opt .nko, .mini .nko { font-size: 1.4em; }
+
+.nk-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+.nk-w { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 10px; border: 1px solid var(--line, #e2ddd3); border-radius: 14px; background: var(--card, #fff); text-align: center; min-width: 0; }
+.nk-big { font-size: 2em; line-height: 1.5; }
+.nk-lat { font-weight: 700; }
+.nk-fr { font-size: .86em; opacity: .8; }
+.nk-play { margin-top: 4px; }
+.nk-tool input { width: 100%; font-size: 1.1em; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line, #ccc); margin: 4px 0 10px; }
+.nk-tool input.nko { font-size: 1.4em; }
+.nk-keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.nk-out { min-height: 2.6em; padding: 8px 12px; border-radius: 12px; background: var(--soft, #f6f1e6); margin-bottom: 4px; text-align: right; }
+.nk-lat2 { font-weight: 700; font-size: 1.1em; }

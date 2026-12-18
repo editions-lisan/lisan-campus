@@ -1,6 +1,6 @@
 # Intègre au site les prises du Studio arabe (fichier studio-arabe-<niveau>-<date>.json, bouton « Préparer pour Claude » de #studio).
 # Chaque prise est nettoyée (bruit grave coupé, silences du début et de la fin retirés, volume égalisé), convertie en MP3 dans
-# site/audio/arabe/<empreinte>.mp3, puis déclarée dans site/data/audio.js (clé arabe/<empreinte>) : le site la joue partout où
+# site/audio/arabe/<empreinte>.mp3 (lots de l'espace N’ko : audio/nko/), puis déclarée dans site/data/audio.js (clé arabe/ ou nko/<empreinte>) : le site la joue partout où
 # ce texte arabe est écouté. L'empreinte est recalculée à partir du texte : une prise dont le texte a changé depuis est écartée.
 # Traitement de la voix (la voix reste la même ; seule la qualité du son change) : bruit grave coupé, souffle de fond réduit avec
 # modération (pour ne pas abîmer les sifflantes ni les emphatiques), clics retirés, « s » adoucis, médium clarifié, niveau rendu
@@ -11,7 +11,7 @@
 # Essai sans rien changer au site : ajouter --essai (les MP3 traités et bruts sont écrits dans un dossier à côté du lot).
 import json, sys, os, base64, subprocess, tempfile, re
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'site'))
-OUT = os.path.join(ROOT, 'audio', 'arabe'); os.makedirs(OUT, exist_ok=True)
+SITE_AUDIO = os.path.join(ROOT, 'audio')   # dossier de l'espace : audio/arabe ou audio/nko (champ « espace » du lot)
 def h36(t):
     h = 5381
     for ch in t:
@@ -50,7 +50,8 @@ ok = bad = 0; redo = []
 for path in files:
     data = json.load(open(path, encoding='utf-8'))
     assert data.get('format') == 'lisan-studio-arabe', path + ' : ce n’est pas un lot du Studio arabe'
-    dest = os.path.splitext(path)[0] + '-essai' if ESSAI else OUT; os.makedirs(dest, exist_ok=True)
+    esp = data.get('espace', 'arabe'); assert esp in ('arabe', 'nko'), esp
+    dest = os.path.splitext(path)[0] + '-essai' if ESSAI else os.path.join(SITE_AUDIO, esp); os.makedirs(dest, exist_ok=True)
     for it in data['items']:
         h = h36(utf16(it['t']))
         if h != it['h']: print('écartée (texte modifié) :', it['t']); bad += 1; continue
@@ -63,7 +64,7 @@ for path in files:
         if d < 0.35: pb.append('vide (aucune parole entendue)')
         if pb: redo.append((it['t'], it.get('kind', ''), pb))
         if 'vide (aucune parole entendue)' in pb: os.unlink(out); bad += 1; continue
-        if not ESSAI: A['arabe/' + h] = {'f': 'audio/arabe/' + h + '.mp3', 'h': h, 'd': d, 't': [0]}
+        if not ESSAI: A[esp + '/' + h] = {'f': f'audio/{esp}/' + h + '.mp3', 'h': h, 'd': d, 't': [0]}
         ok += 1; print('✓' if not pb else '!', it['t'], d, 's', st, ' ; '.join(pb))
     if redo:
         with open(os.path.splitext(path)[0] + '-a-refaire.txt', 'w', encoding='utf-8') as fh:

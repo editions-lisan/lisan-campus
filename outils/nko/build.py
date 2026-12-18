@@ -1,7 +1,9 @@
 # Lisân Campus · espace N'ko : produit site/data/nko.js et le bloc « ESPACE N'KO » de site/data/mini.js.
 # python3 outils/nko/build.py   (ne pas modifier les deux fichiers produits à la main)
-# Sources vérifiées : Unicode (bloc NKo U+07C0–07FF, noms des signes de ton), W3C « N'Ko Script Resources »,
-# R. Ishida, « N'Ko orthography notes » ; histoire : D. W. Oyler, History in Africa 24 (1997).
+# Sources vérifiées : Unicode (bloc NKo U+07C0–07FF), Library of Congress « Mande languages in N’ko script » (règles des tons,
+# gbàralí), R. Ishida « N’Ko orthography notes » (ߓߟߏ, ߛߓߊ߬, ߟߎ߬, ߕߐ߮), graphies publiées de la bibliothèque numérique ASK
+# (Harvard : ߛߟߏ߬ߡߣߊ߬ ߞߊ߲ߕߍ߫, ߓߊ߬ߓߊ߫ ߡߊ߬ߡߊߘߌ߫ ߖߊ߰ߣߍ߫, ߞߓߊ߬, ߓߡߊߣߊ߲ߞߊ߲, ߘߊ߬ߟߎ߬, ߘߐ߬ߝߐ, ߡߊ߲߬ߘߋ߲߬, ߖߍ߯, ߜ߭ߏ߬ߙߋ߫) ;
+# histoire : D. W. Oyler, History in Africa 24 (1997). Pour un locuteur du dioula : on part de l’écriture latine du dioula avec ses tons.
 import json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -27,235 +29,230 @@ FAFA = C['f'] + V['a'] + C['f'] + V['a']                                        
 LU, NU = C['l'] + V['u'] + T['bb'], NA_W + V['u'] + T['bb']                           # ߟߎ߬ / ߠߎ߬ (marque du pluriel)
 num = lambda n: ''.join(D[int(x)] for x in str(n))
 
-def vowel_rows(): return [[K(V['a']), '**a**', 'comme dans « papa »'], [K(V['e']), '**é**', 'comme dans « été » (e fermé)'],
-  [K(V['i']), '**i**', 'comme dans « ami »'], [K(V['è']), '**è**', 'comme dans « mère » (e ouvert)'],
-  [K(V['u']), '**ou**', 'comme dans « nous »'], [K(V['o']), '**o** fermé', 'comme dans « eau », « dos »'],
-  [K(V['ɔ']), '**o** ouvert', 'comme dans « or », « porte »']]
+# mots publiés en N’ko (bibliothèque numérique ASK, Harvard ; r12a ; Library of Congress), avec leur lecture
+SOLO = C['s'] + C['l'] + V['o'] + T['bb'] + C['m'] + C['n'] + V['a'] + T['bb']                  # ߛߟߏ߬ߡߣߊ߬ Sòlòmànà
+BABA = C['b'] + V['a'] + T['bb'] + C['b'] + V['a'] + T['hb']                                      # ߓߊ߬ߓߊ߫ Bàbá
+MAMADI = C['m'] + V['a'] + T['bb'] + C['m'] + V['a'] + C['d'] + V['i'] + T['hb']                  # ߡߊ߬ߡߊߘߌ߫ Màmádí
+JAANE = C['j'] + V['a'] + T['bl'] + C['n'] + V['è'] + T['hb']                                     # ߖߊ߰ߣߍ߫ Jàanɛ́ (Diané)
+JEE = C['j'] + V['è'] + T['hl']                                                                     # ߖߍ߯ Jɛ́ɛ
+KABA = C['k'] + C['b'] + V['a'] + T['bb']                                                           # ߞߓߊ߬ Kàbà
+BAMANANKAN = C['b'] + C['m'] + V['a'] + C['n'] + V['a'] + NAS + C['k'] + V['a'] + NAS                 # ߓߡߊߣߊ߲ߞߊ߲
+DALU = C['d'] + V['a'] + T['bb'] + C['l'] + V['u'] + T['bb']                                       # ߘߊ߬ߟߎ߬ dàlù
+DOFO = C['d'] + V['ɔ'] + T['bb'] + C['f'] + V['ɔ']                                                  # ߘߐ߬ߝߐ dɔ̀fɔ̂ « histoire »
+MANDEN = C['m'] + V['a'] + NAS + T['bb'] + C['d'] + V['e'] + NAS + T['bb']                          # ߡߊ߲߬ߘߋ߲߬ Màndèn
+KARAN = C['k'] + V['a'] + C['r'] + V['a'] + NAS                                                     # ߞߊߙߊ߲ (début de ߞߊߙߊ߲ߡߐ߮)
+KANGBE = C['k'] + V['a'] + NAS + C['gb'] + V['è']                                                   # ߞߊ߲ߜߍ kángbɛ
+GORE = C['gb'] + T['mb'] + V['o'] + T['bb'] + C['r'] + V['e'] + T['hb']                              # ߜ߭ߏ߬ߙߋ߫ Gòré (g noté ߜ߭)
 
-L = []   # leçons
-L.append(dict(id='intro', title='Pour commencer · Une écriture née à Bingerville', body=[
-  {'p': f"Le **N’ko** ({K(NKO)}) est une écriture créée par **Solomana Kanté** (Souleymane Kanté, 1922-1987) pour écrire les **langues mandingues** : le malinké, le bambara, le dioula, le mandinka. En N’ko, le mot « n’ko » veut dire **« je dis »** : c’est la même expression dans toutes ces langues."},
-  {'p': "Kanté, né près de Kankan, en Guinée, faisait du commerce en Côte d’Ivoire. Il a mis au point son alphabet à **Bingerville**, où il a été achevé le **14 avril 1949**. Cette date est aujourd’hui fêtée comme la **Journée de l’alphabet N’ko**. Kanté a ensuite fait connaître son écriture depuis Kankan ; il a écrit lui-même de nombreux livres en N’ko, et l’écriture s’est répandue dans toute l’Afrique de l’Ouest."},
-  {'h': 'Ce qu’il faut savoir avant de commencer'},
-  {'ul': ["**On écrit de droite à gauche**, comme en arabe.",
-          "**Les lettres d’un mot sont liées** entre elles par une ligne de base.",
-          "**Chaque son a sa lettre** : 7 voyelles et 19 consonnes. Rien n’est muet, rien ne se devine.",
-          "**Les voyelles s’écrivent toujours**, et de petits signes posés sur elles notent le **ton** (la hauteur de la voix) et la **longueur** : dans les langues mandingues, le ton peut changer le sens d’un mot.",
-          "**Il n’y a ni majuscules ni minuscules.**"]},
-  {'h': 'Une écriture pour plusieurs langues'},
-  {'p': "Les livres en N’ko sont souvent écrits dans une langue commune, le **kangbè** (« la langue claire »), que comprennent les locuteurs du malinké, du bambara et du dioula. Le même mot écrit se lit dans sa propre langue : le mot « nom », par exemple, s’écrit une seule fois, et chacun le prononce à sa façon (*tɔgɔ* en bambara, *tɔɔ* en malinké)."},
-  {'h': 'Comment apprendre dans cet espace'},
-  {'ol': ["Chaque leçon présente quelques lettres, avec le son français le plus proche.",
-          "Vous lisez des syllabes, puis des mots, et vous vérifiez avec le corrigé.",
-          "Le mini-exercice de fin de leçon doit être réussi pour passer à la leçon suivante ; les cartes de révision vous font revoir toutes les lettres.",
-          "Pour la prononciation exacte et les tons, faites-vous lire les mots par une personne qui parle une langue mandingue : c’est la meilleure façon de bien entendre."]},
-  {'box': "Si des lettres s’affichent en petits carrés sur votre écran, votre appareil n’a pas de police N’ko. Lisân Campus en fournit une (Noto Sans NKo) : rechargez la page une fois connecté à internet.", 'title': 'Affichage', 'kind': 'marge'},
-  {'box': f"N’ko ({K(NKO)}) veut dire « je dis ». · Créé par Solomana Kanté, achevé à Bingerville le 14 avril 1949. · On écrit de droite à gauche, les lettres sont liées. · 7 voyelles, 19 consonnes, des signes pour le ton et la longueur.", 'title': 'À retenir', 'kind': 'cle'},
+def W(*rows): return {'nkw': [list(r) for r in rows]}
+def vowel_rows(): return [[K(V['a']), '**a**', 'a'], [K(V['e']), '**e**', 'é fermé'], [K(V['i']), '**i**', 'i'],
+  [K(V['è']), '**ɛ**', 'è ouvert (écrit è ou ɛ en dioula)'], [K(V['u']), '**u**', 'ou'], [K(V['o']), '**o**', 'o fermé, comme « eau »'],
+  [K(V['ɔ']), '**ɔ**', 'o ouvert, comme « or » (écrit ò ou ɔ en dioula)']]
+
+L = []   # leçons (les identifiants des leçons sont gardés d'une version à l'autre : la progression des élèves reste valable)
+L.append(dict(id='intro', title='Pour commencer · Du dioula que vous parlez au N’ko que vous écrivez', body=[
+  {'p': f"Vous parlez dioula : vous n’avez pas besoin d’apprendre la langue, mais de **l’écrire**. Cet espace part donc de ce que vous dites pour arriver à ce que vous écrivez. Le plus difficile pour un étranger, entendre les **tons**, vous le faites déjà sans y penser : ici, vous apprendrez à les **noter**."},
+  {'p': f"Le **N’ko** ({K(NKO)}, « je dis ») a été mis au point par **Solomana Kanté** ({K(SOLO + ' ' + KANTE)}) à **Bingerville**, et achevé le **14 avril 1949**, date fêtée chaque année comme Journée de l’alphabet N’ko. C’est une écriture faite pour les langues mandingues : chaque son a sa lettre, chaque voyelle s’écrit, et des signes notent le ton et la longueur."},
+  {'h': 'Votre dioula et la langue des livres'},
+  {'p': f"Les livres en N’ko sont souvent écrits dans une langue commune, le **kangbè** ({K(KANGBE)}, « la langue claire »), proche du malinké de Kankan. Vous pouvez écrire **votre dioula tel que vous le parlez**, et vous reconnaîtrez les formes du kangbè en lisant. Deux exemples :"},
+  {'table': {'h': ['En dioula', 'En kangbè (dans les livres)'], 'r': [
+    ['*tɔgɔ* « nom »', f"{K(TO)} *tɔ̂ɔ*"], ['le pluriel par **-w** (*mɔgɔw*)', f"la petite marque séparée {K(LU)} *lù*"]]}},
+  {'h': 'Comment on écrit le dioula en lettres latines dans cet espace'},
+  {'p': "On reprend l’écriture latine du dioula de Côte d’Ivoire, avec les tons : **á** haut, **à** bas, **â** descendant, **ǎ** montant, la voyelle longue doublée (**aa**), la voyelle nasale suivie de **n** (**kan**). Exemple : *Sòlòmànà Kántɛ́*. Vous retrouverez cette écriture dans l’**atelier** de la dernière leçon, qui transforme votre dioula en N’ko."},
+  {'h': 'Écouter'},
+  {'p': "Les mots de chaque leçon sont enregistrés par un locuteur du dioula : touchez ▶ pour les entendre. Les boutons apparaissent au fur et à mesure des enregistrements."},
+  {'box': "Si des lettres s’affichent en petits carrés, rechargez la page une fois connecté à internet : Lisân Campus fournit la police N’ko (Noto Sans NKo).", 'title': 'Affichage', 'kind': 'marge'},
+  {'box': f"N’ko = « je dis » ; achevé à Bingerville le 14 avril 1949 par Solomana Kanté. · On écrit de droite à gauche, lettres liées, toutes les voyelles, et le ton. · Vous écrivez votre dioula ; les livres sont souvent en kangbè.", 'title': 'À retenir', 'kind': 'cle'},
 ]))
 L.append(dict(id='voyelles', title='Leçon 1 · Les sept voyelles', body=[
-  {'p': "Le N’ko a **sept voyelles**. Le français confond souvent deux paires que le N’ko distingue toujours : **é / è** et **o fermé / o ouvert**. Lisez chaque lettre en regardant bien sa forme."},
-  {'table': {'h': ['Lettre', 'Son', 'Repère en français'], 'r': vowel_rows()}},
-  {'h': 'Les paires à ne pas confondre'},
-  {'ul': [f"{K(V['e'])} **é** (bouche presque fermée) et {K(V['è'])} **è** (bouche plus ouverte).",
-          f"{K(V['o'])} **o** de « eau » et {K(V['ɔ'])} **o** de « or »."]},
-  {'p': f"Une voyelle peut commencer un mot : elle s’écrit alors seule, à droite. Le mot {K(V['a'] + C['w'] + V['a'])} se lit **a-wa** (le prénom Awa) : on lit d’abord {K(V['a'])}, à droite, puis la syllabe {K(syl('w','a'))}."},
+  {'p': "Le dioula a sept voyelles, et le N’ko a une lettre pour chacune. Attention aux deux paires que le français mélange : **e / ɛ** et **o / ɔ**. Chacune a sa lettre en N’ko : ne les confondez jamais."},
+  {'table': {'h': ['Lettre', 'Dioula', 'Repère'], 'r': vowel_rows()}},
+  W([V['a'], 'a', ''], [V['e'], 'e', ''], [V['i'], 'i', ''], [V['è'], 'ɛ', ''], [V['u'], 'u', ''], [V['o'], 'o', ''], [V['ɔ'], 'ɔ', '']),
+  {'p': "Le N’ko s’écrit **de droite à gauche**. Une voyelle qui commence un mot s’écrit seule, à droite."},
   {'h': 'Je m’exerce'},
-  {'p': f"Lisez ces voyelles de droite à gauche : {K(' '.join([V['a'], V['i'], V['u'], V['e'], V['è'], V['o'], V['ɔ']]))}"},
-  {'corrige': [{'p': "De droite à gauche : **a, i, ou, é, è, o fermé, o ouvert**."}]},
-  {'box': f"Sept voyelles : {K(V['a'])} a · {K(V['e'])} é · {K(V['i'])} i · {K(V['è'])} è · {K(V['u'])} ou · {K(V['o'])} o fermé · {K(V['ɔ'])} o ouvert.", 'title': 'À retenir', 'kind': 'cle'},
+  {'p': f"Lisez de droite à gauche : {K(' '.join([V['a'], V['ɔ'], V['i'], V['è'], V['u'], V['e'], V['o']]))}"},
+  {'corrige': [{'p': "**a, ɔ, i, ɛ, u, e, o**."}]},
+  {'box': f"{K(V['a'])} a · {K(V['e'])} e · {K(V['i'])} i · {K(V['è'])} ɛ · {K(V['u'])} u · {K(V['o'])} o · {K(V['ɔ'])} ɔ · Deux paires à bien séparer : e / ɛ et o / ɔ.", 'title': 'À retenir', 'kind': 'cle'},
 ]))
-def cons_lesson(lid, title, items, intro, practice, answer, retenir, extra=None):
-  rows = [[K(C[c]), f'**{snd}**', rep, K(syl(c, 'a'))] for c, snd, rep in items]
-  body = [{'p': intro}, {'table': {'h': ['Lettre', 'Son', 'Repère', 'Avec a'], 'r': rows}},
-          {'p': "Pour lire une syllabe, on écrit **la consonne d’abord (à droite), puis la voyelle (à gauche)**, et les deux lettres se lient."}]
+def cons_lesson(lid, title, items, intro, extra=None):
+  rows = [[K(C[c]), f'**{lat}**', rep] for c, lat, rep in items]
+  body = [{'p': intro}, {'table': {'h': ['Lettre', 'Dioula', 'Repère'], 'r': rows}},
+          {'p': "Chaque consonne porte le nom de son son suivi de *a* : on l’appelle et on l’écrit avec la voyelle qui la suit, **la consonne à droite, la voyelle à gauche**, liées."},
+          W(*[[syl(c, 'a'), lat + 'a', ''] for c, lat, rep in items])]
   body += extra or []
-  body += [{'h': 'Je m’exerce'}, {'p': practice}, {'corrige': [{'p': answer}]}, {'box': retenir, 'title': 'À retenir', 'kind': 'cle'}]
+  pr = [(items[k % len(items)][0], 'aieèuoɔ'[k % 7]) for k in range(7)]
+  lat = {'è': 'ɛ'}
+  body += [{'h': 'Je m’exerce'}, {'p': f"Lisez : {K(' '.join(syl(c, v) for c, v in pr))}"},
+           {'corrige': [{'p': '**' + ', '.join(dict(items_l(items))[c] + lat.get(v, v) for c, v in pr) + '**.'}]},
+           {'box': ' · '.join(f"{K(C[c])} {l}" for c, l, r in items) + '.', 'title': 'À retenir', 'kind': 'cle'}]
   return dict(id=lid, title=title, body=body)
-G1 = [('b', 'b', '« bateau »'), ('p', 'p', '« papa »'), ('t', 't', '« tête »'), ('j', 'dj', '« Djibril »'), ('c', 'tch', '« tchatcher »'), ('d', 'd', '« dos »')]
-G2 = [('r', 'r', 'r roulé léger, d’un seul battement'), ('rr', 'rr', 'r roulé appuyé, plusieurs battements'), ('s', 's', '« sac » (jamais « z »)'), ('gb', 'gb', '« gbaka »'), ('f', 'f', '« fête »'), ('k', 'k', '« kilo »')]
-G3 = [('l', 'l', '« lait »'), ('m', 'm', '« mère »'), ('ny', 'gn', '« pagne »'), ('n', 'n', '« nez »'), ('h', 'h', 'h soufflé, comme en anglais « hello »'), ('w', 'w', '« oui »'), ('y', 'y', '« yeux »')]
-def sy(pairs): return K(' '.join(syl(c, v) for c, v in pairs))
-def rd(pairs, lat): return ', '.join(lat)
-L.append(cons_lesson('consonnes1', 'Leçon 2 · Six consonnes : b, p, t, dj, tch, d', G1,
-  "Les consonnes se présentent dans l’ordre de l’alphabet N’ko. Voici les six premières.",
-  f"Lisez ces syllabes de droite à gauche : {sy([('b','a'),('t','i'),('d','u'),('j','è'),('c','o'),('p','e'),('b','ɔ')])}",
-  "**ba, ti, dou, djè, tcho, pé, bɔ** (o ouvert).",
-  f"{K(C['b'])} b · {K(C['p'])} p · {K(C['t'])} t · {K(C['j'])} dj · {K(C['c'])} tch · {K(C['d'])} d. · La consonne s’écrit à droite, la voyelle à sa gauche."))
-L.append(cons_lesson('consonnes2', 'Leçon 3 · Six consonnes : r, rr, s, gb, f, k', G2,
-  "Six nouvelles consonnes, dont deux sons que le français n’a pas : le **r roulé appuyé** et le **gb**, prononcé d’un seul coup, comme dans « gbaka » (le minibus d’Abidjan).",
-  f"Lisez : {sy([('s','a'),('k','u'),('f','ɔ'),('gb','e'),('r','i'),('k','è'),('s','o')])}",
-  "**sa, kou, fɔ, gbé, ri, kè, so**.",
-  f"{K(C['r'])} r · {K(C['rr'])} rr · {K(C['s'])} s · {K(C['gb'])} gb · {K(C['f'])} f · {K(C['k'])} k. · Le gb se dit d’un seul coup, lèvres fermées.",
-  [{'box': f"Dans la langue commune (kangbè), {K(C['gb'])} se lit **gb**. Le N’ko n’a pas de lettre pour le **g** des langues mandingues : selon la langue du lecteur, cette même lettre se prononce aussi **g**, **dj** ou **w** dans certains mots.", 'title': 'Bon à savoir', 'kind': 'marge'}]))
-L.append(cons_lesson('consonnes3', 'Leçon 4 · Sept consonnes : l, m, gn, n, h, w, y', G3,
-  "Les sept dernières consonnes de l’alphabet. Avec elles, vous connaissez les **19 consonnes** du N’ko.",
-  f"Lisez ces prénoms : {K(C['f']+V['a']+C['t']+V['u'])} · {K(C['k']+V['o']+C['f']+V['i'])} · {K(C['m']+V['u']+C['s']+V['a'])} · {K(C['s']+V['a']+C['l']+V['i'])} · {K(V['a']+C['y']+V['a'])}",
-  "**Fatou, Koffi, Moussa, Sali, Aya** (écrits ici sans les signes de ton).",
-  f"{K(C['l'])} l · {K(C['m'])} m · {K(C['ny'])} gn · {K(C['n'])} n · {K(C['h'])} h · {K(C['w'])} w · {K(C['y'])} y. · Le N’ko a 19 consonnes."))
+def items_l(items): return [(c, l) for c, l, r in items]
+G1 = [('b', 'b', 'comme en français'), ('p', 'p', 'rare en dioula, surtout dans les mots empruntés'), ('t', 't', 'comme en français'),
+      ('j', 'j', '« dj », comme dans *jamana*'), ('c', 'c', '« tch », comme dans *cɛ*'), ('d', 'd', 'comme en français')]
+G2 = [('r', 'r', 'r roulé léger'), ('rr', 'rr', 'r roulé appuyé'), ('s', 's', 'toujours « s », jamais « z »'),
+      ('gb', 'gb', 'un seul son, lèvres fermées : *gbɛ*, *gbaka*'), ('f', 'f', 'comme en français'), ('k', 'k', 'comme en français')]
+G3 = [('l', 'l', 'comme en français'), ('m', 'm', 'comme en français'), ('ny', 'ɲ', '« gn », comme dans « pagne »'), ('n', 'n', 'comme en français'),
+      ('h', 'h', 'h soufflé'), ('w', 'w', '« ou » de « oui »'), ('y', 'y', '« y » de « yeux »')]
+L.append(cons_lesson('consonnes1', 'Leçon 2 · b, p, t, j, c, d', G1, "Les consonnes se présentent dans l’ordre de l’alphabet N’ko. Les lettres latines sont celles du dioula de Côte d’Ivoire : **j** se dit « dj », **c** se dit « tch »."))
+L.append(cons_lesson('consonnes2', 'Leçon 3 · r, rr, s, gb, f, k', G2, "Six consonnes, dont le **gb**, un seul son que vous prononcez sans y penser.",
+  [{'box': f"Le N’ko n’a pas de lettre propre pour le **g** du dioula (*mɔgɔ*, *tɔgɔ*) : on l’écrit avec {K(C['gb'])}, que chacun lit selon sa langue. Certains auteurs ajoutent un petit signe pour le distinguer : {K(GORE)} *Gòré*.", 'title': 'Et le g ?', 'kind': 'marge'}]))
+L.append(cons_lesson('consonnes3', 'Leçon 4 · l, m, ɲ, n, h, w, y', G3, "Les sept dernières consonnes. Vous connaissez maintenant **les 19 consonnes** du N’ko."))
 L.append(dict(id='nasales', title='Leçon 5 · Les sons du nez', body=[
-  {'p': "Les langues mandingues ont des **voyelles nasales**, comme le français dans « an », « on », « in ». Le N’ko les note très simplement."},
-  {'h': 'Le point sous la voyelle'},
-  {'p': f"Un **petit point sous une voyelle** la rend nasale : {K(V['a'])} **a** devient {K(V['a'] + NAS)} **an**. Exemple : dans le nom {K(KANTE)} (Kanté), la première syllabe {K(C['k'] + V['a'] + NAS)} se lit **kan**."},
-  {'h': 'Le n qui se prononce seul'},
-  {'p': f"La lettre {K(N_SYL)} est un **n** qui forme une syllabe à lui seul, sans voyelle. C’est le **n’** du mot {K(NKO)} : **n’-ko**, « je dis »."},
-  {'h': 'Quand le l devient n'},
-  {'p': f"Après une voyelle nasale, le son **l** se prononce **n**. Le N’ko a pour cela une lettre propre, {K(NA_W)} (« na woloso »), qui se lit **n**. Ainsi la petite marque du pluriel s’écrit {K(LU)} (**lou**) après une voyelle simple, et {K(NU)} (**nou**) après une voyelle nasale. Il existe de même {K(NYA_W)}, qui se lit **gn** là où **y** devient nasal."},
+  {'p': "Le dioula a des voyelles nasales : *kan*, *sen*, *bon*. Le N’ko les note par **un point sous la voyelle**, sans écrire de **n**."},
+  W([V['a'] + NAS, 'an', ''], [C['k'] + V['a'] + NAS, 'kan', ''], [C['s'] + V['e'] + NAS, 'sen', ''], [MANDEN, 'Màndèn', 'le Manding']),
+  {'h': 'Le n qui forme une syllabe'},
+  {'p': f"La lettre {K(N_SYL)} est un **n** qui se prononce seul, sans voyelle : c’est le *n* de *n’ko* ({K(NKO)}), le *n* de *n bɛ* « je suis »."},
+  W([N_SYL, 'n', ''], [NKO, 'n’kô', '« je dis »']),
+  {'h': 'Quand l ou y deviennent nasals'},
+  {'p': f"Après une voyelle nasale, **l** se prononce **n** et **y** se prononce **ɲ**. Le N’ko a deux lettres pour ces cas : {K(NA_W)} (« na woloso ») et {K(NYA_W)} (« nya woloso »). Dans les livres, la marque du pluriel s’écrit {K(LU)} *lù* après une voyelle simple et {K(NU)} *nù* après une voyelle nasale."},
   {'h': 'Je m’exerce'},
-  {'p': f"Lisez : {K(V['a'] + NAS)} · {K(C['k'] + V['a'] + NAS)} · {K(C['s'] + V['i'] + NAS)} · {K(N_SYL)}"},
-  {'corrige': [{'p': "**an, kan, sin, n’** (le n qui se prononce seul)."}]},
-  {'box': f"Point sous la voyelle = voyelle nasale : {K(V['a']+NAS)} an. · {K(N_SYL)} = n qui forme une syllabe seul ({K(NKO)} n’-ko). · {K(NA_W)} se lit n là où l devient nasal.", 'title': 'À retenir', 'kind': 'cle'},
+  {'p': f"Lisez : {K(C['k'] + V['a'] + NAS)} · {K(C['b'] + V['o'] + NAS)} · {K(C['s'] + V['e'] + NAS)} · {K(N_SYL)}"},
+  {'corrige': [{'p': "**kan, bon, sen, n**."}]},
+  {'box': f"Point sous la voyelle = voyelle nasale ({K(C['k']+V['a']+NAS)} kan). · {K(N_SYL)} = n qui forme une syllabe ({K(NKO)}). · {K(NA_W)} et {K(NYA_W)} : l et y devenus nasals.", 'title': 'À retenir', 'kind': 'cle'},
 ]))
-TONES = [(T['hb'], 'brève', 'haut'), (T['bb'], 'brève', 'bas'), (T['mb'], 'brève', 'montant'), (T['hl'], 'longue', 'haut'),
-         (T['bl'], 'longue', 'bas'), (T['ml'], 'longue', 'montant'), (T['dl'], 'longue', 'descendant')]
-L.append(dict(id='tons', title='Leçon 6 · Les tons et la longueur des voyelles', body=[
-  {'p': "Dans les langues mandingues, la **hauteur de la voix** sur une syllabe, le **ton**, fait partie du mot : deux mots écrits avec les mêmes lettres peuvent avoir un sens différent selon le ton. La **longueur** de la voyelle compte aussi. Le N’ko note les deux avec **sept signes** posés au-dessus de la voyelle."},
-  {'table': {'h': ['Signe (sur a)', 'Voyelle', 'Ton'], 'r': [[K(V['a'] + m), l, t] for m, l, t in TONES]}},
-  {'p': "Une voyelle sans aucun signe est **brève**. Chaque signe indique donc à la fois le ton et la longueur : les signes de la voyelle longue ne s’emploient que pour une voyelle longue."},
-  {'h': 'Des signes dans des mots réels'},
-  {'ul': [f"{K(TO)} **tɔ̂** : « nom », avec une voyelle **longue à ton descendant**.",
-          f"{K(SULEMANA)} **Sulemana** : quatre voyelles **brèves à ton bas**.",
-          f"{K(KANTE)} **Kanté** : la dernière voyelle est **brève, à ton haut**."]},
-  {'box': "Reconnaître les signes est le but de cette leçon. Placer le bon ton sur chaque mot s’apprend avec l’oreille : écoutez une personne qui parle la langue et faites relire vos écrits par un enseignant de N’ko.", 'title': 'Conseil', 'kind': 'marge'},
-  {'box': "Sept signes au-dessus de la voyelle notent le ton (haut, bas, montant, descendant) et la longueur (brève ou longue). · Une voyelle sans signe est brève. · Le ton peut changer le sens d’un mot.", 'title': 'À retenir', 'kind': 'cle'},
-]))
-L.append(dict(id='regles', title='Leçon 7 · Deux règles d’écriture', body=[
-  {'h': 'La voyelle qui ne se répète pas'},
-  {'p': f"Quand **deux consonnes qui se suivent ont la même voyelle**, cette voyelle ne s’écrit **qu’une fois**, après la seconde consonne. On écrit {K(BOLO)} et on lit **bolo** ; on écrit {K(SABA)} et on lit **saba**."},
-  {'p': f"La règle ne s’applique pas quand les deux consonnes sont **identiques** : on écrit {K(FAFA)} (**fafa**), avec les deux voyelles."},
-  {'h': 'Le signe « pas de voyelle »'},
-  {'p': f"Pour montrer qu’**aucune voyelle** ne se prononce entre deux consonnes, on place entre elles la petite lettre {K(DAGBA)} (« dagbasinna »). {K(BLO)} se lit **blo**, alors que {K(BOLO)} se lit **bolo**."},
-  {'h': 'L’apostrophe'},
-  {'p': f"Quand une voyelle tombe dans la prononciation rapide, une **apostrophe** la remplace et garde son ton : {K(APH)} pour un ton haut, {K(APB)} pour un ton bas."},
+L.append(dict(id='tons', title='Leçon 6 · Noter les tons : les voyelles brèves', body=[
+  {'p': "Vous entendez les tons de votre dioula. Le N’ko les note **au-dessus de la voyelle**, mais pas toujours : un ton haut, par exemple, ne s’écrit qu’à la fin du mot. Voici les règles pour une voyelle **brève**."},
+  {'table': {'h': ['Ce que vous entendez', 'Dans le mot', 'À la fin du mot'], 'r': [
+    ['ton **haut** (á)', 'aucun signe', K(V['a'] + T['hb'])], ['ton **bas** (à)', K(V['a'] + T['bb']), K(V['a'] + T['bb'])],
+    ['ton **montant** (ǎ)', K(V['a'] + T['mb']), K(V['a'] + T['mb'])], ['ton **descendant** (â)', '—', 'aucun signe']]}},
+  {'p': "Pour lire, c’est l’inverse : une voyelle **sans signe** se lit **haute** dans le mot et **descendante** à la fin."},
+  {'h': 'Dans des mots publiés'},
+  W([KANTE, 'Kántɛ́', 'kan : sans signe, donc haut ; tɛ́ : haut à la fin, avec son signe'], [DALU, 'dàlù', 'deux tons bas'],
+    [DOFO, 'dɔ̀fɔ̂', '« histoire » : bas, puis descendant à la fin, sans signe'], [NKO, 'n’kô', 'descendant à la fin, sans signe']),
   {'h': 'Je m’exerce'},
-  {'p': f"Comment lit-on {K(C['b'] + C['l'] + V['o'])}, {K(C['s'] + C['b'] + V['a'])} et {K(C['b'] + DAGBA + C['l'] + V['o'])} ?"},
-  {'corrige': [{'p': "**bolo**, **saba** et **blo** : sans le signe « pas de voyelle », la voyelle de la seconde consonne se lit aussi après la première."}]},
-  {'box': f"Deux consonnes de suite avec la même voyelle : la voyelle s’écrit une fois ({K(BOLO)} = bolo). · Pas de règle si les consonnes sont identiques ({K(FAFA)}). · {K(DAGBA)} = aucune voyelle ({K(BLO)} = blo).", 'title': 'À retenir', 'kind': 'cle'},
+  {'p': f"Lisez en indiquant les tons : {K(BABA)} · {K(MAMADI)}"},
+  {'corrige': [{'p': "**Bàbá** (bas, puis haut final avec son signe) · **Màmádí** (bas ; *ma* sans signe dans le mot : haut ; haut final)."}]},
+  {'box': "Brève haute : sans signe dans le mot, {{ߊ߫}} à la fin. · Brève basse : {{ߊ߬}} partout. · Montante : {{ߊ߭}}. · À la fin du mot, sans signe = descendant.", 'title': 'À retenir', 'kind': 'cle'},
 ]))
-L.append(dict(id='chiffres', title='Leçon 8 · Les chiffres et la ponctuation', body=[
-  {'p': "Le N’ko a ses propres chiffres. Comme les lettres, **ils s’écrivent de droite à gauche** : le premier chiffre lu, à droite, est celui des milliers, des centaines ou des dizaines, comme en français."},
+L.append(dict(id='longues', title='Leçon 7 · Noter les tons : les voyelles longues', body=[
+  {'p': "Une voyelle **longue** (*aa*, *ɛɛ*, *ɔɔ*) ne s’écrit pas deux fois : un seul signe dit à la fois qu’elle est longue et quel est son ton. Ces signes s’écrivent partout, dans le mot comme à la fin."},
+  {'table': {'h': ['Voyelle longue', 'Signe (sur a)'], 'r': [['haute (áa)', K(V['a'] + T['hl'])], ['basse (àa)', K(V['a'] + T['bl'])],
+    ['montante (ǎa)', K(V['a'] + T['ml'])], ['descendante (âa)', K(V['a'] + T['dl'])]]}},
+  W([TO, 'tɔ̂ɔ', '« nom » (kangbè)'], [JAANE, 'Jàanɛ́', 'Diané : *jaa* long et bas'], [JEE, 'Jɛ́ɛ', 'long et haut']),
+  {'h': 'Je m’exerce'},
+  {'p': f"Quel signe pour un *aa* long et bas ? Et pour un *ɔɔ* long et descendant ?"},
+  {'corrige': [{'p': f"{K(V['a'] + T['bl'])} et {K(V['ɔ'] + T['dl'])}, comme dans {K(TO)} *tɔ̂ɔ*."}]},
+  {'box': f"Une voyelle longue s’écrit une fois, avec son signe : {K(V['a']+T['hl'])} haute · {K(V['a']+T['bl'])} basse · {K(V['a']+T['ml'])} montante · {K(V['a']+T['dl'])} descendante.", 'title': 'À retenir', 'kind': 'cle'},
+]))
+L.append(dict(id='regles', title='Leçon 8 · La règle du gbàralí', body=[
+  {'p': "Quand **deux syllabes de suite** ont **la même voyelle brève et le même ton**, avec **deux consonnes différentes**, la première voyelle **ne s’écrit pas** : on la retrouve en lisant la suivante. C’est la règle du **gbàralí**."},
+  W([SOLO, 'Sòlòmànà', 'sò-lò : même o bas → {{ߛߟߏ߬}} ; mà-nà : même a bas → {{ߡߣߊ߬}}'], [KABA, 'Kàbà', 'kà-bà → {{ߞߓߊ߬}}'], [BAMANANKAN, 'Bámánánkân', 'bá-má → {{ߓߡߊ}}'], [BOLO, 'bolo', '']),
+  {'h': 'Quand la règle ne joue pas'},
+  {'ul': [f"**Consonnes identiques** : {K(BABA)} *Bàbá*, {K(MAMADI)} *Màmádí*.",
+          f"**Syllabe nasale** : {K(KARAN)} *kàrán*-, la seconde syllabe est nasale.",
+          "**Tons différents** ou **voyelle longue** : chaque voyelle s’écrit.",
+          f"**Aucune voyelle** entre deux consonnes : on place {K(DAGBA)} (« dagbasinna ») entre elles : {K(BLO)} *blo*, à ne pas confondre avec {K(BOLO)} *bolo*."]},
+  {'h': 'Je m’exerce'},
+  {'p': f"Comment écrit-on *kàbà* ? Et comment lit-on {K(C['s'] + C['b'] + V['a'] + T['bb'])} ?"},
+  {'corrige': [{'p': f"{K(KABA)} ; {K(SABA)} se lit **sàbà** (même voyelle, même ton bas)."}]},
+  {'box': "Même voyelle brève + même ton + deux consonnes différentes : la première voyelle tombe. · Pas de gbàralí avec deux consonnes identiques, une nasale, une longue ou deux tons différents. · {{ߑ}} = aucune voyelle.", 'title': 'À retenir', 'kind': 'cle'},
+]))
+L.append(dict(id='chiffres', title='Leçon 9 · Les chiffres, la ponctuation, l’apostrophe', body=[
+  {'p': "Les chiffres N’ko s’écrivent, comme les lettres, de droite à gauche : le premier chiffre lu, à droite, est celui des milliers, des centaines ou des dizaines."},
   {'table': {'h': ['Chiffre', 'Valeur'], 'r': [[K(D[k]), str(k)] for k in range(10)]}},
-  {'p': f"L’année **1949** s’écrit {K(num(1949))} : on lit d’abord {K(D[1])} à droite, puis {K(D[9])}, {K(D[4])} et {K(D[9])}. Le **14 avril**, Journée de l’alphabet N’ko : {K(num(14))} avril."},
-  {'p': f"Un petit signe sous ou sur le chiffre en fait un **nombre ordinal** : {K(D[1] + T['mb'])} « premier », {K(D[2] + NAS)} « deuxième »."},
-  {'h': 'La ponctuation'},
-  {'table': {'h': ['Signe', 'Rôle'], 'r': [[K(VIRG), 'la virgule'], [K(EXCL), 'le point d’exclamation'], ['.', 'le point qui termine la phrase'], [K(GBAK), '« gbakurunen » : marque la fin d’une partie ou d’un texte']]}},
-  {'h': 'Je m’exerce'},
-  {'p': f"Quels nombres sont écrits ici ? {K(num(25))} · {K(num(100))} · {K(num(2026))}"},
-  {'corrige': [{'p': "**25, 100 et 2026**."}]},
-  {'box': f"Chiffres de droite à gauche : {K(num(1949))} = 1949. · {K(VIRG)} virgule · {K(EXCL)} exclamation · {K(GBAK)} fin d’une partie.", 'title': 'À retenir', 'kind': 'cle'},
+  {'p': f"**1949** s’écrit {K(num(1949))} ; le **14 avril** : {K(num(14))}. Un signe sur le chiffre en fait un ordinal : {K(D[1] + T['mb'])} « premier », {K(D[2] + NAS)} « deuxième »."},
+  {'table': {'h': ['Signe', 'Rôle'], 'r': [[K(VIRG), 'la virgule'], [K(EXCL), 'le point d’exclamation'], ['.', 'le point final'], [K(GBAK), '« gbakurunen » : fin d’une partie ou d’un texte']]}},
+  {'p': f"Quand une voyelle tombe en parlant vite, une **apostrophe** la remplace et garde son ton : {K(APH)} ton haut, {K(APB)} ton bas."},
+  {'h': 'Je m’exerce'}, {'p': f"Lisez : {K(num(25))} · {K(num(100))} · {K(num(2026))}"}, {'corrige': [{'p': "**25, 100, 2026**."}]},
+  {'box': f"Chiffres de droite à gauche : {K(num(1949))} = 1949. · {K(VIRG)} virgule · {K(GBAK)} fin d’une partie · apostrophes {K(APH)} {K(APB)} : voyelle tombée, ton gardé.", 'title': 'À retenir', 'kind': 'cle'},
 ]))
-L.append(dict(id='lire', title='Leçon 9 · Lire mes premiers mots', body=[
-  {'p': "Vous connaissez maintenant tout l’alphabet. Lisez ces mots et ces noms en appliquant ce que vous avez appris : de droite à gauche, la consonne puis sa voyelle, le point du nez, les signes du ton."},
-  {'table': {'h': ['Écrit en N’ko', 'Se lit', 'Sens'], 'r': [
-    [K(NKO), '**n’ko**', '« je dis », le nom de l’écriture'],
-    [K(SULEMANA + ' ' + KANTE), '**Sulemana Kanté**', 'le créateur du N’ko'],
-    [K(TO), '**tɔ̂**', '« nom » (lu *tɔgɔ* en bambara, *tɔɔ* en malinké)'],
-    [K(V['a'] + C['w'] + V['a']), '**Awa**', 'prénom'],
-    [K(C['k'] + V['o'] + C['f'] + V['i']), '**Koffi**', 'prénom']]}},
-  {'h': 'Écrire son prénom'},
-  {'ol': ["Découpez votre prénom en syllabes : **Fa-tou**, **Kof-fi**, **A-wa**.",
-          "Écrivez chaque syllabe : la consonne à droite, puis sa voyelle à gauche.",
-          "Vérifiez la règle de la voyelle qui ne se répète pas.",
-          "Faites relire votre écrit par une personne qui connaît le N’ko : c’est elle qui vous donnera les bons signes de ton."]},
+L.append(dict(id='lire', title='Leçon 10 · Atelier : écrire mon dioula', body=[
+  {'p': "Voici la méthode pour écrire n’importe quel mot de votre dioula, puis un outil pour vous vérifier."},
+  {'ol': ["**Dites le mot** à voix haute, lentement, et découpez-le en syllabes : *mɔ-gɔ*, *kà-bà*.",
+          "**Écoutez le ton** de chaque syllabe (haut, bas, montant, descendant) et sa longueur.",
+          "**Écrivez les lettres**, de droite à gauche, la consonne puis sa voyelle ; point dessous pour une nasale.",
+          "**Placez les tons** : haut sans signe dans le mot, avec {{ߊ߫}} à la fin ; bas {{ߊ߬}} ; longues avec leur signe.",
+          "**Appliquez le gbàralí** : même voyelle, même ton, deux consonnes différentes → la première voyelle tombe."]},
+  {'tool': 'nko'},
   {'h': 'Je m’exerce'},
-  {'p': f"Lisez : {K(C['f']+V['a']+C['t']+V['u'])} · {K(C['m']+V['a']+C['r']+V['i'])} · {K(C['d']+V['a']+C['n']+V['i'])} · {K(C['s']+V['e']+C['k']+V['u'])}"},
-  {'corrige': [{'p': "**Fatou, Mari, Dani, Sékou**."}]},
-  {'box': "Lire le N’ko : de droite à gauche, consonne puis voyelle, point du nez, signes du ton. · Votre prénom s’écrit syllabe par syllabe. · Faites toujours relire les tons par un connaisseur.", 'title': 'À retenir', 'kind': 'cle'},
+  {'p': "Écrivez dans l’atelier, avec leurs tons : *Sòlòmànà Kántɛ́*, *Bàbá Màmádí Jàanɛ́*, *Kàbà*, puis votre prénom et cinq mots de votre dioula de tous les jours. Comparez avec ce que vous auriez écrit à la main."},
+  {'corrige': [{'p': f"{K(SOLO + ' ' + KANTE)} · {K(BABA + ' ' + MAMADI + ' ' + JAANE)} · {K(KABA)}"}]},
+  {'box': "L’atelier applique les règles ; c’est votre oreille qui donne les tons. Pour un texte à publier, faites relire par un enseignant de N’ko.", 'title': 'Conseil', 'kind': 'marge'},
+  {'box': "Dire, découper, écouter le ton, écrire, placer les signes, appliquer le gbàralí. · L’atelier vérifie les règles ; l’oreille donne le ton.", 'title': 'À retenir', 'kind': 'cle'},
 ]))
 
 QUIZ = [
-  ("Le mot « n’ko » veut dire…", ["« je dis »", "« la langue »", "« l’écriture »", "« le savoir »"], "C’est la même expression dans toutes les langues mandingues."),
-  ("Le N’ko a été créé par…", ["Solomana Kanté", "Cheikh Anta Diop", "Amadou Hampâté Bâ", "Bernard Dadié"], "Solomana (Souleymane) Kanté, 1922-1987."),
-  ("L’alphabet N’ko a été achevé…", ["à Bingerville, en 1949", "à Kankan, en 1960", "à Bamako, en 1949", "à Abidjan, en 1980"], "Le 14 avril 1949, à Bingerville."),
-  ("Le N’ko s’écrit…", ["de droite à gauche", "de gauche à droite", "de haut en bas", "dans les deux sens"], "Comme l’arabe, de droite à gauche."),
-  ("Combien de voyelles le N’ko a-t-il ?", ["7", "5", "6", "10"], "a, é, i, è, ou, o fermé, o ouvert."),
-  ("Combien de consonnes le N’ko a-t-il ?", ["19", "26", "15", "28"], "19 consonnes."),
-  (f"La lettre {K(V['a'])} se lit…", ["a", "i", "ou", "é"], "C’est la voyelle a."),
-  (f"La lettre {K(V['u'])} se lit…", ["ou", "o", "i", "a"], "C’est le son « ou »."),
-  (f"{K(V['e'])} et {K(V['è'])} se lisent…", ["é et è", "è et é", "i et é", "a et è"], "Le N’ko distingue toujours é et è."),
-  (f"{K(V['ɔ'])} se lit…", ["o ouvert, comme dans « or »", "o fermé, comme dans « eau »", "ou", "a"], "o ouvert."),
-  (f"La syllabe {K(syl('b','a'))} se lit…", ["ba", "ab", "bi", "da"], "La consonne à droite, la voyelle à gauche."),
-  (f"La syllabe {K(syl('s','i'))} se lit…", ["si", "is", "sa", "ki"], "s puis i."),
-  (f"La lettre {K(C['gb'])} se lit…", ["gb, comme dans « gbaka »", "g", "b", "k"], "Un seul son, lèvres fermées."),
-  (f"La lettre {K(C['ny'])} se lit…", ["gn, comme dans « pagne »", "n", "y", "ny séparés"], "Un seul son, gn."),
-  (f"La lettre {K(C['c'])} se lit…", ["tch", "dj", "s", "k"], "Comme dans « tchatcher »."),
-  ("Un point sous une voyelle indique…", ["que la voyelle est nasale", "un ton haut", "une voyelle longue", "la fin du mot"], f"{K(V['a']+NAS)} se lit an."),
-  (f"La lettre {K(N_SYL)} est…", ["un n qui forme une syllabe à lui seul", "une voyelle", "un signe de ton", "un chiffre"], f"C’est le n’ de {K(NKO)}."),
-  ("Les signes posés au-dessus des voyelles notent…", ["le ton et la longueur", "les majuscules", "la fin de la phrase", "les chiffres"], "Sept signes : ton et longueur."),
-  ("Une voyelle sans aucun signe de ton est…", ["brève", "longue", "nasale", "muette"], "Les voyelles longues ont toujours leur signe."),
-  (f"{K(BOLO)} se lit…", ["bolo", "blo", "bol", "lobo"], "La voyelle répétée ne s’écrit qu’une fois."),
-  (f"Le signe {K(DAGBA)} entre deux consonnes indique…", ["qu’aucune voyelle ne se prononce", "une voyelle longue", "une voyelle nasale", "un ton bas"], f"{K(BLO)} = blo."),
-  (f"{K(num(1949))} se lit…", ["1949", "9491", "1994", "4919"], "Les chiffres s’écrivent aussi de droite à gauche."),
-  (f"Le signe {K(VIRG)} est…", ["la virgule", "le point final", "un chiffre", "un signe de ton"], "La virgule N’ko."),
-  (f"Le signe {K(GBAK)} (gbakurunen) marque…", ["la fin d’une partie ou d’un texte", "une question", "une voyelle nasale", "un nombre"], "Il ferme une partie."),
-  (f"{K(C['f']+V['a']+C['t']+V['u'])} se lit…", ["Fatou", "Tafou", "Fati", "Toufa"], "fa, puis tou."),
+  ("Le mot « n’ko » veut dire…", ["« je dis »", "« la langue »", "« l’écriture »", "« le savoir »"], "La même expression dans toutes les langues mandingues."),
+  ("L’alphabet N’ko a été achevé…", ["à Bingerville, le 14 avril 1949", "à Kankan, en 1960", "à Bamako, en 1949", "à Abidjan, en 1980"], "Le 14 avril est la Journée de l’alphabet N’ko."),
+  ("Le N’ko s’écrit…", ["de droite à gauche", "de gauche à droite", "de haut en bas", "dans les deux sens"], "Comme l’arabe."),
+  ("Le « kangbè », c’est…", ["la langue commune des livres en N’ko", "un dialecte du dioula", "une lettre", "un signe de ton"], "« La langue claire »."),
+  (f"{K(V['è'])} correspond au dioula…", ["ɛ (è ouvert)", "e (é fermé)", "a", "i"], "e et ɛ sont deux lettres différentes."),
+  (f"{K(V['ɔ'])} correspond au dioula…", ["ɔ (o ouvert)", "o (o fermé)", "u", "a"], "o et ɔ sont deux lettres différentes."),
+  (f"{K(C['c'])} correspond au dioula…", ["c (« tch »)", "j (« dj »)", "s", "k"], "Comme dans cɛ."),
+  (f"{K(C['ny'])} correspond au dioula…", ["ɲ (« gn »)", "n", "y", "ŋ"], "Comme dans « pagne »."),
+  ("Le g du dioula (mɔgɔ) s’écrit avec…", [f"{K(C['gb'])}", f"{K(C['k'])}", f"{K(C['j'])}", f"{K(C['y'])}"], "Le N’ko n’a pas de lettre propre pour g."),
+  ("Une voyelle nasale (kan) se note…", ["par un point sous la voyelle", "par un n écrit après", "par un signe au-dessus", "par un trait"], f"{K(C['k']+V['a']+NAS)} = kan."),
+  (f"{K(N_SYL)} est…", ["un n qui forme une syllabe seul", "une voyelle", "un signe de ton", "un chiffre"], f"Le n de {K(NKO)}."),
+  ("Une voyelle brève à ton haut, au milieu du mot, s’écrit…", ["sans signe", f"avec {K(T['hb'])}", f"avec {K(T['bb'])}", f"avec {K(T['hl'])}"], "Le ton haut ne s’écrit qu’à la fin du mot."),
+  ("Une voyelle brève à ton haut, à la fin du mot, s’écrit…", [f"avec {K(T['hb'])}", "sans signe", f"avec {K(T['bb'])}", f"avec {K(T['dl'])}"], "Le signe du ton haut final."),
+  ("Une voyelle brève à ton bas s’écrit…", [f"avec {K(T['bb'])}, partout", "sans signe", f"avec {K(T['hb'])}", "seulement à la fin"], "Le ton bas s’écrit partout."),
+  ("À la fin d’un mot, une voyelle sans signe se lit…", ["descendante", "haute", "basse", "longue"], f"Comme dans {K(NKO)} n’kô."),
+  (f"{K(DALU)} se lit…", ["dàlù", "dálú", "dalu, sans ton", "dàlú"], "Deux tons bas."),
+  (f"{K(KANTE)} se lit…", ["Kántɛ́", "Kàntɛ̀", "Kantɛ̂", "Kàntɛ́"], "kan sans signe : haut ; tɛ́ : haut final."),
+  ("Une voyelle longue s’écrit…", ["une seule fois, avec un signe de longue", "deux fois", "avec un point dessous", "sans signe"], f"{K(TO)} tɔ̂ɔ."),
+  (f"{K(V['a']+T['bl'])} se lit…", ["aa long et bas", "a bref et bas", "aa long et haut", "a nasal"], f"Comme dans {K(JAANE)}."),
+  ("La règle du gbàralí s’applique quand…", ["deux syllabes ont la même voyelle brève, le même ton et deux consonnes différentes", "deux consonnes sont identiques", "une voyelle est longue", "une voyelle est nasale"], f"{K(SOLO)} Sòlòmànà."),
+  (f"{K(KABA)} se lit…", ["Kàbà", "Kbà", "Kabá", "Kòbà"], "La voyelle tombée se retrouve en lisant la suivante."),
+  (f"Pourquoi {K(BABA)} garde-t-il ses deux voyelles ?", ["les deux consonnes sont identiques", "les tons sont les mêmes", "le mot est court", "c’est une erreur"], "Pas de gbàralí entre consonnes identiques."),
+  (f"{K(DAGBA)} entre deux consonnes indique…", ["qu’aucune voyelle ne se prononce", "une voyelle longue", "une nasale", "un ton bas"], f"{K(BLO)} blo."),
+  (f"{K(num(1949))} se lit…", ["1949", "9491", "1994", "4919"], "De droite à gauche."),
+  (f"{K(VIRG)} est…", ["la virgule", "le point final", "un chiffre", "un signe de ton"], "La virgule N’ko."),
+  ("Pour écrire un mot de votre dioula, vous commencez par…", ["le dire et le découper en syllabes", "chercher une traduction", "écrire les tons", "écrire la dernière lettre"], "Dire, découper, écouter le ton, écrire."),
 ]
 quiz = [dict(q=q, a=a, c=0, e=e) for q, a, e in QUIZ]
 
-cards = [[K(V[v]), f"voyelle **{s}**"] for v, s in [('a','a'),('e','é'),('i','i'),('è','è'),('u','ou'),('o','o fermé (« eau »)'),('ɔ','o ouvert (« or »)')]]
-cards += [[K(C[c]), f"consonne **{snd}** — {rep}"] for c, snd, rep in G1 + G2 + G3]
-cards += [[K(N_SYL), "**n’** qui forme une syllabe seul (n’ko)"], [K(V['a'] + NAS), "**an** : le point sous la voyelle la rend nasale"],
-          [K(NA_W), "**n** (« na woloso ») : là où l devient nasal"], [K(DAGBA), "« dagbasinna » : aucune voyelle entre deux consonnes"],
-          [K(VIRG), "la **virgule**"], [K(GBAK), "**gbakurunen** : fin d’une partie"], [K(num(1949)), "**1949** (de droite à gauche)"],
-          [K(NKO), "**n’ko** : « je dis »"]]
+cards = [[K(V[v]), f"voyelle **{s}**"] for v, s in [('a','a'),('e','e'),('i','i'),('è','ɛ'),('u','u'),('o','o'),('ɔ','ɔ')]]
+cards += [[K(C[c]), f"**{l}** — {r}"] for c, l, r in G1 + G2 + G3]
+cards += [[K(N_SYL), "**n** qui forme une syllabe (n’ko)"], [K(V['a'] + NAS), "**an** : point dessous = nasale"],
+          [K(V['a'] + T['hb']), "**á** bref haut, à la fin du mot"], [K(V['a'] + T['bb']), "**à** bref bas"], [K(V['a'] + T['mb']), "**ǎ** bref montant"],
+          [K(V['a'] + T['hl']), "**áa** long haut"], [K(V['a'] + T['bl']), "**àa** long bas"], [K(V['a'] + T['ml']), "**ǎa** long montant"], [K(V['a'] + T['dl']), "**âa** long descendant"],
+          [K(DAGBA), "dagbasinna : aucune voyelle"], [K(SOLO), "**Sòlòmànà** (gbàralí)"], [K(num(1949)), "**1949**"], [K(NKO), "**n’ko** : « je dis »"]]
 
 M = dict(id='nko1', space='nko', color='d', noLessonVoice=True, noVoice=True,
-         title='Lire et écrire le N’ko · Niveau 1', subtitle='L’alphabet : voyelles, consonnes, sons du nez, tons, chiffres et premiers mots',
+         title='Écrire mon dioula en N’ko · Niveau 1', subtitle='Pour les locuteurs du dioula : lettres, sons du nez, tons, gbàralí, chiffres, et l’atelier pour écrire sa langue',
          lessons=L, quiz=quiz, cards=cards)
 
 def q(qq, a, e): return dict(q=qq, a=a, c=0, e=e)
 MINI = {
- 'nko1/intro': [q("« N’ko » veut dire…", ["« je dis »", "« la lumière »", "« l’Afrique »"], "La même expression dans toutes les langues mandingues."),
+ 'nko1/intro': [q("« N’ko » veut dire…", ["« je dis »", "« la lumière »", "« l’Afrique »"], "La même expression dans les langues mandingues."),
    q("Le N’ko a été achevé à…", ["Bingerville", "Bouaké", "Dakar"], "Le 14 avril 1949."),
-   q("Le N’ko s’écrit…", ["de droite à gauche", "de gauche à droite", "de haut en bas"], "Comme l’arabe."),
-   q("Le N’ko sert à écrire…", ["les langues mandingues (malinké, bambara, dioula…)", "le français", "l’arabe"], "Une écriture pour les langues mandingues."),
-   q("Le N’ko a-t-il des majuscules ?", ["non", "oui, au début des phrases", "oui, pour les noms propres"], "Il n’y a ni majuscules ni minuscules.")],
- 'nko1/voyelles': [q(f"{K(V['a'])} se lit…", ["a", "i", "é"], "La voyelle a."),
-   q(f"{K(V['i'])} se lit…", ["i", "a", "ou"], "La voyelle i."),
-   q(f"{K(V['u'])} se lit…", ["ou", "o", "è"], "Le son « ou »."),
-   q(f"{K(V['è'])} se lit…", ["è", "é", "a"], "e ouvert."),
-   q(f"{K(V['o'])} se lit…", ["o fermé, comme dans « eau »", "o ouvert, comme dans « or »", "ou"], "o fermé.")],
- 'nko1/consonnes1': [q(f"{K(C['b'])} se lit…", ["b", "d", "p"], "b."),
-   q(f"{K(C['j'])} se lit…", ["dj", "tch", "t"], "Comme dans « Djibril »."),
-   q(f"{K(syl('t','i'))} se lit…", ["ti", "it", "di"], "t puis i."),
-   q(f"{K(C['d'])} se lit…", ["d", "b", "t"], "d."),
-   q("Dans une syllabe, la consonne s’écrit…", ["à droite, avant la voyelle", "à gauche, après la voyelle", "au-dessus de la voyelle"], "On lit de droite à gauche.")],
- 'nko1/consonnes2': [q(f"{K(C['s'])} se lit…", ["s", "z", "k"], "Toujours « s »."),
-   q(f"{K(C['gb'])} se lit…", ["gb", "g", "b"], "Comme dans « gbaka »."),
-   q(f"{K(C['k'])} se lit…", ["k", "f", "r"], "k."),
-   q(f"{K(syl('f','ɔ'))} se lit…", ["fɔ (o ouvert)", "fo (o fermé)", "of"], "f puis o ouvert."),
-   q(f"{K(C['rr'])} se lit…", ["r roulé appuyé", "r léger", "l"], "Plusieurs battements.")],
- 'nko1/consonnes3': [q(f"{K(C['ny'])} se lit…", ["gn", "n", "y"], "Comme dans « pagne »."),
-   q(f"{K(C['m'])} se lit…", ["m", "n", "l"], "m."),
-   q(f"{K(C['w'])} se lit…", ["w, comme dans « oui »", "v", "y"], "w."),
-   q(f"{K(C['k']+V['o']+C['f']+V['i'])} se lit…", ["Koffi", "Fiko", "Kofa"], "ko, puis fi."),
-   q("Le N’ko a…", ["19 consonnes", "26 consonnes", "12 consonnes"], "Vous les connaissez toutes.")],
- 'nko1/nasales': [q("Un point sous la voyelle la rend…", ["nasale", "longue", "muette"], f"{K(V['a']+NAS)} = an."),
-   q(f"{K(C['k']+V['a']+NAS)} se lit…", ["kan", "ka", "ak"], "ka + point du nez."),
-   q(f"{K(N_SYL)} se lit…", ["n, seul, sans voyelle", "a", "na"], f"Le n’ de {K(NKO)}."),
-   q(f"{K(NA_W)} (na woloso) se lit…", ["n", "l", "w"], "Là où l devient nasal."),
-   q(f"La marque du pluriel {K(NU)} s’écrit avec {K(NA_W)}…", ["après une voyelle nasale", "après une voyelle simple", "en début de phrase"], f"Sinon on écrit {K(LU)}.")],
- 'nko1/tons': [q("Le ton, c’est…", ["la hauteur de la voix sur une syllabe", "la force de la voix", "la vitesse de lecture"], "Il peut changer le sens d’un mot."),
-   q("Combien de signes de ton le N’ko a-t-il ?", ["7", "3", "12"], "Ils notent aussi la longueur."),
-   q("Les signes de ton se placent…", ["au-dessus de la voyelle", "sous la consonne", "après le mot"], "Au-dessus."),
-   q("Une voyelle sans signe est…", ["brève", "longue", "nasale"], "Les longues ont toujours un signe."),
-   q(f"Dans {K(TO)} (« nom »), la voyelle est…", ["longue, à ton descendant", "brève, à ton haut", "nasale"], "Le signe de la longue descendante.")],
- 'nko1/regles': [q(f"{K(BOLO)} se lit…", ["bolo", "blo", "bol"], "La voyelle répétée s’écrit une fois."),
-   q(f"{K(SABA)} se lit…", ["saba", "sba", "sab"], "Même règle."),
-   q(f"{K(BLO)} se lit…", ["blo", "bolo", "balo"], "Le signe « pas de voyelle »."),
-   q(f"Pourquoi écrit-on {K(FAFA)} avec deux voyelles ?", ["les deux consonnes sont identiques", "c’est une erreur", "le mot est long"], "La règle ne s’applique pas aux consonnes identiques."),
-   q("L’apostrophe remplace…", ["une voyelle qui tombe, en gardant son ton", "une consonne", "un chiffre"], "Haute ou basse selon le ton.")],
- 'nko1/chiffres': [q(f"{K(num(1949))} se lit…", ["1949", "9491", "1994"], "De droite à gauche."),
-   q(f"{K(D[7])} vaut…", ["7", "1", "4"], "Le chiffre sept."),
-   q(f"{K(num(14))} se lit…", ["14", "41", "5"], "Le 14 avril."),
-   q(f"{K(VIRG)} est…", ["la virgule", "le point final", "le point d’exclamation"], "La virgule N’ko."),
-   q(f"{K(GBAK)} marque…", ["la fin d’une partie ou d’un texte", "une question", "un ton bas"], "Le gbakurunen.")],
- 'nko1/lire': [q(f"{K(V['a']+C['w']+V['a'])} se lit…", ["Awa", "Wawa", "Aya"], "a, puis wa."),
-   q(f"{K(C['f']+V['a']+C['t']+V['u'])} se lit…", ["Fatou", "Toufa", "Fati"], "fa, puis tou."),
-   q(f"{K(KANTE)} se lit…", ["Kanté", "Kata", "Tékan"], "kan (point du nez), puis té."),
-   q(f"{K(C['s']+V['e']+C['k']+V['u'])} se lit…", ["Sékou", "Kousé", "Saki"], "sé, puis kou."),
-   q("Pour bien placer les tons de son prénom, le mieux est…", ["de le faire relire par un connaisseur du N’ko", "de deviner", "de ne jamais les écrire"], "Le ton s’apprend avec l’oreille.")],
+   q("Le kangbè est…", ["la langue commune des livres en N’ko", "le dioula d’Abidjan", "une lettre"], "« La langue claire »."),
+   q("Dans cet espace, le ton haut s’écrit en lettres latines…", ["á", "à", "â"], "à bas, â descendant, ǎ montant."),
+   q("Pour un locuteur du dioula, le but est surtout…", ["de noter ce qu’il dit, tons compris", "d’apprendre la langue", "de traduire en français"], "Vous entendez déjà les tons.")],
+ 'nko1/voyelles': [q(f"{K(V['a'])} se lit…", ["a", "i", "e"], "a."), q(f"{K(V['è'])} se lit…", ["ɛ", "e", "a"], "e ouvert."),
+   q(f"{K(V['e'])} se lit…", ["e (é fermé)", "ɛ", "i"], "e fermé."), q(f"{K(V['ɔ'])} se lit…", ["ɔ", "o", "u"], "o ouvert."),
+   q(f"{K(V['u'])} se lit…", ["u (« ou »)", "o", "i"], "u.")],
+ 'nko1/consonnes1': [q(f"{K(C['j'])} se lit…", ["j (« dj »)", "c", "y"], "Comme dans jamana."), q(f"{K(C['c'])} se lit…", ["c (« tch »)", "j", "s"], "Comme dans cɛ."),
+   q(f"{K(syl('b','a'))} se lit…", ["ba", "ab", "da"], "La consonne à droite, la voyelle à gauche."), q(f"{K(C['d'])} se lit…", ["d", "b", "t"], "d."),
+   q("Une consonne s’appelle…", ["par son son suivi de a (ba, ca…)", "par une lettre latine", "par un chiffre"], "ba, pa, ta, ja, ca, da.")],
+ 'nko1/consonnes2': [q(f"{K(C['gb'])} se lit…", ["gb", "k", "b"], "Un seul son."), q(f"{K(C['s'])} se lit…", ["s", "z", "c"], "Jamais « z »."),
+   q("Le g de mɔgɔ s’écrit avec…", [K(C['gb']), K(C['k']), K(C['j'])], "Pas de lettre propre pour g."), q(f"{K(C['rr'])} se lit…", ["r roulé appuyé", "r léger", "l"], "rr."),
+   q(f"{K(syl('k','u'))} se lit…", ["ku", "uk", "ko"], "k puis u.")],
+ 'nko1/consonnes3': [q(f"{K(C['ny'])} se lit…", ["ɲ", "n", "y"], "« gn »."), q(f"{K(C['w'])} se lit…", ["w", "v", "u"], "w."),
+   q(f"{K(C['l'])} se lit…", ["l", "n", "r"], "l."), q("Le N’ko a…", ["19 consonnes", "26 consonnes", "12 consonnes"], "Toutes vues."),
+   q(f"{K(syl('y','a'))} se lit…", ["ya", "ay", "ɲa"], "y puis a.")],
+ 'nko1/nasales': [q("Une voyelle nasale se note…", ["par un point dessous", "par un n écrit", "par un signe au-dessus"], f"{K(C['k']+V['a']+NAS)} kan."),
+   q(f"{K(C['k']+V['a']+NAS)} se lit…", ["kan", "ka", "ak"], "ka + point."), q(f"{K(N_SYL)} se lit…", ["n, seul", "a", "na"], f"Comme dans {K(NKO)}."),
+   q(f"{K(NA_W)} se lit…", ["n (l devenu nasal)", "l", "w"], "Na woloso."), q(f"{K(MANDEN)} se lit…", ["Màndèn", "Mandé", "Madè"], "Deux nasales, tons bas.")],
+ 'nko1/tons': [q("Une brève haute au milieu du mot s’écrit…", ["sans signe", f"avec {K(T['hb'])}", f"avec {K(T['bb'])}"], "Le haut ne s’écrit qu’à la fin."),
+   q("Une brève haute à la fin du mot s’écrit…", [f"avec {K(T['hb'])}", "sans signe", f"avec {K(T['bb'])}"], "Signe du haut final."),
+   q("Une brève basse s’écrit…", [f"avec {K(T['bb'])}", "sans signe", f"avec {K(T['hb'])}"], "Partout."),
+   q("À la fin du mot, sans signe =…", ["descendant", "haut", "bas"], f"{K(NKO)} n’kô."), q(f"{K(DALU)} se lit…", ["dàlù", "dálú", "dàlú"], "Deux tons bas.")],
+ 'nko1/longues': [q("Une voyelle longue s’écrit…", ["une fois, avec son signe", "deux fois", "avec un point"], "Un signe pour ton et longueur."),
+   q(f"{K(V['a']+T['hl'])} se lit…", ["áa long haut", "á bref haut", "àa long bas"], "Long haut."), q(f"{K(V['a']+T['bl'])} se lit…", ["àa long bas", "à bref bas", "áa long haut"], "Long bas."),
+   q(f"{K(TO)} se lit…", ["tɔ̂ɔ", "tɔ́", "tò"], "Long descendant."), q(f"{K(JAANE)} se lit…", ["Jàanɛ́", "Janɛ", "Jáanɛ̀"], "jaa long bas, nɛ́ haut final.")],
+ 'nko1/regles': [q("Le gbàralí : la première voyelle tombe quand…", ["même voyelle brève, même ton, consonnes différentes", "consonnes identiques", "voyelle longue"], f"{K(SOLO)}."),
+   q(f"{K(KABA)} se lit…", ["Kàbà", "Kbà", "Kabá"], "Voyelle reprise de la suivante."), q(f"{K(SOLO)} se lit…", ["Sòlòmànà", "Slomna", "Sòlmàna"], "Deux gbàralí."),
+   q(f"{K(BLO)} se lit…", ["blo", "bolo", "balo"], "Dagbasinna : aucune voyelle."), q(f"{K(BABA)} garde ses deux voyelles car…", ["les consonnes sont identiques", "les tons sont égaux", "le mot est court"], "Exception.")],
+ 'nko1/chiffres': [q(f"{K(num(1949))} se lit…", ["1949", "9491", "1994"], "De droite à gauche."), q(f"{K(D[7])} vaut…", ["7", "1", "4"], "Sept."),
+   q(f"{K(VIRG)} est…", ["la virgule", "le point final", "l’exclamation"], "Virgule."), q(f"{K(GBAK)} marque…", ["la fin d’une partie", "une question", "un ton bas"], "Gbakurunen."),
+   q("L’apostrophe remplace…", ["une voyelle tombée, en gardant son ton", "une consonne", "un chiffre"], "Haute ou basse.")],
+ 'nko1/lire': [q("Pour écrire un mot de son dioula, on commence par…", ["le dire et le découper en syllabes", "écrire les tons", "le traduire"], "Puis écouter le ton."),
+   q("Dans l’atelier, kàbà s’écrit…", [K(KABA), K(C['k']+V['a']+T['bb']+C['b']+V['a']+T['bb']), K(C['k']+V['a']+C['b']+V['a'])], "Gbàralí."),
+   q("L’atelier donne…", ["l’application des règles, à partir des tons que vous indiquez", "les tons à votre place", "la traduction"], "L’oreille donne le ton."),
+   q("Une voyelle laissée sans accent dans l’atelier…", ["est signalée : il faut indiquer son ton", "est mise au ton haut", "est supprimée"], "Indiquez ce que vous entendez."),
+   q("Avant de publier un texte, il est sage…", ["de le faire relire par un enseignant de N’ko", "de supprimer les tons", "de l’écrire en latin"], "Une relecture.")],
 }
-
 head = "// Lisân Campus · espace N’ko (Éditions Lisân) : niveau 1, l’alphabet. Généré par outils/nko/build.py : ne pas modifier à la main.\n"
 js = head + 'const M_NKO1 = ' + json.dumps(M, ensure_ascii=False) + ';\nwindow.NKO = [M_NKO1];\n'
 open(os.path.join(ROOT, 'site/data/nko.js'), 'w', encoding='utf-8').write(js)
@@ -263,5 +260,5 @@ mp = os.path.join(ROOT, 'site/data/mini.js'); s = open(mp, encoding='utf-8').rea
 tag = "// ===== ESPACE N'KO (outils/nko/build.py) ====="
 s = s.split('\n' + tag)[0].rstrip('\n') + '\n' + tag + '\nObject.assign(window.MINI, ' + json.dumps(MINI, ensure_ascii=False) + ');\n'
 open(mp, 'w', encoding='utf-8').write(s)
-assert all(k.split('/')[1] in [l['id'] for l in L] for k in MINI) and len(MINI) == len(L)
+assert all(k.split('/')[1] in [l['id'] for l in L] for k in MINI) and len(MINI) == len(L), sorted(MINI)
 print(len(L), 'leçons ·', len(quiz), 'questions ·', len(cards), 'cartes ·', sum(len(v) for v in MINI.values()), 'mini-questions')

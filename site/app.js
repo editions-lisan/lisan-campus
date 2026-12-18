@@ -130,10 +130,10 @@ const SPACES = [
       'On apprend en **parlant** : touchez 🎤 **Répéter**, dites la phrase, et le téléphone vous montre les mots bien ou mal prononcés. Dans chaque dialogue, vous pouvez **jouer le rôle** d’un personnage. Toutes les phrases sont enregistrées par des voix anglaises ; réglez la vitesse d’écoute dans les **Paramètres**.',
       'Après chaque niveau, un **mini-roman** écrit avec les mots et la grammaire du niveau terminé : on lit, on écoute, on comprend une histoire entière en anglais.'] },
   { id: 'nko', title: 'Lire et écrire le N’ko', eyebrow: 'L’écriture des langues mandingues', icon: '✍🏾', color: 'd',
-    lead: 'L’alphabet créé à Bingerville par Solomana Kanté pour écrire le dioula, le malinké et le bambara : lettres, sons, tons et premiers mots.',
-    intro: ['Le **N’ko** est l’écriture des langues mandingues, achevée à Bingerville en 1949. Le **niveau 1** vous apprend tout l’alphabet : les sept voyelles, les dix-neuf consonnes, les sons du nez, les signes du ton, les chiffres, puis vos premiers mots et votre prénom.',
-      'Chaque leçon donne pour chaque lettre le son français le plus proche, des syllabes à lire avec leur corrigé et un mini-exercice ; les cartes de révision font revoir toutes les lettres.',
-      'Les sons et les tons s’apprennent aussi avec l’oreille : faites-vous lire les mots par une personne qui parle dioula, malinké ou bambara.'] },
+    lead: 'Vous parlez dioula ? Apprenez à l’écrire dans l’alphabet créé à Bingerville par Solomana Kanté : lettres, sons du nez, tons, règles d’écriture, et un atelier pour écrire votre langue.',
+    intro: ['Le **N’ko** est l’écriture des langues mandingues, achevée à Bingerville en 1949. Le **niveau 1** s’adresse à ceux qui **parlent déjà le dioula** : il part de ce que vous dites (l’écriture latine du dioula, avec ses tons) pour arriver à ce que vous écrivez.',
+      'Vous y apprenez les 7 voyelles et les 19 consonnes, les voyelles nasales, la façon de **noter les tons** que vous entendez, la règle du **gbàralí**, les chiffres, puis vous écrivez votre dioula dans l’**atelier**, qui applique les règles et vous fait relire un texte N’ko en lettres latines.',
+      'Les exemples sont des graphies publiées en N’ko ; les mots se font entendre, enregistrés par un locuteur du dioula.'] },
   { id: 'islam', title: 'Vivre l’islam en famille', eyebrow: 'Collection « Vivre l’islam en famille »', icon: '🕌', color: 'b',
     lead: 'L’enseignement islamique pour toute la famille, rite mâlikite : les récits de Mamie Kadi, les leçons, les versets et les hadiths, niveaux 1 et 2.',
     intro: ['Le compagnon des livres « Vivre l’islam en famille » : **niveau 1, l’Islâm** (je pratique ma religion) et **niveau 2, l’Îmân** (je crois et je comprends). Chaque séance part d’une histoire racontée par Mamie Kadi à la famille Traoré, conduit à une leçon et se termine par une pratique.',
@@ -643,6 +643,7 @@ function renderBlock(b, s) {
   if (b.corrige) return `<details class="corrige"><summary><span>Voir le corrigé</span><small>Cherche d'abord au brouillon</small></summary><div class="corrige-b">${b.corrige.map(x => renderBlock(x, s)).join('')}</div></details>`;
   // anglais juridique : illustration, vocabulaire à écouter, dialogue anglais avec traduction
   if (b.illus) return `<figure class="illus"><img src="img/${b.illus.includes('/') ? '' : 'en/'}${esc(b.illus)}.svg" alt="${esc(b.cap || '')}" width="640" height="320" loading="lazy" decoding="async">${b.cap ? `<figcaption>${esc(b.cap)}</figcaption>` : ''}</figure>`;
+  if (b.nkw) return window.lcNko ? lcNko.sayBlock(b.nkw) : '';
   if (b.envocab) return `<div class="envocab">${b.envocab.map(([e, w, fr, ex]) => `<button type="button" class="envw" data-say="${esc(w + '. ' + (ex || ''))}" data-lang="en"><span class="envw-e" aria-hidden="true">${e || ''}</span><span class="envw-t"><b>${esc(w)}</b><small>${esc(fr)}</small>${ex ? `<i>${esc(ex)}</i>` : ''}</span><span class="envw-p" aria-hidden="true">▶</span></button>`).join('')}</div>`;
   if (b.endialog) { const L = b.endialog.lines, all = L.map(l => l[2]).join(' '), who = [...new Set(L.map(l => l[0]))];
     // espace Anglais : l'élève peut jouer le rôle d'un personnage (oral.js) ; ses répliques sont cachées et se disent au micro
@@ -733,6 +734,7 @@ function renderBlock(b, s) {
       <b>Ta consigne</b><div class="prompt-out" id="pr-out"></div>
       <div class="actions"><button type="button" class="btn small" id="pr-copy">Copier la consigne</button><a class="btn ghost small" href="https://claude.ai/new" target="_blank" rel="noopener">Ouvrir Claude ↗</a></div>
       <p class="meta" id="pr-msg" aria-live="polite"></p></div>`;
+  if (b.tool === 'nko') return window.lcNko ? lcNko.atelier() : '';
   if (b.tool === 'bindec') return `<div class="tool"><label for="bd-in"><b>Convertisseur binaire → décimal</b></label>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input id="bd-in" type="text" maxlength="16" value="11110" inputmode="numeric" autocomplete="off" spellcheck="false"><span class="out" id="bd-out"></span></div>
       <div class="meta" id="bd-steps"></div></div>`;
@@ -1951,7 +1953,7 @@ function renderDrawer() {
       ${item('suggestion', '💡', 'Suggérer une idée')}
       ${A && u && isAdminCached() ? item('admin', '📋', 'Administration') : ''}
       ${A && u && isAdminCached() ? item('perso', '🔐', 'Ma révision') : ''}
-      ${A && u && isAdminCached() ? item('studio', '🎙️', 'Studio arabe') : ''}
+      ${A && u && isAdminCached() ? item('studio', '🎙️', 'Studio (arabe, N’ko)') : ''}
       <div class="dr-sec">Aide et informations</div>
       ${item('guide', '🎬', 'Mode d’emploi (vidéo)')}
       ${item('apropos', 'ℹ️', 'À propos')}
