@@ -1259,6 +1259,7 @@ figure.illus figcaption { margin-top: 6px; text-align: center; font-size: 13px; 
 .enstory .sp { margin: 0 0 12px; }
 .enstory .sp-en { display: block; width: 100%; background: transparent; padding: 6px 10px; font-size: 17px; line-height: 1.65; border-radius: 10px; }
 .enstory .sp-en:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.enstory .sp-en.playing, .enstory .sp-en.playing:hover { background: color-mix(in srgb, var(--sc, var(--accent)) 11%, transparent); box-shadow: inset 3px 0 0 var(--sc, var(--accent)); }
 .enstory .fr { margin: 2px 10px 0; padding-left: 10px; border-left: 3px solid color-mix(in srgb, var(--accent) 35%, transparent); font-style: italic; line-height: 1.55; }
 
 

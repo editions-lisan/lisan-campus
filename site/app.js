@@ -403,7 +403,7 @@ function mediaFor(kind) {
     const H = kind === 'tts'
       ? { play: ttsResume, pause: ttsPause, stop: () => stopVoice(), previoustrack: () => ttsPlayFrom(TTS.idx - 1), nexttrack: () => ttsPlayFrom(TTS.idx + 1),
           seekbackward: () => ttsPlayFrom(TTS.idx - 3), seekforward: () => ttsPlayFrom(TTS.idx + 3) }
-      : { play: () => { player.play().catch(() => {}); lpUpdate(); }, pause: () => { player.pause(); lpUpdate(); }, stop: () => stopVoice(), previoustrack: AUD.rec ? () => recSeek(recIdx() - 1) : null, nexttrack: AUD.rec ? () => recSeek(recIdx() + 1) : null,
+      : { play: () => { player.play().catch(() => {}); lpUpdate(); }, pause: () => { player.pause(); lpUpdate(); }, stop: () => stopVoice(), previoustrack: AUD.rec ? () => recPrev() : null, nexttrack: AUD.rec ? () => recNext() : null,
           seekbackward: () => { const t = Math.max(0, player.currentTime - 10); if (AUD.rec) recGo(t); else player.currentTime = t; }, seekforward: () => { const t = Math.min(player.duration || 0, player.currentTime + 10); if (AUD.rec) recGo(t); else player.currentTime = t; } };
     Object.entries(H).forEach(([k, f]) => { try { MS.setActionHandler(k, f); } catch (e) {} });
     MS.playbackState = 'playing';
@@ -433,8 +433,8 @@ function lpBuild() {
     if (a === 'rate') { lpMenu(lp.querySelector('.lp-menu').hidden); return; }
     if (a === 'stop') { stopVoice(); return; }
     if (a === 'toggle') { if (isT) (TTS.paused ? ttsResume() : ttsPause()); else if (player.paused) { player.play().catch(() => {}); keepAwake(false); } else player.pause(); lpUpdate(); return; }
-    if (a === 'prev') { if (isT) ttsPlayFrom(TTS.idx - 1); else if (AUD.rec) recSeek(player.currentTime - (AUD.marks[recIdx()] || 0) > 2 ? recIdx() : recIdx() - 1); else player.currentTime = Math.max(0, player.currentTime - 10); return; }
-    if (a === 'next') { if (isT) ttsPlayFrom(TTS.idx + 1); else if (AUD.rec) recSeek(recIdx() + 1); else if (player.duration) player.currentTime = Math.min(player.duration - .2, player.currentTime + 10); return; }
+    if (a === 'prev') { if (isT) ttsPlayFrom(TTS.idx - 1); else if (AUD.rec) recPrev(); else player.currentTime = Math.max(0, player.currentTime - 10); return; }
+    if (a === 'next') { if (isT) ttsPlayFrom(TTS.idx + 1); else if (AUD.rec) recNext(); else if (player.duration) player.currentTime = Math.min(player.duration - .2, player.currentTime + 10); return; }
   });
   document.addEventListener('click', e => { if (lp && !lp.hidden && !e.target.closest('#lp')) lpMenu(false); });
   return lp;
@@ -449,7 +449,8 @@ function lpUpdate() {
   lp.querySelector('[data-lp="toggle"]').setAttribute('aria-label', paused ? 'Reprendre' : 'Pause');
   lp.querySelector('.lp-t b').textContent = isT ? TTS.title : (AUD.title || 'Écoute');
   const n = isT ? TTS.items.length : (AUD.total || 1), k = isT ? TTS.idx + 1 : (AUD.rec ? recIdx() + 1 : AUD.total - playlist.length);
-  lp.querySelector('.lp-t small').textContent = isT || AUD.rec ? `Phrase ${k} sur ${n} · vitesse ${rateLabel(+state.rate || 1)}` : `Piste ${Math.max(1, k)} sur ${n} · vitesse ${rateLabel(+state.rate || 1)}`;
+  lp.querySelector('.lp-t small').textContent = !isT && AUD.rec && AUD.story ? `Paragraphe ${AUD.story.i + 1}/${AUD.story.texts.length} · phrase ${k}/${n} · ${rateLabel(+state.rate || 1)}`
+    : isT || AUD.rec ? `Phrase ${k} sur ${n} · vitesse ${rateLabel(+state.rate || 1)}` : `Piste ${Math.max(1, k)} sur ${n} · vitesse ${rateLabel(+state.rate || 1)}`;
   lp.querySelector('.lp-bar i').style.transform = `scaleX(${AUD.rec && !isT && player.duration ? Math.min(1, player.currentTime / player.duration) : n ? Math.min(1, k / n) : 0})`;
   lp.querySelector('.lp-rate').textContent = rateLabel(+state.rate || 1);
   lp.querySelectorAll('[data-lp-rate]').forEach(b => b.setAttribute('aria-checked', String(+b.dataset.lpRate === (+state.rate || 1))));
@@ -497,6 +498,7 @@ function listenFrom(bi) {
   else if (TTS.on) ttsPlayFrom(lessonStarts(f.l, false)[bi] || 0);
 }
 function lessonListenUi() {                             // après l'affichage d'une leçon : boutons ▶ et reprise de l'écoute en cours
+  if (AUD.rec && AUD.story) { const el = storyEl(AUD.story); if (el) { el.classList.add('playing'); audioBtn = el; } }   // roman : le paragraphe en cours de lecture
   const art = document.querySelector('article.lesson'), lb = art && art.querySelector('.actions [data-say]'); if (!lb) return;
   art.querySelectorAll('h2[data-bi], h3[data-bi]').forEach(h => h.insertAdjacentHTML('beforeend', `<button type="button" class="say-from" data-from="${h.dataset.bi}" aria-label="Écouter à partir d’ici" title="Écouter à partir d’ici">▶</button>`));
   if (longPlaying() && listenLesson() && lb.dataset.say === LISTEN.text) { lb.classList.add('playing'); if (TTS.on) { TTS.btn = lb; playingBtn = lb; } else audioBtn = lb;
@@ -514,7 +516,7 @@ document.addEventListener('click', e => {
 // ---------- récitations (fichiers audio)
 const player = new Audio();
 let audioBtn = null, playlist = [];
-const AUD = { title: '', total: 0, rec: false, marks: null, long: false };
+const AUD = { title: '', total: 0, rec: false, marks: null, long: false, story: null };
 // ---------- leçons et dialogues enregistrés (MP3 de audio/, liste dans data/audio.js) : ce sont de vrais fichiers
 // audio, que le téléphone continue de lire quand on passe à une autre application ou qu'on éteint l'écran ;
 // sans fichier (ou s'il ne se charge pas), la voix du téléphone prend le relais. Un fichier n'est utilisé que si
@@ -547,17 +549,52 @@ function recGo(t) {
     if (player.src !== url) { player.addEventListener('loadedmetadata', go); player.src = url; } else go();
   }, () => { try { player.currentTime = t; } catch (e) {} });
 }
-function playRecorded(rec, btn, text, lang) {
+// Romans (récit enstory) : toucher un paragraphe le fait entendre, puis la lecture continue d'elle-même au paragraphe
+// suivant jusqu'à la fin du chapitre, comme un livre audio ; le paragraphe lu est surligné et ramené au-dessus du lecteur.
+function storyCtx(btn) {
+  const box = btn && btn.classList.contains('sp-en') && btn.closest('article.lesson .enstory'); if (!box) return null;
+  const els = [...document.querySelectorAll('article.lesson .enstory .sp-en')];
+  return { route: location.hash, texts: els.map(e => e.dataset.say), i: els.indexOf(btn) };
+}
+const storyEl = s => s && location.hash === s.route ? document.querySelectorAll('article.lesson .enstory .sp-en')[s.i] || null : null;
+function storyGo(d) {                                     // paragraphe suivant (d = 1) ou précédent (d = -1) ; false s'il n'y en a pas
+  const s = AUD.story; if (!s) return false;
+  const j = s.i + d, t = s.texts[j], rec = t != null && recFor(t); if (!rec) return false;
+  const ns = { route: s.route, texts: s.texts, i: j };
+  playRecorded(rec, storyEl(ns), t, 'en', ns); return true;
+}
+function storyShow(el) {                                  // le paragraphe lu reste visible entre l'en-tête et le lecteur du bas
+  if (!el) return;
+  requestAnimationFrame(() => {
+    const r = el.getBoundingClientRect(), hd = document.querySelector('header.top'), cr = document.querySelector('.crumbs');
+    const top = (hd ? hd.offsetHeight : 0) + (cr && getComputedStyle(cr).position === 'sticky' ? cr.offsetHeight : 0) + 12;
+    const bottom = innerHeight - (lp && !lp.hidden ? lp.offsetHeight + 28 : 24);
+    if (r.top >= top && r.bottom <= bottom) return;
+    const dy = r.height > bottom - top || r.top < top ? r.top - top : r.bottom - bottom;
+    window.scrollBy({ top: dy, behavior: MOTION ? 'smooth' : 'auto' });
+  });
+}
+function recPrev() {
+  if (AUD.story && recIdx() === 0 && player.currentTime - ((AUD.marks || [])[0] || 0) <= 2 && storyGo(-1)) return;
+  recSeek(player.currentTime - ((AUD.marks || [])[recIdx()] || 0) > 2 ? recIdx() : recIdx() - 1);
+}
+function recNext() {
+  if (AUD.story && recIdx() >= (AUD.marks || []).length - 1 && storyGo(1)) return;
+  recSeek(recIdx() + 1);
+}
+function playRecorded(rec, btn, text, lang, story) {
   stopVoice();
+  AUD.story = story || storyCtx(btn);
   audioBtn = btn || null; if (audioBtn) audioBtn.classList.add('playing');
   const h = document.querySelector('#view h1'); AUD.title = (h ? h.textContent : 'Lisân Campus').trim();
-  AUD.total = rec.t.length; AUD.marks = rec.t; AUD.rec = true; AUD.long = rec.d >= 6; AUD.file = rec.f; playlist = []; audioFallback = null;
+  AUD.total = rec.t.length; AUD.marks = rec.t; AUD.rec = true; AUD.long = rec.d >= 6 || !!AUD.story; AUD.file = rec.f; playlist = []; audioFallback = null;
   player.preload = 'auto'; player.src = rec.f;
   try { player.preservesPitch = true; player.playbackRate = +state.rate || 1; } catch (e) {}
-  player.onended = () => stopAudio();
+  player.onended = () => { if (!storyGo(1)) stopAudio(); };
   player.onerror = () => { const b = audioBtn; stopAudio(); speak(text, lang, b, true); };
+  if (AUD.story) { storyShow(btn); const nx = AUD.story.texts[AUD.story.i + 1], nr = nx != null && recFor(nx); if (nr) fetch(nr.f).catch(() => {}); }   // le paragraphe suivant est préparé pendant la lecture
   const f0 = rec.f; lcWarm().then(() => { if (AUD.rec && AUD.file === f0) player.play().catch(() => {}); });
-  if (rec.d >= 6) { lpShow(); mediaFor('audio'); lpUpdate(); recBlobFor(rec.f).catch(() => {}); }   // un mot de carte (quelques secondes) se joue sans le lecteur du bas ; une leçon : fichier entier préparé pour pouvoir s'y déplacer
+  if (rec.d >= 6 || AUD.story) { lpShow(); mediaFor('audio'); lpUpdate(); recBlobFor(rec.f).catch(() => {}); }   // un mot de carte (quelques secondes) se joue sans le lecteur du bas ; une leçon : fichier entier préparé pour pouvoir s'y déplacer
 }
 let recTick = 0;
 player.addEventListener('timeupdate', () => { if (!AUD.rec) return; const n = Date.now(); if (n - recTick < 400) return; recTick = n; lpUpdate();
@@ -565,7 +602,7 @@ player.addEventListener('timeupdate', () => { if (!AUD.rec) return; const n = Da
 player.addEventListener('play', () => { if (AUD.rec) lpUpdate(); });
 player.addEventListener('pause', () => { if (AUD.rec) lpUpdate(); });
 player.preload = 'none';
-function stopAudio() { audioIdle(); window.lcCool(); const was = (AUD.total > 1 || AUD.rec) && audioBtn; AUD.rec = false; AUD.long = false; AUD.marks = null; markSpeaking(-1); try { player.pause(); } catch (e) {} if (audioBtn) audioBtn.classList.remove("playing"); audioBtn = null; playlist = []; audioFallback = null; if (was) { AUD.total = 0; if (!TTS.on) { lpHide(); mediaClear(); } } }
+function stopAudio() { audioIdle(); window.lcCool(); const was = (AUD.total > 1 || AUD.rec) && audioBtn; AUD.rec = false; AUD.story = null; AUD.long = false; AUD.marks = null; markSpeaking(-1); try { player.pause(); } catch (e) {} if (audioBtn) audioBtn.classList.remove("playing"); audioBtn = null; playlist = []; audioFallback = null; if (was) { AUD.total = 0; if (!TTS.on) { lpHide(); mediaClear(); } } }
 let audioFallback = null;   // fichier de secours (le verset) si l'audio du mot seul ne se charge pas
 function playAudio(urls, btn, fallback) {
   if (btn && btn === audioBtn) { stopAudio(); if (synth) synth.cancel(); return; }
