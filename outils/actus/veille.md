@@ -2,6 +2,14 @@
 
 Textes nouveaux examinés par la tâche « Actualité juridique Lisân Campus » : numéro, date, objet, source, effet sur le site (leçons, mini-exercices, actualités, Constitution, bibliothèque). La plus récente en premier. Une entrée n’est ajoutée que si au moins un nouveau texte a été examiné.
 
+## 2026-12-22
+
+Textes examinés :
+- **Lois adoptées par le Sénat pendant la deuxième session ordinaire de 2026** (close le 21 décembre 2026 ; treize projets de loi, trente sur l’année) : lois de règlement du budget 2025, de finances rectificative pour 2026 et de finances pour 2027 (séance plénière du **18 décembre 2026**, à l’unanimité), ratification des accords avec les États-Unis (MCC) pour le Programme compact régional pour l’énergie et de l’ordonnance créant le MCA-Côte d’Ivoire régional, ratification de l’ordonnance du 7 mai 2025 modifiant l’article 51 du Code électoral, loi sur l’amélioration génétique animale et aquacole. Sources : [RTI Info, clôture](https://rti.info/senat-kandia-camara-clot-la-deuxieme-session-ordinaire-2026-marquee-par-ladoption-de-13-projets-de-loi/), [RTI Info, 18 décembre](https://rti.info/senat-les-trois-projets-de-loi-budgetaires-de-2025-2026-et-2027-adoptes-a-lunanimite/), [L’Intelligent d’Abidjan](https://www.lintelligentdabidjan.info/news/budget-2027-decentralisation-reformes-ce-quil-faut-retenir-du-discours-de-kandia-camara-au-senat/), [AIP](https://www.aip.ci/cote-divoire-aip-le-senat-adopte-trois-projets-de-loi-relatifs-aux-budgets-de-letat-2025-2026-et-2027/).
+  Effet : aucun texte cité dans les leçons touché (aucune promulgation ni publication trouvée au 22 décembre 2026). **Erreur corrigée** dans l’actualité `loi-finances-2027-senat-adoptee` : le vote unanime du 10 décembre était celui de la commission des affaires économiques et financières du Sénat (seize membres), et non la séance plénière, tenue le 18 décembre (date de l’information, texte et source corrigés). Le journal du 17 décembre ci-dessous parlait aussi à tort d’une adoption « par le Sénat le 10 décembre ». Devenu l’actualité `senat-cloture-deuxieme-session-2026`.
+- Textes votés par l’Assemblée nationale le 16 décembre 2026 (réforme du Code pénal, ratification de l’ordonnance n° 2026-265 dissolvant la CEI, microfinance, réglementation bancaire) : ne figurent pas parmi les textes cités à la clôture de la session du Sénat ; rien à corriger. **À revoir** à leur adoption par le Sénat et à leur publication (voir les entrées du 7 et du 17 décembre).
+- Aucun nouveau texte publié trouvé sur gouv.ci, loidici.biz ou ohada.org depuis le 17 décembre 2026 (pas de Conseil des ministres depuis celui du 16 décembre).
+
 ## 2026-12-17
 
 Textes examinés :

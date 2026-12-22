@@ -5,8 +5,264 @@
 // petit test (bonne réponse en premier, l'ordre est mélangé à l'affichage) et leçons du site. La plus récente en premier ;
 // 60 informations au plus. Règles de rédaction : outils/actus/LISEZMOI.md.
 window.ACTUS = {
-  maj: '2026-12-17',
+  maj: '2026-12-22',
   items: [
+    {
+      "id": "senat-cloture-deuxieme-session-2026",
+      "d": "2026-12-21",
+      "cat": "institutions",
+      "verif": "2026-12-22",
+      "titre": "Le Sénat clôt sa deuxième session ordinaire de 2026 : treize projets de loi adoptés, reprise le 27 janvier 2027",
+      "texte": "Le 21 décembre 2026, à la Fondation Félix Houphouët-Boigny de Yamoussoukro, la présidente du Sénat, Kandia Camara, a clos la deuxième session ordinaire de 2026, ouverte le 12 octobre. Treize projets de loi y ont été adoptés, dont les trois lois budgétaires votées le 18 décembre (règlement du budget 2025, loi de finances rectificative pour 2026, loi de finances pour 2027), la ratification d’accords avec les États-Unis pour un programme régional d’énergie et celle de l’ordonnance du 7 mai 2025 modifiant l’article 51 du Code électoral ; trente projets de loi ont été adoptés par le Sénat sur l’ensemble de l’année 2026. La prochaine session s’ouvrira le 27 janvier 2027.",
+      "src": [
+        "RTI Info",
+        "https://rti.info/senat-kandia-camara-clot-la-deuxieme-session-ordinaire-2026-marquee-par-ladoption-de-13-projets-de-loi/"
+      ],
+      "comprendre": [
+        [
+          "Qu’est-ce qu’une « session » parlementaire ?",
+          "Le Parlement ne siège pas toute l’année : il se réunit pendant des périodes fixées par la Constitution, les **sessions**. « Chaque année, le Parlement se réunit **de plein droit** en **deux sessions ordinaires** » (**article 94**, rédaction issue de la révision du 25 juillet 2023). « De plein droit » signifie que personne n’a besoin de le convoquer : les dates sont écrites dans la Constitution. En dehors des sessions, les députés et sénateurs restent élus, mais les chambres ne votent pas de lois (sauf session extraordinaire). Ce calendrier fait partie de l’organisation des pouvoirs décrite dans [Le régime représentatif et le suffrage](#l-const.suffrage)."
+        ],
+        [
+          "Pourquoi le Sénat termine-t-il avant l’Assemblée nationale ?",
+          "Parce que l’article 94 le prévoit. La deuxième session de l’**Assemblée nationale** commence le **premier jour ouvrable d’octobre** et finit le **dernier jour ouvrable de décembre** ; celle du **Sénat** commence **sept jours ouvrables après** et finit **sept jours ouvrables avant**. En 2026 : l’Assemblée nationale a ouvert le jeudi 1er octobre, le Sénat sept jours ouvrables plus tard, le lundi 12 octobre ; l’Assemblée nationale finira le jeudi 31 décembre et le Sénat a fini sept jours ouvrables avant, le lundi 21 décembre (en comptant à rebours les 30, 29, 28, 24, 23, 22 et 21 décembre, sans le week-end ni le 25 décembre, jour férié). Ce décalage laisse à l’Assemblée nationale, qui examine en principe les textes la première, le temps de les transmettre au Sénat, et lui donne le dernier mot en fin de session."
+        ],
+        [
+          "Pourquoi la reprise est-elle fixée au 27 janvier 2027 ?",
+          "Toujours selon l’article 94, la **première session** de l’Assemblée nationale commence le **troisième lundi ouvrable de janvier** : en 2027, les lundis 4, 11 et 18 janvier, donc le **18 janvier**. Celle du Sénat commence **sept jours ouvrables après** : 19, 20, 21, 22, 25, 26 et **27 janvier**. La date annoncée découle donc directement de la Constitution : c’est un bon exemple de règle **précise** qui s’applique sans décision de personne. Un « jour ouvrable » est ici un jour de travail, hors week-end et jours fériés."
+        ],
+        [
+          "Le Parlement peut-il se réunir avant le 27 janvier ?",
+          "Oui, en **session extraordinaire**. Le Parlement est convoqué « par le Président de chaque chambre sur un **ordre du jour déterminé**, à la demande du **Président de la République** ou à celle de la **majorité absolue** de ses membres » ; la session extraordinaire est close « sitôt l’ordre du jour épuisé » (**article 95**). À la différence de la session ordinaire, elle est **limitée** à des textes précis. Les comptes rendus de la clôture ne citent pas les textes votés par l’Assemblée nationale le 16 décembre (réforme du Code pénal, ratification de l’ordonnance dissolvant la CEI, microfinance…) : s’ils n’ont pas été examinés par le Sénat, ils pourront être inscrits à l’ordre du jour d’une session suivante, ordinaire ou extraordinaire. Voir [l’information sur ces votes](#actu-code-penal-reforme-pleniere)."
+        ],
+        [
+          "La clôture de la session change-t-elle quelque chose pour les parlementaires ?",
+          "Oui, notamment pour leur **immunité**. Pendant les sessions, un parlementaire ne peut être poursuivi ou arrêté en matière criminelle ou correctionnelle qu’avec l’autorisation **de la chambre** dont il est membre ; **hors session**, il ne peut être arrêté qu’avec l’autorisation du **bureau** de sa chambre, sauf flagrant délit, poursuites autorisées ou condamnation définitive (**article 92**). Cette protection ne vise pas à mettre les élus au-dessus des lois : elle garantit que l’exécutif ne puisse pas les empêcher de siéger, conséquence de la **séparation des pouvoirs**."
+        ],
+        [
+          "« 13 projets de loi », « 30 dans l’année » : que deviennent ces textes ?",
+          "Un **projet de loi** est un texte d’origine **gouvernementale** (une **proposition de loi** vient d’un parlementaire). Adopté par le Sénat, il n’est pas encore une loi applicable : il faut que les deux chambres aient voté un **texte identique** (**article 110**), puis que le Président de la République le **promulgue** dans les trente jours de sa transmission (**article 74**), et enfin qu’il soit **publié au Journal officiel** pour devenir opposable à tous (voir [La force obligatoire de la loi](#l-intro.forceloi)). Les lois de ratification d’**ordonnances**, comme celle du 7 mai 2025 sur l’article 51 du Code électoral, donnent valeur législative à un texte pris par le Président de la République (**article 106**)."
+        ]
+      ],
+      "retenir": "Le Parlement siège de plein droit en deux sessions ordinaires par an, dont les dates sont fixées par l’article 94 de la Constitution (le Sénat commence sept jours ouvrables après l’Assemblée nationale et finit sept jours ouvrables avant) ; en dehors d’elles, il ne peut se réunir qu’en session extraordinaire, sur un ordre du jour déterminé (article 95).",
+      "textes": [
+        "Constitution, articles 74, 92, 94 (rédaction de la loi constitutionnelle n° 2023-693 du 25 juillet 2023), 95, 106 et 110"
+      ],
+      "test": [
+        [
+          "La deuxième session ordinaire de l’Assemblée nationale finit le 31 décembre. Quand finit celle du Sénat ?",
+          [
+            "sept jours ouvrables avant",
+            "le même jour",
+            "sept jours ouvrables après"
+          ],
+          "Article 94 : le Sénat commence sept jours ouvrables après l’Assemblée nationale et finit sept jours ouvrables avant."
+        ],
+        [
+          "Qui peut demander la réunion du Parlement en session extraordinaire ?",
+          [
+            "le Président de la République ou la majorité absolue des membres",
+            "le Premier ministre seul",
+            "le Conseil constitutionnel"
+          ],
+          "Article 95 : convocation par le Président de chaque chambre, sur un ordre du jour déterminé."
+        ],
+        [
+          "Un projet de loi est un texte…",
+          [
+            "déposé par le Gouvernement",
+            "déposé par un député ou un sénateur",
+            "déjà promulgué par le Président de la République"
+          ],
+          "Le texte d’origine parlementaire s’appelle une proposition de loi."
+        ]
+      ],
+      "cours": [
+        [
+          "La participation du citoyen (2) : le régime représentatif et le suffrage",
+          "#l-const.suffrage"
+        ],
+        [
+          "La loi : notion, loi et règlement",
+          "#l-intro.loi"
+        ],
+        [
+          "La force obligatoire de la loi",
+          "#l-intro.forceloi"
+        ]
+      ]
+    },
+    {
+      "id": "loi-finances-2027-senat-adoptee",
+      "d": "2026-12-18",
+      "cat": "lois",
+      "verif": "2026-12-22",
+      "titre": "Loi de finances 2027 : le Sénat adopte le budget à l’unanimité, fin de la navette parlementaire",
+      "texte": "Le 18 décembre 2026 à Yamoussoukro, le Sénat a adopté à l’unanimité, en séance plénière et par scrutin public à la tribune, le projet de loi de finances pour 2027 et son annexe fiscale, déjà votés par l’Assemblée nationale : un budget de 18 466,1 milliards de FCFA. Le 10 décembre, les seize membres de la commission des affaires économiques et financières l’avaient approuvé sans voix contre ni abstention ; le même 18 décembre, les sénateurs ont aussi adopté la loi de règlement du budget 2025 et la loi de finances rectificative pour 2026. Selon les comptes rendus, le déficit budgétaire passerait de 3,8 % du PIB en 2026 à 3,5 % en 2027, avec l’objectif de revenir à la norme communautaire de 3 % en 2028. L’annexe fiscale, de 41 articles, prévoit notamment une taxe sur l’or variable selon le cours de l’once (jusqu’à 12 %), l’extension du marquage fiscal aux boissons autres que l’eau et le relèvement de 5 % à 7 % du droit unique de sortie sur la noix de cajou brute. Le texte, adopté dans les mêmes termes par les deux chambres, doit maintenant être promulgué et publié pour s’appliquer au 1er janvier 2027.",
+      "src": [
+        "RTI Info",
+        "https://rti.info/senat-les-trois-projets-de-loi-budgetaires-de-2025-2026-et-2027-adoptes-a-lunanimite/"
+      ],
+      "etapes": [
+        "finances",
+        5
+      ],
+      "comprendre": [
+        [
+          "Que veut dire « fin de la navette parlementaire » ?",
+          "La **navette** est le va-et-vient d’un texte entre les deux chambres jusqu’à ce qu’elles adoptent un **texte identique** (**article 110**). Pour le budget, l’Assemblée nationale vote en premier, puis le Sénat. Ici, le Sénat a adopté le texte **dans les mêmes termes** que l’Assemblée : il est donc **définitivement adopté** par le Parlement, sans deuxième lecture ni commission mixte paritaire. Voir les étapes précédentes : [la commission du Sénat](#actu-loi-finances-2027-senat-commission) et [la commission de l’Assemblée nationale](#actu-loi-finances-2027-commission)."
+        ],
+        [
+          "Qu’est-ce que l’« annexe fiscale » ?",
+          "C’est la partie de la loi de finances qui **modifie les impôts et taxes** : création d’une taxe, changement d’un taux, d’une exonération ou d’un crédit d’impôt. Ces règles relèvent de la loi : elle fixe « l’assiette, le taux et les modalités de recouvrement des impositions de toute nature » (**article 101**), car c’est au Parlement de **consentir l’impôt** (« le Parlement vote la loi et consent l’impôt », **article 93**). Les mesures fiscales nouvelles sont regroupées dans l’annexe et votées avec le budget. Exemple de calcul : passer d’un droit de 5 % à 7 % augmente la taxe de **40 %** (2 points sur 5)."
+        ],
+        [
+          "« Budget en équilibre » et « déficit de 3,5 % » : n’est-ce pas contradictoire ?",
+          "Non. La Constitution impose que le Parlement vote « le budget en équilibre » et que le projet prévoie « les recettes nécessaires à la couverture intégrale des dépenses » (**article 112**) : toutes les dépenses autorisées doivent être **financées**, par les impôts mais aussi par les **emprunts**. Le **déficit budgétaire**, lui, mesure l’écart entre les dépenses et les seules **recettes définitives** (impôts, dons…), en pourcentage du **produit intérieur brut** (PIB, la richesse produite en un an) : c’est la part couverte par l’emprunt. La « norme de 3 % » est un **critère de convergence** de l’**UEMOA** : les États membres s’engagent à ne pas dépasser ce plafond, pour la stabilité de la monnaie commune."
+        ],
+        [
+          "Que reste-t-il à faire avant le 1er janvier ?",
+          "Le Président de la République doit **promulguer** la loi dans les **trente jours** suivant sa transmission (cinq en cas d’urgence) ; il peut, avant, demander une **seconde délibération** que le Parlement ne peut refuser (**article 74**). La loi peut aussi être déférée au **Conseil constitutionnel** avant sa promulgation par les autorités prévues à l’**article 113** (Président de la République, présidents des chambres, un dixième des députés ou des sénateurs, groupes parlementaires) ; la saisine suspend le délai de promulgation. La loi est ensuite **publiée** au Journal officiel et s’applique à l’**exercice budgétaire** qui commence le 1er janvier 2027 : c’est le principe d’**annualité budgétaire**."
+        ]
+      ],
+      "retenir": "Le budget devient définitif quand les deux chambres ont adopté un **texte identique** (article 110) ; l’**annexe fiscale** est la part de la loi de finances qui modifie les impôts, que seul le Parlement peut consentir (articles 93 et 101).",
+      "textes": [
+        "Constitution, articles 74, 93, 101, 110, 112 et 113",
+        "Loi organique n° 2014-336 du 5 juin 2014 relative aux lois de finances"
+      ],
+      "test": [
+        [
+          "La navette parlementaire prend fin quand…",
+          [
+            "les deux chambres ont adopté un texte identique",
+            "le Sénat a voté, quel que soit son texte",
+            "le Président de la République a signé le projet"
+          ],
+          "Article 110 : examen successif en vue de l’adoption d’un texte identique."
+        ],
+        [
+          "Qui consent l’impôt selon la Constitution ?",
+          [
+            "le Parlement",
+            "le ministre des Finances",
+            "la Cour des comptes"
+          ],
+          "Article 93 : « Le Parlement vote la loi et consent l’impôt »."
+        ],
+        [
+          "Un droit de sortie passe de 5 % à 7 %. De combien augmente-t-il ?",
+          [
+            "de 40 %",
+            "de 2 %",
+            "de 7 %"
+          ],
+          "Il gagne 2 points ; 2 ÷ 5 = 0,4, soit 40 %."
+        ]
+      ],
+      "cours": [
+        [
+          "La loi : notion, loi et règlement",
+          "#l-intro.loi"
+        ],
+        [
+          "La force obligatoire de la loi",
+          "#l-intro.forceloi"
+        ],
+        [
+          "Le Conseil constitutionnel et la Cour des comptes",
+          "#l-oj.cc-comptes"
+        ]
+      ]
+    },
+    {
+      "id": "pdci-congres-annule-tpi-plateau",
+      "d": "2026-12-17",
+      "cat": "justice",
+      "verif": "2026-12-22",
+      "titre": "Le tribunal de première instance d’Abidjan-Plateau annule les résolutions du congrès extraordinaire du PDCI-RDA ; appel annoncé",
+      "texte": "Le 17 décembre 2026, le tribunal de première instance d’Abidjan-Plateau, saisi par deux militants du PDCI-RDA, a déclaré leurs requêtes recevables et annulé les résolutions du 9e congrès extraordinaire du parti, tenu le 14 mai 2025, qui avait réélu Tidjane Thiam à sa présidence. Les requérants soutenaient que des conditions d’éligibilité prévues par les statuts du parti n’avaient pas été respectées (nationalité, ancienneté de dix ans au Bureau politique) ; le parti et son président contestaient la recevabilité des recours et ces griefs. L’avocat du parti a annoncé un appel et estime que le jugement, faute d’exécution provisoire, ne s’applique pas pendant l’appel ; l’avocat des requérants soutient au contraire que l’annulation du congrès emporte celle de l’élection.",
+      "src": [
+        "AIP",
+        "https://www.aip.ci/cote-divoire-aip-le-tribunal-annule-la-reelection-de-tidjane-thiam-a-la-presidence-du-pdci-rda/"
+      ],
+      "comprendre": [
+        [
+          "Pourquoi un tribunal juge-t-il la vie interne d’un parti politique ?",
+          "Les partis sont libres, mais pas au-dessus du droit : ils « se forment et exercent leurs activités librement sous la condition de respecter les lois de la République » (**article 25** de la Constitution). Juridiquement, un parti est un **groupement de personnes** doté de la personnalité morale, une **personne morale de droit privé** (voir [Les personnes morales : classification](#l-dc.pmclass)). Ses **statuts** et son règlement intérieur sont la loi interne que ses membres ont acceptée en adhérant. Un membre qui estime qu’un congrès a violé ces règles peut donc saisir le **juge civil**, comme l’associé d’une société ou le membre d’une association. Le juge ne dit pas qui est le meilleur dirigeant : il vérifie seulement si les **règles** (statuts, loi) ont été respectées."
+        ],
+        [
+          "Pourquoi le tribunal de première instance ?",
+          "Le **TPI** est la juridiction **de droit commun** du premier degré : il juge toutes les affaires qu’aucun texte n’attribue à une autre juridiction (voir [Le tribunal de première instance](#l-oj.tpi)). Un litige entre les membres d’un parti n’est ni commercial, ni social, ni électoral au sens des élections nationales (réservées au Conseil constitutionnel ou aux juridictions désignées par la loi électorale) : il relève donc du TPI, ici celui d’**Abidjan-Plateau**, dans le ressort duquel se trouve le parti. Sa décision s’appelle un **jugement**."
+        ],
+        [
+          "« Recevable », puis « annulé » : quelle différence ?",
+          "Le juge raisonne en deux temps. D’abord la **recevabilité** : la demande peut-elle être examinée ? Il vérifie que le demandeur a **qualité** et **intérêt** à agir (être membre du parti, être concerné par la décision contestée), qu’il agit dans les délais et dans les formes. C’est ce que contestait la défense. Ensuite seulement vient le **fond** : la demande est-elle fondée ? Ici, le tribunal a jugé les requêtes recevables, puis a **annulé** les résolutions. Attention au vocabulaire : **annuler** un acte, c’est l’effacer **depuis son origine** (rétroactivement), alors qu’**abroger** une règle, c’est la supprimer **pour l’avenir** (voir [l’information sur la CEI](#actu-cei-dissolution-pleniere))."
+        ],
+        [
+          "Le jugement s’applique-t-il tout de suite ?",
+          "C’est précisément le point discuté par les avocats. En principe, l’**appel** formé dans le délai légal a un **effet suspensif** : le jugement n’est pas exécuté tant que la cour d’appel n’a pas statué, **sauf si le juge a ordonné l’exécution provisoire** (voir [La cour d’appel](#l-oj.appel)). Selon l’avocat du parti, le tribunal ne l’a pas ordonnée, de sorte que la situation antérieure demeure pendant l’appel ; l’avocat des requérants en tire d’autres conséquences. Ce désaccord montre pourquoi il faut toujours lire le **dispositif** du jugement (la partie finale, qui dit exactement ce que le juge décide), et pas seulement les déclarations des parties."
+        ],
+        [
+          "Que va faire la cour d’appel ?",
+          "L’appel met en œuvre le **double degré de juridiction** : toute affaire jugée en premier ressort peut être rejugée par une juridiction supérieure (voir [Égalité, collégialité et double degré de juridiction](#l-oj.egalite)). La **cour d’appel d’Abidjan** sera saisie de **tout le litige**, en fait et en droit (effet **dévolutif**) : elle pourra confirmer ou infirmer le jugement par un **arrêt**. Contre cet arrêt, un **pourvoi en cassation** restera possible devant la **Cour de cassation**, qui ne rejuge pas les faits mais vérifie que le droit a été correctement appliqué."
+        ],
+        [
+          "Comment lire une telle information en juriste ?",
+          "En distinguant les **faits établis** (une juridiction identifiée, une date, ce qui a été annulé) des **arguments des parties** (la nationalité, l’ancienneté, la portée du jugement), que la presse rapporte par la bouche des avocats tant que le texte du jugement et ses **motifs** ne sont pas publiés. Chaque partie a pu présenter sa défense : c’est le principe du **contradictoire** (voir [Contradictoire, indépendance et impartialité](#l-oj.contradictoire)), garanti par le droit de toute personne à un **procès équitable** (**article 6** de la Constitution). Enfin, une décision de première instance frappée d’appel n’est pas définitive : il faut attendre l’arrêt de la cour, et éventuellement celui de la Cour de cassation."
+        ]
+      ],
+      "retenir": "Un parti politique est une personne morale de droit privé régie par ses statuts : le juge civil (le TPI, juridiction de droit commun) peut contrôler le respect de ces règles ; l’appel suspend en principe l’exécution du jugement, sauf exécution provisoire, et la cour d’appel rejuge toute l’affaire.",
+      "textes": [
+        "Constitution, articles 6 et 25"
+      ],
+      "test": [
+        [
+          "Quelle juridiction juge en premier degré un litige qu’aucun texte n’attribue à une autre ?",
+          [
+            "le tribunal de première instance",
+            "la cour d’appel",
+            "le Conseil constitutionnel"
+          ],
+          "Le TPI est la juridiction de droit commun du premier degré."
+        ],
+        [
+          "Sauf exécution provisoire, l’appel formé dans le délai légal…",
+          [
+            "suspend l’exécution du jugement",
+            "rend le jugement définitif",
+            "oblige à exécuter le jugement avant l’arrêt"
+          ],
+          "C’est l’effet suspensif de l’appel."
+        ],
+        [
+          "Annuler un acte, c’est…",
+          [
+            "l’effacer depuis son origine",
+            "le supprimer seulement pour l’avenir",
+            "le suspendre pendant l’appel"
+          ],
+          "La suppression pour l’avenir s’appelle l’abrogation."
+        ]
+      ],
+      "cours": [
+        [
+          "Le tribunal de première instance (TPI)",
+          "#l-oj.tpi"
+        ],
+        [
+          "La cour d’appel et la cour d’appel de commerce",
+          "#l-oj.appel"
+        ],
+        [
+          "Égalité, collégialité et double degré de juridiction",
+          "#l-oj.egalite"
+        ],
+        [
+          "Les personnes morales : classification",
+          "#l-dc.pmclass"
+        ]
+      ]
+    },
     {
       "id": "code-electoral-loi-organique-conseil-ministres",
       "d": "2026-12-16",
@@ -356,88 +612,6 @@ window.ACTUS = {
         [
           "L’application de la loi dans le temps",
           "#l-intro.temps"
-        ]
-      ]
-    },
-    {
-      "id": "loi-finances-2027-senat-adoptee",
-      "d": "2026-12-10",
-      "cat": "lois",
-      "verif": "2026-12-17",
-      "titre": "Loi de finances 2027 : le Sénat adopte le budget à l’unanimité, fin de la navette parlementaire",
-      "texte": "Le 10 décembre 2026 à Yamoussoukro, le Sénat a adopté à l’unanimité, en séance plénière, le projet de loi de finances pour 2027 et son annexe fiscale, déjà votés par l’Assemblée nationale : un budget de 18 466,1 milliards de FCFA. Selon les comptes rendus, le déficit budgétaire passerait de 3,8 % du PIB en 2026 à 3,5 % en 2027, avec l’objectif de revenir à la norme communautaire de 3 % en 2028. L’annexe fiscale, de 41 articles, prévoit notamment une taxe sur l’or variable selon le cours de l’once (jusqu’à 12 %), l’extension du marquage fiscal aux boissons autres que l’eau et le relèvement de 5 % à 7 % du droit unique de sortie sur la noix de cajou brute. Le texte, adopté dans les mêmes termes par les deux chambres, doit maintenant être promulgué et publié pour s’appliquer au 1er janvier 2027.",
-      "src": [
-        "Abidjan.net",
-        "https://news.abidjan.net/articles/750386/cote-divoire-le-senat-adopte-a-lunanimite-le-budget-2027-de-18466-milliards-de-fcfa"
-      ],
-      "etapes": [
-        "finances",
-        5
-      ],
-      "comprendre": [
-        [
-          "Que veut dire « fin de la navette parlementaire » ?",
-          "La **navette** est le va-et-vient d’un texte entre les deux chambres jusqu’à ce qu’elles adoptent un **texte identique** (**article 110**). Pour le budget, l’Assemblée nationale vote en premier, puis le Sénat. Ici, le Sénat a adopté le texte **dans les mêmes termes** que l’Assemblée : il est donc **définitivement adopté** par le Parlement, sans deuxième lecture ni commission mixte paritaire. Voir les étapes précédentes : [la commission du Sénat](#actu-loi-finances-2027-senat-commission) et [la commission de l’Assemblée nationale](#actu-loi-finances-2027-commission)."
-        ],
-        [
-          "Qu’est-ce que l’« annexe fiscale » ?",
-          "C’est la partie de la loi de finances qui **modifie les impôts et taxes** : création d’une taxe, changement d’un taux, d’une exonération ou d’un crédit d’impôt. Ces règles relèvent de la loi : elle fixe « l’assiette, le taux et les modalités de recouvrement des impositions de toute nature » (**article 101**), car c’est au Parlement de **consentir l’impôt** (« le Parlement vote la loi et consent l’impôt », **article 93**). Les mesures fiscales nouvelles sont regroupées dans l’annexe et votées avec le budget. Exemple de calcul : passer d’un droit de 5 % à 7 % augmente la taxe de **40 %** (2 points sur 5)."
-        ],
-        [
-          "« Budget en équilibre » et « déficit de 3,5 % » : n’est-ce pas contradictoire ?",
-          "Non. La Constitution impose que le Parlement vote « le budget en équilibre » et que le projet prévoie « les recettes nécessaires à la couverture intégrale des dépenses » (**article 112**) : toutes les dépenses autorisées doivent être **financées**, par les impôts mais aussi par les **emprunts**. Le **déficit budgétaire**, lui, mesure l’écart entre les dépenses et les seules **recettes définitives** (impôts, dons…), en pourcentage du **produit intérieur brut** (PIB, la richesse produite en un an) : c’est la part couverte par l’emprunt. La « norme de 3 % » est un **critère de convergence** de l’**UEMOA** : les États membres s’engagent à ne pas dépasser ce plafond, pour la stabilité de la monnaie commune."
-        ],
-        [
-          "Que reste-t-il à faire avant le 1er janvier ?",
-          "Le Président de la République doit **promulguer** la loi dans les **trente jours** suivant sa transmission (cinq en cas d’urgence) ; il peut, avant, demander une **seconde délibération** que le Parlement ne peut refuser (**article 74**). La loi peut aussi être déférée au **Conseil constitutionnel** avant sa promulgation par les autorités prévues à l’**article 113** (Président de la République, présidents des chambres, un dixième des députés ou des sénateurs, groupes parlementaires) ; la saisine suspend le délai de promulgation. La loi est ensuite **publiée** au Journal officiel et s’applique à l’**exercice budgétaire** qui commence le 1er janvier 2027 : c’est le principe d’**annualité budgétaire**."
-        ]
-      ],
-      "retenir": "Le budget devient définitif quand les deux chambres ont adopté un **texte identique** (article 110) ; l’**annexe fiscale** est la part de la loi de finances qui modifie les impôts, que seul le Parlement peut consentir (articles 93 et 101).",
-      "textes": [
-        "Constitution, articles 74, 93, 101, 110, 112 et 113",
-        "Loi organique n° 2014-336 du 5 juin 2014 relative aux lois de finances"
-      ],
-      "test": [
-        [
-          "La navette parlementaire prend fin quand…",
-          [
-            "les deux chambres ont adopté un texte identique",
-            "le Sénat a voté, quel que soit son texte",
-            "le Président de la République a signé le projet"
-          ],
-          "Article 110 : examen successif en vue de l’adoption d’un texte identique."
-        ],
-        [
-          "Qui consent l’impôt selon la Constitution ?",
-          [
-            "le Parlement",
-            "le ministre des Finances",
-            "la Cour des comptes"
-          ],
-          "Article 93 : « Le Parlement vote la loi et consent l’impôt »."
-        ],
-        [
-          "Un droit de sortie passe de 5 % à 7 %. De combien augmente-t-il ?",
-          [
-            "de 40 %",
-            "de 2 %",
-            "de 7 %"
-          ],
-          "Il gagne 2 points ; 2 ÷ 5 = 0,4, soit 40 %."
-        ]
-      ],
-      "cours": [
-        [
-          "La loi : notion, loi et règlement",
-          "#l-intro.loi"
-        ],
-        [
-          "La force obligatoire de la loi",
-          "#l-intro.forceloi"
-        ],
-        [
-          "Le Conseil constitutionnel et la Cour des comptes",
-          "#l-oj.cc-comptes"
         ]
       ]
     },
