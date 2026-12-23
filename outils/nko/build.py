@@ -4,7 +4,7 @@
 # gbàralí), R. Ishida « N’Ko orthography notes » (ߓߟߏ, ߛߓߊ߬, ߟߎ߬, ߕߐ߮), graphies publiées de la bibliothèque numérique ASK
 # (Harvard : ߛߟߏ߬ߡߣߊ߬ ߞߊ߲ߕߍ߫, ߓߊ߬ߓߊ߫ ߡߊ߬ߡߊߘߌ߫ ߖߊ߰ߣߍ߫, ߞߓߊ߬, ߓߡߊߣߊ߲ߞߊ߲, ߘߊ߬ߟߎ߬, ߘߐ߬ߝߐ, ߡߊ߲߬ߘߋ߲߬, ߖߍ߯, ߜ߭ߏ߬ߙߋ߫) ;
 # histoire : D. W. Oyler, History in Africa 24 (1997). Pour un locuteur du dioula : on part de l’écriture latine du dioula avec ses tons.
-import json, os, re
+import json, os, re, random
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 V = dict(a='\u07CA', e='\u07CB', i='\u07CC', è='\u07CD', u='\u07CE', o='\u07CF', ɔ='\u07D0')
@@ -255,6 +255,92 @@ MINI = {
 }
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import niveau2                                    # niveau 2 : le N’ko des livres (mots et phrases du dictionnaire Malidaba)
+import exos
+from exos import it, ex, practice, figure_after, mini_from
+
+# ---- niveau 1 : illustrations, exercices pratiques et questions supplémentaires des mini-exercices
+LV = {'a': 'a', 'e': 'e', 'i': 'i', 'è': 'ɛ', 'u': 'u', 'o': 'o', 'ɔ': 'ɔ'}
+LC = {c: l for c, l, r in G1 + G2 + G3}
+BYID = {l['id']: l for l in L}
+rd1 = random.Random(1949)
+def rdict(strs): return dict(zip(strs, niveau2.readings(strs)))
+vow = [it(V[v], LV[v]) for v in V]
+def syls(G): return [it(C[c] + V[v], LC[c] + LV[v], t=[C[c], V[v]]) for c, _, _ in G for v in V]
+def lets(G): return [it(C[c], LC[c]) for c, _, _ in G]
+NASC = ['b', 'd', 'f', 'k', 'l', 'm', 's', 't', 'gb', 'y']
+nas = [it(C[c] + V[v] + NAS, LC[c] + LV[v] + 'n', t=[C[c], V[v], NAS]) for c in NASC for v in 'aeiouɔ']
+nas_w = [it(MANDEN, 'Màndèn', 'le Manding'), it(NKO, 'n’kô', '« je dis »'), it(V['a'] + NAS, 'an')]
+BASES = [('b', 'a'), ('d', 'a'), ('k', 'o'), ('s', 'i'), ('t', 'ɔ'), ('l', 'u'), ('f', 'è'), ('m', 'e'), ('j', 'a'), ('n', 'i')]
+tone_s = [C[c] + V[v] + m for c, v in BASES for m in (T['hb'], T['bb'], T['mb'], '')]
+long_s = [C[c] + V[v] + m for c, v in BASES for m in (T['hl'], T['bl'], T['ml'], T['dl'])]
+WORDS = {KANTE: 'Kántɛ́', DALU: 'dàlù', DOFO: 'dɔ̀fɔ̂', NKO: 'n’kô', BABA: 'Bàbá', MAMADI: 'Màmádí', SOLO: 'Sòlòmànà', KABA: 'Kàbà',
+         SABA: 'sàbà', BLO: 'blo', BOLO: 'bolo', BAMANANKAN: 'Bámánánkân', TO: 'tɔ̂ɔ', JAANE: 'Jàanɛ́', JEE: 'Jɛ́ɛ', MANDEN: 'Màndèn'}
+SENS = {DOFO: 'histoire', NKO: '« je dis »', TO: 'nom', MANDEN: 'le Manding', BAMANANKAN: 'la langue bambara'}
+R = rdict(tone_s + long_s)
+tone = [it(x, R[x], t=list(x)) for x in tone_s]
+longv = [it(x, R[x], t=list(x)) for x in long_s]
+W1 = lambda ks: [it(k, WORDS[k], SENS.get(k, ''), t=list(k)) for k in ks]
+NUMS = [3, 7, 10, 14, 41, 25, 52, 49, 94, 100, 365, 563, 1949, 9491, 2026, 6202]
+nums = [it(num(n), str(n), t=list(num(n))) for n in NUMS]
+def nkw_items(lesson):
+    return [it(r[0], r[1].replace('*', ''), (r[2] or '').replace('*', '') if len(r[2] or '') < 30 else '') for b in lesson['body'] if 'nkw' in b for r in b['nkw']]
+
+figure_after(BYID['intro'], 'sens', 1)
+figure_after(BYID['voyelles'], 'sens', 0)
+figure_after(BYID['consonnes1'], 'syllabe', 1)
+figure_after(BYID['consonnes3'], 'alphabet', 1)
+figure_after(BYID['nasales'], 'nasale', 0)
+figure_after(BYID['tons'], 'tons', 1)
+figure_after(BYID['longues'], 'longues', 1)
+figure_after(BYID['regles'], 'gbarali', 0)
+figure_after(BYID['chiffres'], 'chiffres', 1)
+ECOUTE = lambda l: ex('ecoute', nkw_items(l), n=6)
+practice(BYID['voyelles'], [ex('lire', vow, n=7), ex('associer', vow, left='l', n=7, title='J’associe la lettre et le son'), ECOUTE(BYID['voyelles'])])
+for lid, G in (('consonnes1', G1), ('consonnes2', G2), ('consonnes3', G3)):
+    practice(BYID[lid], [ex('associer', lets(G), left='l', n=min(7, len(G)), title='J’associe la lettre et le son'),
+                         ex('lire', syls(G) + syls(G1 if lid != 'consonnes1' else []), n=8, title='Je lis des syllabes'),
+                         ex('ecrire', syls(G), n=6, title='J’écris des syllabes'), ECOUTE(BYID[lid])])
+practice(BYID['nasales'], [ex('lire', nas + nas_w, n=8), ex('ecrire', nas, n=6, title='J’écris les sons du nez'), ECOUTE(BYID['nasales'])])
+practice(BYID['tons'], [ex('lire', tone, n=8, title='Je lis le ton', cons='Lisez la syllabe comme si elle finissait un mot, puis choisissez la bonne lecture avec son ton.'),
+                        ex('ecrire', tone, n=6, title='J’écris le ton', cons='Écrivez la syllabe en fin de mot : lettres, puis signe de ton s’il en faut un. La première lettre touchée se place à droite.'),
+                        ex('lire', W1([KANTE, DALU, DOFO, NKO, BABA, MAMADI]), title='Je lis des mots publiés'), ECOUTE(BYID['tons'])])
+practice(BYID['longues'], [ex('lire', longv, n=8, title='Je lis les voyelles longues'), ex('ecrire', longv, n=6, title='J’écris les voyelles longues'),
+                           ex('lire', W1([TO, JAANE, JEE, DALU, KANTE]), title='Je lis des mots publiés'), ECOUTE(BYID['longues'])])
+practice(BYID['regles'], [ex('lire', W1([SOLO, KABA, SABA, BLO, BOLO, BAMANANKAN, BABA, MAMADI]), n=8, title='Je lis avec le gbàralí'),
+                          ex('ecrire', W1([SOLO, KABA, SABA, BLO, BOLO, BABA]), title='J’écris avec le gbàralí', cons='Composez le mot : faut-il écrire la première voyelle, ou tombe-t-elle ? La première lettre touchée se place à droite.'),
+                          ECOUTE(BYID['regles'])])
+practice(BYID['chiffres'], [ex('lire', nums, n=8, title='Je lis les nombres', cons='Lisez de droite à gauche, puis choisissez le bon nombre.'),
+                            ex('ecrire', nums, n=6, title='J’écris les nombres', cons='Touchez les chiffres dans l’ordre : le premier chiffre (milliers, centaines ou dizaines) se place à droite.')])
+practice(BYID['lire'], [ex('lire', W1([SOLO, KANTE, BABA, MAMADI, JAANE, KABA, DALU, DOFO, NKO, MANDEN, TO]), n=8),
+                        ex('ecrire', W1([KANTE, BABA, MAMADI, JAANE, KABA, DOFO, NKO, MANDEN]), n=6, title='J’écris des mots publiés'),
+                        ex('sens', W1([DOFO, NKO, TO, MANDEN, BAMANANKAN]), n=5), ECOUTE(BYID['lire'])])
+M['miniN'] = 6
+MORE = {
+ 'intro': [q("Le N’ko a été créé pour…", ["les langues mandingues", "le français", "l’arabe"], "Dioula, malinké, bambara…"),
+   q("Solomana Kanté a achevé l’alphabet N’ko en…", ["1949", "1960", "1900"], "Le 14 avril 1949."),
+   q("La Journée de l’alphabet N’ko est le…", ["14 avril", "1er janvier", "7 août"], "Date de son achèvement."),
+   q("En N’ko, les voyelles…", ["s’écrivent toutes", "ne s’écrivent jamais", "s’écrivent seulement à la fin"], "Chaque voyelle a sa lettre."),
+   q("Les lettres d’un mot N’ko sont…", ["liées entre elles", "toujours séparées", "écrites en colonne"], "Comme en arabe."),
+   q("Dans cet espace, le ton bas s’écrit en lettres latines…", ["à", "á", "ǎ"], "á haut, â descendant, ǎ montant."),
+   q("Une voyelle longue s’écrit en lettres latines…", ["doublée (aa)", "avec un point", "en majuscule"], "Comme dans *Jàanɛ́*."),
+   q(f"{K(NKO)} s’écrit…", ["de droite à gauche", "de gauche à droite", "de haut en bas"], "La première lettre est à droite.")],
+ 'regles': [q("sò-lò : la première voyelle tombe parce que…", ["même voyelle o, même ton bas, consonnes s et l différentes", "les consonnes sont identiques", "le mot est long"], f"{K(SOLO)}."),
+   q("bà-bá garde ses deux voyelles parce que…", ["les deux consonnes sont identiques", "le ton est haut", "le mot est court"], f"{K(BABA)}."),
+   q(f"{K(DAGBA)} s’appelle…", ["dagbasinna", "gbakurunen", "na woloso"], "Il indique qu’aucune voyelle ne se prononce."),
+   q("Avec une voyelle longue, le gbàralí…", ["ne s’applique pas", "s’applique toujours", "double la voyelle"], "Chaque voyelle s’écrit."),
+   q("Avec deux tons différents (bà-bá), la première voyelle…", ["s’écrit", "tombe", "devient nasale"], "Le gbàralí demande le même ton.")],
+}
+for lid, lesson in BYID.items():
+    key = 'nko1/' + lid
+    MINI[key] = MINI[key] + MORE.get(lid, [])
+GEN = {'voyelles': mini_from(vow, rd1), 'consonnes1': mini_from(lets(G1) + rd1.sample(syls(G1), 8), rd1), 'consonnes2': mini_from(lets(G2) + rd1.sample(syls(G2), 8), rd1),
+       'consonnes3': mini_from(lets(G3) + rd1.sample(syls(G3), 8), rd1), 'nasales': mini_from(rd1.sample(nas, 10) + nas_w, rd1),
+       'tons': mini_from(rd1.sample(tone, 10) + W1([KANTE, DALU, DOFO]), rd1), 'longues': mini_from(rd1.sample(longv, 10) + W1([TO, JAANE, JEE]), rd1),
+       'regles': mini_from(W1([SOLO, KABA, SABA, BLO, BOLO, BAMANANKAN, BABA, MAMADI]), rd1), 'chiffres': mini_from(nums, rd1),
+       'lire': mini_from(W1([SOLO, KANTE, BABA, MAMADI, JAANE, KABA, DALU, DOFO, NKO, MANDEN, TO]), rd1, kinds=('lire', 'ecrire', 'sens'))}
+for lid, extra in GEN.items():
+    key = 'nko1/' + lid; have = {x['q'] for x in MINI[key]}
+    MINI[key] += [x for x in extra if x['q'] not in have]
 head = "// Lisân Campus · espace N’ko (Éditions Lisân) : niveau 1, l’alphabet ; niveau 2, les mots des livres (mots et phrases du dictionnaire Malidaba, CC BY-NC-SA 4.0). Généré par outils/nko/build.py : ne pas modifier à la main.\n"
 js = head + 'const M_NKO1 = ' + json.dumps(M, ensure_ascii=False) + ';\nconst M_NKO2 = ' + json.dumps(niveau2.M2, ensure_ascii=False) + ';\nwindow.NKO = [M_NKO1, M_NKO2];\n'
 open(os.path.join(ROOT, 'site/data/nko.js'), 'w', encoding='utf-8').write(js)

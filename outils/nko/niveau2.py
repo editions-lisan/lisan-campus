@@ -27,7 +27,25 @@ for p, r in zip(SRC['phrases'], rd[len(allw):]):
     if len(ws) == len(ls): ws = [w[:1].upper() + w[1:] if l[:1].isupper() else w for w, l in zip(ws, ls)]   # noms propres
     p['lec'] = ' '.join(ws)
 
-def W(L): return {'nkw': [[x['nko'], x['lec'], x['sens']] for x in L]}
+EM = {'père': '🧔🏾', 'mère': '🤱🏾', 'enfant': '🧒🏾', 'fils': '👦🏾', 'fille': '👧🏾', 'femme': '👩🏾', 'homme': '👨🏾', 'sœur': '💁🏾‍♀️',
+  'cadet, cadette': '👶🏾', 'grand-père': '👴🏾', 'vieillard': '🧓🏾', 'ami, amie': '🫂',
+  'tête': '👤', 'œil': '👁️', 'bouche': '👄', 'nez': '👃🏾', 'oreille': '👂🏾', 'dent': '🦷', 'cou': '🧣', 'bras, main': '✋🏾',
+  'ventre, intérieur': '🫃🏾', 'dos': '🧍🏾', 'cœur': '🫀', 'os': '🦴', 'peau': '🤎',
+  'maison': '🏠', 'porte': '🚪', 'mur': '🧱', 'lit': '🛏️', 'chaise': '🪑', 'eau': '💧', 'feu': '🔥', 'couteau': '🔪', 'puits': '🪣',
+  'chemin': '🛤️', 'village': '🏘️', 'champ': '🌾',
+  'nourriture': '🍲', 'riz': '🍚', 'fonio': '🥣', 'viande': '🥩', 'poisson': '🐟', 'sel': '🧂', 'lait': '🥛', 'huile': '🫗',
+  'arachide': '🥜', 'œuf': '🥚', 'miel': '🍯', 'pain': '🍞', 'marché': '🧺', 'argent (monnaie)': '💰',
+  'cheval': '🐎', 'bœuf': '🐂', 'mouton': '🐑', 'âne': '🫏', 'chien': '🐕', 'chat': '🐈', 'coq': '🐓', 'oiseau': '🐦',
+  'serpent': '🐍', 'lion': '🦁', 'éléphant': '🐘', 'singe': '🐒', 'hyène': '🐾',
+  'jour': '🌤️', 'nuit': '🌃', 'matin': '🌅', 'soir': '🌇', 'soleil': '☀️', 'lune, mois': '🌙', 'étoile': '⭐', 'année': '📆',
+  'semaine': '🗓️', 'aujourd’hui': '📍', 'demain': '➡️', 'hier': '⬅️', 'pluie': '🌧️', 'vent': '💨',
+  'manger': '🍽️', 'boire': '🥤', 'dormir': '😴', 'venir': '👋🏾', 'aller': '🚶🏾', 'voir': '👀', 'entendre': '🎧', 'parler': '🗣️',
+  'donner': '🎁', 'prendre': '✊🏾', 'faire': '🛠️', 'savoir, connaître': '💡', 'aimer': '💞', 'marcher': '👣', 'courir': '🏃🏾',
+  'acheter': '🛍️', 'vendre': '🏷️', 'travailler': '💼', 'chercher': '🔍', 'entrer': '📥', 'sortir': '📤',
+  'lire, étudier': '📖', 'école': '🏫', 'maître, enseignant': '🧑🏾‍🏫', 'élève': '🧑🏾‍🎓', 'écrire': '✍🏾', 'papier': '📄',
+  'écriture': '🖋️', 'lettre (de l’alphabet)': '🔤', 'livre': '📚', 'parole': '💬', 'langue (organe)': '👅'}
+for x in allw: x['em'] = EM.get(x['sens'], '')
+def W(L): return {'nkw': [[x['nko'], x['lec'], x['sens'], x['em']] if x['em'] else [x['nko'], x['lec'], x['sens']] for x in L]}
 def lesson(lid, title, intro, L, extra=None, retenir=''):
     body = [{'p': intro}, W(L)]
     if extra: body += extra
@@ -109,10 +127,39 @@ for l in L2[1:-1]:
         o = [y for y in allw if y['sens'] != x['sens'] and y['nko'] != x['nko']]; rnd.shuffle(o)
         QUIZ2.append(dict(q=f"{K(x['nko'])} veut dire…", a=[x['sens']] + [y['sens'] for y in o[:3]], c=0, e=f"{x['lec']}."))
 QUIZ2 += [dict(q=f"{K(p['nko'])} veut dire…", a=[p['fr']] + [y['fr'] for y in ph if y is not p][:3], c=0, e=p['lec'] + '.') for p in ph[:4]]
-CARDS2 = [[K(x['nko']), f"**{x['lec']}** — {x['sens']}"] for x in allw]
+CARDS2 = [[K(x['nko']), f"{x['em'] + ' ' if x['em'] else ''}**{x['lec']}** — {x['sens']}"] for x in allw]
 
+# ---- illustrations, exercices pratiques et questions supplémentaires (outils/nko/exos.py)
+import exos
+from exos import it, ex, practice, mini_from
+items = {th: [it(x['nko'], x['lec'], x['sens'], x['em'], list(x['nko'])) for x in T[th]] for th in T if th != 'phrases'}
+phi = [it(p['nko'], p['lec'], p['fr'][:1].upper() + p['fr'][1:]) for p in ph]
+BY2 = {l['id']: l for l in L2}
+for th, I in items.items():
+    short = [x for x in I if len(x['n']) <= 6] or I
+    practice(BY2[th], [ex('sens', I, n=8), ex('lire', I, n=8), ex('ecrire', short, n=6),
+                       ex('associer', I, n=5, title='J’associe l’image et le mot' if th != 'nombres' else 'J’associe le nombre et le mot'),
+                       ex('ecoute', I, n=6)])
+practice(BY2['phrases'], [ex('sens', phi, n=8, title='Je comprends des phrases'),
+                          ex('ordre', [x for x in phi if 3 <= len(x['n'].split(' ')) <= 5], n=6),
+                          ex('lire', phi, n=6, title='Je lis des phrases'), ex('ecoute', phi, n=6)])
+practice(BY2['intro2'], [ex('lire', [it(x['n'], x['l'], x['f'], x.get('e', '')) for x in items['famille'][:4] + items['corps'][7:9] + items['maison'][:2]], n=6,
+                            title='Un premier essai', cons='Lisez avec les règles du niveau 1 (une finale sans signe se lit descendante), puis choisissez la bonne lecture.')])
+rd2 = random.Random(1212)
+for th, I in items.items():
+    key = 'nko2/' + th; have = {x['q'] for x in MINI2[key]}
+    MINI2[key] += mini_from(I, rd2, kinds=('sens', 'lire', 'ecrire'), skip=have)
+MINI2['nko2/phrases'] += mini_from(phi, rd2, kinds=('sens', 'lire'), skip={x['q'] for x in MINI2['nko2/phrases']})
+MINI2['nko2/intro2'] += [
+  q(f"{K('ߓߟߏ')} se lit…", ["bôlô (gbàralí)", "blo", "bôl"], "La voyelle tombée se retrouve en lisant la suivante."),
+  q(f"{K('ߝߊ߬')} se lit…", ["fà", "fá", "fâ"], "Brève basse : ߬."),
+  q("Pour chercher un mot absent des leçons, on peut utiliser…", ["Kodofolan ou le dictionnaire Malidaba", "un traducteur automatique", "le Coran"], "Deux dictionnaires N’ko."),
+  q("La licence CC BY-NC-SA 4.0 permet de reprendre ces mots…", ["en citant la source, sans usage commercial, sous la même licence", "sans aucune condition", "pour les vendre"], "C’est pourquoi la source est citée dans chaque leçon."),
+  q("Le kangbè veut dire…", ["« la langue claire »", "« la grande langue »", "« la langue du marché »"], "La langue commune des livres en N’ko."),
+  q(f"{K('ߘߋ߲')} se lit…", ["dên", "dén", "dèn"], "Finale nasale sans signe : descendante."),
+  q("Dans un dictionnaire N’ko, chaque mot est donné…", ["seul, avec son ton de base", "dans une phrase", "sans ses signes"], "Dans une phrase, le dernier signe peut changer.")]
 M2 = dict(id='nko2', space='nko', color='d', noLessonVoice=True, noVoice=True,
           title='Lire et écrire le N’ko · Niveau 2 · Les mots des livres',
           subtitle='Le N’ko commun des livres (kangbè) : famille, corps, maison, marché, animaux, temps, nombres, verbes, école, et des phrases à lire',
-          lessons=L2, quiz=QUIZ2, cards=CARDS2)
-assert len(MINI2) == len(L2) and all(len(v) == 5 for v in MINI2.values())
+          lessons=L2, quiz=QUIZ2, cards=CARDS2, miniN=6)
+assert len(MINI2) == len(L2) and all(len(v) >= 12 for v in MINI2.values()), {k: len(v) for k, v in MINI2.items()}

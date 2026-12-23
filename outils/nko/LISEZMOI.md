@@ -17,3 +17,11 @@ Pour lire et écrire le N’ko commun des livres (kangbè), même sans parler di
 - Les mots retenus sont dans `malidaba_n2.json` (graphie N’ko et sens français recopiés du dictionnaire ; mots douteux écartés). La lecture affichée sous chaque mot est calculée à partir du N’ko avec les règles du cours (`lcNko.nkoVersLatin()` de `site/nko-atelier.js`, lancé par Node), non recopiée de la transcription latine du dictionnaire, pour rester cohérente avec le niveau 1.
 - `niveau2.py` construit les leçons, les questions (`MINI2`, `QUIZ2`) et les cartes ; `build.py` l’importe et écrit `M_NKO2` dans `site/data/nko.js` et ses mini-exercices dans `site/data/mini.js`.
 - Sons : onglet « N’ko 2 » du Studio (`#studio~nk2`), lot intégré par `outils/audio/studio.py` comme celui du niveau 1. Pas de voix de synthèse.
+
+## Exercices pratiques, illustrations et mini-exercices (`exos.py`)
+
+- Chaque leçon des deux niveaux reçoit, avant « À retenir », une partie « Exercices pratiques » : blocs `nkex` (lire, comprendre, écrire en composant lettre par lettre, remettre une phrase dans l'ordre, associer, écouter — ce dernier seulement quand au moins trois mots de la leçon ont un enregistrement du Studio). Le rendu et la correction sont dans `site/nko-atelier.js` (`lcNko.exercise`).
+- Illustrations `nkfig` (sens de l'écriture, syllabe, nasale, tons, longues, gbàralí, chiffres, alphabet) : `lcNko.figure`.
+- Mini-exercices : six questions par tentative (`miniN: 6`), tirées des questions écrites à la main puis de celles produites par `mini_from()` (lire, écrire, comprendre ; propositions fausses choisies parmi les éléments les plus proches : mêmes lettres, autre signe).
+- Le niveau 1 ne s'exerce que sur des lettres, des syllabes et les mots publiés déjà cités dans les leçons ; le niveau 2 sur les mots et phrases du dictionnaire. Les lectures sont calculées par `nkoVersLatin()`.
+- Après toute modification : `python3 outils/nko/build.py`, puis, si une nouvelle émoticône apparaît, `outils/emoji/scan.js` et `build.js` (en remettant `site/emoji/LICENCES.txt` et les drapeaux si `build.js` les touche).

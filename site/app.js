@@ -682,6 +682,8 @@ function renderBlock(b, s) {
   // anglais juridique : illustration, vocabulaire à écouter, dialogue anglais avec traduction
   if (b.illus) return `<figure class="illus"><img src="img/${b.illus.includes('/') ? '' : 'en/'}${esc(b.illus)}.svg" alt="${esc(b.cap || '')}" width="640" height="320" loading="lazy" decoding="async">${b.cap ? `<figcaption>${esc(b.cap)}</figcaption>` : ''}</figure>`;
   if (b.nkw) return window.lcNko ? lcNko.sayBlock(b.nkw) : '';
+  if (b.nkfig) return window.lcNko ? lcNko.figure(b.nkfig) : '';
+  if (b.nkex) return window.lcNko ? lcNko.exercise(b.nkex) : '';
   if (b.envocab) return `<div class="envocab">${b.envocab.map(([e, w, fr, ex]) => `<button type="button" class="envw" data-say="${esc(w + '. ' + (ex || ''))}" data-lang="en"><span class="envw-e" aria-hidden="true">${e || ''}</span><span class="envw-t"><b>${esc(w)}</b><small>${esc(fr)}</small>${ex ? `<i>${esc(ex)}</i>` : ''}</span><span class="envw-p" aria-hidden="true">▶</span></button>`).join('')}</div>`;
   if (b.endialog) { const L = b.endialog.lines, all = L.map(l => l[2]).join(' '), who = [...new Set(L.map(l => l[0]))];
     // espace Anglais : l'élève peut jouer le rôle d'un personnage (oral.js) ; ses répliques sont cachées et se disent au micro
@@ -1372,7 +1374,8 @@ function miniDraw(key) {
   const last = new Set(miniLast[key] || []);
   const lastIdx = new Set([...last].map(x => parseInt(x, 10)));
   const order = shuffle(base.map((_, i) => i)).sort((a, b) => lastIdx.has(a) - lastIdx.has(b));
-  const picked = order.slice(0, 3).map(i => { const v = miniVariants(base[i], i), fresh = v.filter(x => !last.has(x.id)); return shuffle(fresh.length ? fresh : v)[0]; });
+  const sub = SUBJECTS.find(x => x.id === key.split('/')[0]), nq = (sub && sub.miniN) || 3;   // l'espace N’ko pose plus de questions (miniN)
+  const picked = order.slice(0, nq).map(i => { const v = miniVariants(base[i], i), fresh = v.filter(x => !last.has(x.id)); return shuffle(fresh.length ? fresh : v)[0]; });
   miniLast[key] = picked.map(x => x.id);
   return picked;
 }

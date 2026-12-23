@@ -10,6 +10,11 @@
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url("fonts/atkinson-400-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url("fonts/atkinson-700.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url("fonts/atkinson-700-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* lettres et tons du dioula et du mandingue (ɔ ɛ ɲ ŋ, ǎ, signes combinés ́ ̀ ̂ ̌) absents d'Atkinson Hyperlegible : sous-ensemble de Noto Sans (licence OFL, fonts/lisan-tons-OFL.txt), pour que le ton reste posé sur sa voyelle */
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url("fonts/lisan-tons-400.woff2") format("woff2"); unicode-range: U+0186, U+0190, U+0254, U+025B, U+0272, U+019D, U+014A-014B, U+01CD-01D4, U+01F8-01F9, U+0300-030C; }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url("fonts/lisan-tons-700.woff2") format("woff2"); unicode-range: U+0186, U+0190, U+0254, U+025B, U+0272, U+019D, U+014A-014B, U+01CD-01D4, U+01F8-01F9, U+0300-030C; }
+@font-face { font-family: "Literata"; font-weight: 600; font-display: swap; src: url("fonts/lisan-tons-700.woff2") format("woff2"); unicode-range: U+0186, U+0190, U+0254, U+025B, U+0272, U+019D, U+014A-014B, U+01CD-01D4, U+01F8-01F9, U+0300-030C; }
+@font-face { font-family: "Literata"; font-weight: 800; font-display: swap; src: url("fonts/lisan-tons-700.woff2") format("woff2"); unicode-range: U+0186, U+0190, U+0254, U+025B, U+0272, U+019D, U+014A-014B, U+01CD-01D4, U+01F8-01F9, U+0300-030C; }
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-style: italic; font-display: swap; src: url("fonts/atkinson-400i.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-style: italic; font-display: swap; src: url("fonts/atkinson-400i-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 :root {
@@ -2405,3 +2410,73 @@ td .nko, .cardface .term .nko { font-size: 2em; line-height: 1.4; }
 .nv-nav a[rel="next"], .nv-nav a:last-child { text-align: left; }
 .nv-nav a small { color: var(--nv-mut); font-size: 1rem; }
 .nv-nav a:hover { border-color: var(--nv-gold); }
+
+/* ===== espace N’ko : illustrations (nkfig) et exercices pratiques (nkex) ===== */
+.nk-em { font-size: 1.9em; line-height: 1.1; }
+.nk-em.big { font-size: 3em; }
+.nk-fig { margin: 18px 0; padding: 16px 14px 12px; border-radius: 16px; background: color-mix(in srgb, var(--sc, var(--accent)) 7%, var(--card, #fff)); border: 1px solid color-mix(in srgb, var(--sc, var(--accent)) 22%, transparent); }
+.nk-fig figcaption { font-weight: 800; margin-bottom: 10px; color: var(--sc, var(--accent)); }
+.nk-fig .nko { font-family: 'Noto Sans NKo', sans-serif; }
+.nk-fig .meta { margin: 8px 0 0; }
+.nkf-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 8px 0; }
+.nkf-part { display: flex; flex-direction: column; align-items: center; min-width: 64px; padding: 8px 10px 6px; border-radius: 12px; background: var(--card, #fff); border: 2px solid var(--line, #ddd); }
+.nkf-part b { font-size: 2em; line-height: 1.4; font-weight: 400; }
+.nkf-part small, .nkf-res small, .nkf-cell small { font-size: .78em; opacity: .8; direction: ltr; }
+.nkf-part.c { border-color: #2f5d9e; } .nkf-part.c b { color: #2f5d9e; }
+.nkf-part.v { border-color: #1f8a5b; } .nkf-part.v b { color: #1f8a5b; }
+.nkf-part.m { border-color: #b8862b; } .nkf-part.m b { color: #b8862b; }
+.nkf-part.nkf-out { opacity: .55; position: relative; } .nkf-part.nkf-out::after { content: ''; position: absolute; left: 8px; right: 8px; top: 50%; border-top: 3px solid var(--bad, #c0392b); transform: rotate(-18deg); }
+.nkf-op { font-size: 1.6em; font-weight: 800; opacity: .6; }
+.nkf-res { display: flex; flex-direction: column; align-items: center; padding: 6px 14px; border-radius: 12px; background: color-mix(in srgb, var(--sc, var(--accent)) 14%, var(--card, #fff)); }
+.nkf-res .nko { font-size: 2.4em; line-height: 1.4; }
+.nkf-res small { font-weight: 800; font-size: .95em; opacity: 1; }
+.nkf-eq + .nkf-eq { border-top: 1px dashed var(--line, #ddd); padding-top: 6px; }
+.nkf-dir { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.nkf-word { font-size: 3em; line-height: 1.4; }
+.nkf-start, .nkf-end { font-size: .8em; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--card, #fff); }
+.nkf-dir .nkf-start { order: 3; } .nkf-dir .nkf-word { order: 2; } .nkf-dir .nkf-end { order: 1; }
+.nkf-arrow svg { display: block; width: min(300px, 90%); height: 24px; margin: 0 auto; fill: none; stroke: var(--sc, var(--accent)); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.nkf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.nkf-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; border-radius: 12px; background: var(--card, #fff); text-align: center; }
+.nkf-cell .nko { font-size: 2.2em; line-height: 1.5; }
+.nkf-tone { width: 56px; height: 28px; fill: none; stroke: #b8862b; stroke-width: 4; stroke-linecap: round; }
+.nkf-digits, .nkf-abc { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.nkf-digits span, .nkf-abc span { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border-radius: 10px; background: var(--card, #fff); }
+.nkf-digits .nko, .nkf-abc .nko { font-size: 1.8em; line-height: 1.4; }
+.nkf-abc .v .nko { color: #1f8a5b; } .nkf-abc .c .nko { color: #2f5d9e; } .nkf-abc .m .nko { color: #b8862b; }
+.nkf-lab { font-weight: 800; font-size: .85em; text-transform: uppercase; letter-spacing: .04em; margin: 6px 0 4px; opacity: .75; }
+.nk-ex { margin: 16px 0; padding: 14px; border-radius: 16px; background: var(--card, #fff); border: 1px solid var(--line, #e2ddd3); box-shadow: 0 1px 0 rgba(0,0,0,.03); }
+.nk-ex-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.nk-ex-h b { color: var(--sc, var(--accent)); }
+.nk-ex-n { font-size: .85em; font-weight: 700; opacity: .7; white-space: nowrap; }
+.nk-ex-bar { height: 5px; border-radius: 99px; background: var(--soft, #f2ede2); margin: 8px 0 6px; overflow: hidden; }
+.nk-ex-bar i { display: block; height: 100%; background: var(--sc, var(--accent)); transition: width .25s; }
+.nk-ex .nko, .nk-tile { font-family: 'Noto Sans NKo', sans-serif; }
+.nk-ex-q { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 8px 0 12px; text-align: center; }
+.nk-ex-big { font-size: 2.8em; line-height: 1.5; }
+.nk-ex-say { font-size: 1.05em; }
+.nk-ex .opts .ot.nko { font-size: 1.6em; line-height: 1.3; }
+.nk-ex-slot { min-height: 3.4em; display: flex; align-items: center; justify-content: center; padding: 6px 12px; border-radius: 12px; border: 2px dashed color-mix(in srgb, var(--sc, var(--accent)) 45%, transparent); background: var(--soft, #f7f3ea); margin-bottom: 10px; }
+.nk-ex-slot .nko { font-size: 2.4em; line-height: 1.4; }
+.nk-ex-slot.ok { border-style: solid; border-color: var(--good); background: var(--good-soft); }
+.nk-ex-slot.ko { border-style: solid; border-color: var(--bad); background: var(--bad-soft); }
+.nk-ex-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 8px; direction: rtl; }
+.nk-tile { min-width: 52px; min-height: 52px; font-size: 1.7em; line-height: 1; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--line, #ddd); background: var(--card, #fff); color: inherit; cursor: pointer; }
+.nk-tile.w { font-size: 1.35em; }
+.nk-tile:not([disabled]):hover { border-color: var(--sc, var(--accent)); }
+.nk-tile[disabled] { opacity: .3; cursor: default; }
+.nk-ex-fb { margin: 8px 0 4px; font-weight: 600; }
+.nk-ex-fb.ok { color: var(--good); } .nk-ex-fb.ko { color: var(--bad); }
+.nk-ex-fb .nko { font-size: 1.3em; }
+.nk-ex-match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.nk-ex-match > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.nk-ex-card { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--line, #ddd); background: var(--card, #fff); color: inherit; cursor: pointer; text-align: center; min-width: 0; }
+.nk-ex-card.nko { font-size: 1.6em; }
+.nk-ex-card .nk-em { font-size: 1.6em; }
+.nk-ex-card.sel { border-color: var(--sc, var(--accent)); background: color-mix(in srgb, var(--sc, var(--accent)) 12%, var(--card, #fff)); }
+.nk-ex-card.ok { border-color: var(--good); background: var(--good-soft); opacity: .75; cursor: default; }
+.nk-ex-card.ko { border-color: var(--bad); animation: nkshake .3s; }
+@keyframes nkshake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.nk-ex-end { text-align: center; padding: 8px 0 4px; }
+.nk-ex-score { display: block; font-size: 2em; font-weight: 800; color: var(--sc, var(--accent)); }
+.nk-ex-play { font-size: 1.1em; }
