@@ -1,0 +1,946 @@
+{
+ "famille": [
+  {
+   "nko": "ߝߊ߬",
+   "lat": "fà",
+   "sens": "père",
+   "id": "e3713",
+   "pos": "n"
+  },
+  {
+   "nko": "ߓߊ",
+   "lat": "bá",
+   "sens": "mère",
+   "id": "e197",
+   "pos": "n"
+  },
+  {
+   "nko": "ߘߋ߲",
+   "lat": "dén",
+   "sens": "enfant",
+   "id": "e3109",
+   "pos": "n"
+  },
+  {
+   "nko": "ߘߋ߲ߞߍ",
+   "lat": "dénkɛ",
+   "sens": "fils",
+   "id": "e3139",
+   "pos": "n"
+  },
+  {
+   "nko": "ߘߋ߲ߡߎߛߏ",
+   "lat": "dénmuso",
+   "sens": "fille",
+   "id": "e3152",
+   "pos": "n"
+  },
+  {
+   "nko": "ߡߏ߬ߛߏ",
+   "lat": "mòso",
+   "sens": "femme",
+   "id": "e8377",
+   "pos": "n"
+  },
+  {
+   "nko": "ߗߍ߭",
+   "lat": "cɛ̀",
+   "sens": "homme",
+   "id": "e2416",
+   "pos": "n"
+  },
+  {
+   "nko": "ߡߊ߬ߡߎߛߏ",
+   "lat": "màmuso",
+   "sens": "sœur",
+   "id": "e7929",
+   "pos": "n"
+  },
+  {
+   "nko": "ߘߐ߮",
+   "lat": "dɔ́ɔ",
+   "sens": "cadet, cadette",
+   "id": "e3435",
+   "pos": "n"
+  },
+  {
+   "nko": "ߡߐ߬ߞߍ",
+   "lat": "mɔ̀kɛ",
+   "sens": "grand-père",
+   "id": "e8307",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߍ߬ߡߐ߮",
+   "lat": "kɛ̀mɔɔ",
+   "sens": "vieillard",
+   "id": "e6047",
+   "pos": "n"
+  },
+  {
+   "nko": "ߕߋߙߌ",
+   "lat": "téri",
+   "sens": "ami, amie",
+   "id": "e10801",
+   "pos": "n"
+  }
+ ],
+ "corps": [
+  {
+   "nko": "ߞߎ߲߭",
+   "lat": "kùn",
+   "sens": "tête",
+   "id": "e6857",
+   "pos": "n"
+  },
+  {
+   "nko": "ߢߊ",
+   "lat": "ɲá",
+   "sens": "œil",
+   "id": "e8473",
+   "pos": "n"
+  },
+  {
+   "nko": "ߘߊ",
+   "lat": "dá",
+   "sens": "bouche",
+   "id": "e2524",
+   "pos": "n"
+  },
+  {
+   "nko": "ߣߎ߲",
+   "lat": "nún",
+   "sens": "nez",
+   "id": "e9154",
+   "pos": "n"
+  },
+  {
+   "nko": "ߕߟߏ",
+   "lat": "tólo",
+   "sens": "oreille",
+   "id": "e10954",
+   "pos": "n"
+  },
+  {
+   "nko": "ߢߌ߲",
+   "lat": "ɲín",
+   "sens": "dent",
+   "id": "e8963",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߊ߲",
+   "lat": "kán",
+   "sens": "cou",
+   "id": "e5699",
+   "pos": "n"
+  },
+  {
+   "nko": "ߓߟߏ",
+   "lat": "bólo",
+   "sens": "bras, main",
+   "id": "e1640",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߣߐ",
+   "lat": "kɔ́nɔ",
+   "sens": "ventre, intérieur",
+   "id": "e6574",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߐ",
+   "lat": "kɔ́",
+   "sens": "dos",
+   "id": "e6251",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߐ߲",
+   "lat": "sɔ̀n",
+   "sens": "cœur",
+   "id": "e10192",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߟߏ",
+   "lat": "kólo",
+   "sens": "os",
+   "id": "e6418",
+   "pos": "n"
+  },
+  {
+   "nko": "ߜߏ߬ߟߏ",
+   "lat": "gbòlo",
+   "sens": "peau",
+   "id": "e4722",
+   "pos": "n"
+  }
+ ],
+ "maison": [
+  {
+   "nko": "ߓߏ߲",
+   "lat": "bón",
+   "sens": "maison",
+   "id": "e1896",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߏ߲",
+   "lat": "kón",
+   "sens": "porte",
+   "id": "e6477",
+   "pos": "n"
+  },
+  {
+   "nko": "ߘߊ߲߬ߘߊ߲",
+   "lat": "dàndan",
+   "sens": "mur",
+   "id": "e2915",
+   "pos": "n"
+  },
+  {
+   "nko": "ߟߊߝߋ߲",
+   "lat": "láfen",
+   "sens": "lit",
+   "id": "e7187",
+   "pos": "n"
+  },
+  {
+   "nko": "ߥߊ߰ߣߍ",
+   "lat": "wàanɛ",
+   "sens": "chaise",
+   "id": "e11251",
+   "pos": "n"
+  },
+  {
+   "nko": "ߖߌ",
+   "lat": "jí",
+   "sens": "eau",
+   "id": "e5229",
+   "pos": "n"
+  },
+  {
+   "nko": "ߕߊ",
+   "lat": "tá",
+   "sens": "feu",
+   "id": "e10476",
+   "pos": "n"
+  },
+  {
+   "nko": "ߡߎ߬ߙߎ",
+   "lat": "mùru",
+   "sens": "couteau",
+   "id": "e8423",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߐ߬ߟߐ߲",
+   "lat": "kɔ̀lɔn",
+   "sens": "puits",
+   "id": "e6447",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߌߟߊ",
+   "lat": "síla",
+   "sens": "chemin",
+   "id": "e9965",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߏߣߍ߲",
+   "lat": "sónɛn",
+   "sens": "village",
+   "id": "e10199",
+   "pos": "n"
+  },
+  {
+   "nko": "ߝߏ߬ߘߏ",
+   "lat": "fòdo",
+   "sens": "champ",
+   "id": "e4180",
+   "pos": "n"
+  }
+ ],
+ "manger": [
+  {
+   "nko": "ߛߎ߬ߡߊ߲",
+   "lat": "sùman",
+   "sens": "nourriture",
+   "id": "e10367",
+   "pos": "n"
+  },
+  {
+   "nko": "ߡߊ߬ߟߏ",
+   "lat": "màlo",
+   "sens": "riz",
+   "id": "e7897",
+   "pos": "n"
+  },
+  {
+   "nko": "ߝߊߣߌ߲",
+   "lat": "fánin",
+   "sens": "fonio",
+   "id": "e3843",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߏ߬ߓߏ",
+   "lat": "sòbo",
+   "sens": "viande",
+   "id": "e10123",
+   "pos": "n"
+  },
+  {
+   "nko": "ߖߍ߮",
+   "lat": "jɛ́ɛ",
+   "sens": "poisson",
+   "id": "e5167",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߐ߰",
+   "lat": "kɔ̀ɔ",
+   "sens": "sel",
+   "id": "e6628",
+   "pos": "n"
+  },
+  {
+   "nko": "ߣߐߣߐ",
+   "lat": "nɔ́nɔ",
+   "sens": "lait",
+   "id": "e9064",
+   "pos": "n"
+  },
+  {
+   "nko": "ߕߟߎ",
+   "lat": "túlu",
+   "sens": "huile",
+   "id": "e11149",
+   "pos": "n"
+  },
+  {
+   "nko": "ߕߌ߬ߦߊ",
+   "lat": "tìya",
+   "sens": "arachide",
+   "id": "e10913",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߟߌ",
+   "lat": "kíli",
+   "sens": "œuf",
+   "id": "e6164",
+   "pos": "n"
+  },
+  {
+   "nko": "ߟߌ",
+   "lat": "lí",
+   "sens": "miel",
+   "id": "e7592",
+   "pos": "n"
+  },
+  {
+   "nko": "ߓߙߎ",
+   "lat": "búru",
+   "sens": "pain",
+   "id": "e2285",
+   "pos": "n"
+  },
+  {
+   "nko": "ߟߐ߮",
+   "lat": "lɔ́ɔ",
+   "sens": "marché",
+   "id": "e7660",
+   "pos": "n"
+  },
+  {
+   "nko": "ߥߊߘߌ",
+   "lat": "wádi",
+   "sens": "argent (monnaie)",
+   "id": "e11257",
+   "pos": "n"
+  }
+ ],
+ "animaux": [
+  {
+   "nko": "ߛߏ߭",
+   "lat": "sò",
+   "sens": "cheval",
+   "id": "e10111",
+   "pos": "n"
+  },
+  {
+   "nko": "ߣߌ߬ߛߌ",
+   "lat": "nìsi",
+   "sens": "bœuf",
+   "id": "e9003",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߊ߱",
+   "lat": "sàa",
+   "sens": "mouton",
+   "id": "e9344",
+   "pos": "n"
+  },
+  {
+   "nko": "ߝߊ߬ߟߌ",
+   "lat": "fàli",
+   "sens": "âne",
+   "id": "e3795",
+   "pos": "n"
+  },
+  {
+   "nko": "ߥߎ߬ߟߎ",
+   "lat": "wùlu",
+   "sens": "chien",
+   "id": "e11573",
+   "pos": "n"
+  },
+  {
+   "nko": "ߢߊ߰ߙߌ",
+   "lat": "ɲàari",
+   "sens": "chat",
+   "id": "e8503",
+   "pos": "n"
+  },
+  {
+   "nko": "ߘߏ߲߬ߘߏ߲",
+   "lat": "dòndon",
+   "sens": "coq",
+   "id": "e3394",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߐ߬ߣߐ",
+   "lat": "kɔ̀nɔ",
+   "sens": "oiseau",
+   "id": "e6577",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߊ߭",
+   "lat": "sà",
+   "sens": "serpent",
+   "id": "e9340",
+   "pos": "n"
+  },
+  {
+   "nko": "ߖߊ߬ߘߊ",
+   "lat": "jàda",
+   "sens": "lion",
+   "id": "e4966",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߊ߬ߡߊ",
+   "lat": "sàma",
+   "sens": "éléphant",
+   "id": "e9436",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߎ߬ߟߊ",
+   "lat": "sùla",
+   "sens": "singe",
+   "id": "e10344",
+   "pos": "n"
+  },
+  {
+   "nko": "ߣߊ߬ߡߊ",
+   "lat": "nàma",
+   "sens": "hyène",
+   "id": "e8620",
+   "pos": "n"
+  }
+ ],
+ "temps": [
+  {
+   "nko": "ߟߏ߲",
+   "lat": "lón",
+   "sens": "jour",
+   "id": "e7643",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߎ",
+   "lat": "sú",
+   "sens": "nuit",
+   "id": "e10298",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߐ߰ߡߊ",
+   "lat": "sɔ̀ɔma",
+   "sens": "matin",
+   "id": "e10236",
+   "pos": "n"
+  },
+  {
+   "nko": "ߥߎ߬ߙߊ",
+   "lat": "wùra",
+   "sens": "soir",
+   "id": "e11594",
+   "pos": "n"
+  },
+  {
+   "nko": "ߕߋ߬ߟߋ",
+   "lat": "tèle",
+   "sens": "soleil",
+   "id": "e10725",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߊߙߏ",
+   "lat": "káro",
+   "sens": "lune, mois",
+   "id": "e5915",
+   "pos": "n"
+  },
+  {
+   "nko": "ߟߏ߬ߟߏ",
+   "lat": "lòlo",
+   "sens": "étoile",
+   "id": "e7642",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߊ߲߬",
+   "lat": "sàn",
+   "sens": "année",
+   "id": "e9462",
+   "pos": "n"
+  },
+  {
+   "nko": "ߟߐ߯ߞߎ߲",
+   "lat": "lɔ́ɔkun",
+   "sens": "semaine",
+   "id": "e7669",
+   "pos": "n"
+  },
+  {
+   "nko": "ߓߌ߬",
+   "lat": "bì",
+   "sens": "aujourd’hui",
+   "id": "e1210",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߌߣߌ߲߫",
+   "lat": "sínin",
+   "sens": "demain",
+   "id": "e10032",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߎߣߎ߲߬",
+   "lat": "kúnùn",
+   "sens": "hier",
+   "id": "e6977",
+   "pos": "adv"
+  },
+  {
+   "nko": "ߛߊ߲ߖߌ",
+   "lat": "sánji",
+   "sens": "pluie",
+   "id": "e9538",
+   "pos": "n"
+  },
+  {
+   "nko": "ߝߢߐ",
+   "lat": "fɔ́ɲɔ",
+   "sens": "vent",
+   "id": "e4252",
+   "pos": "n"
+  }
+ ],
+ "nombres": [
+  {
+   "nko": "ߞߋߟߋ߲߫",
+   "lat": "kélen",
+   "sens": "1 · un",
+   "id": "e6025",
+   "pos": "num"
+  },
+  {
+   "nko": "ߝߌ߬ߟߊ߬",
+   "lat": "fìla",
+   "sens": "2 · deux",
+   "id": "e4084",
+   "pos": "num"
+  },
+  {
+   "nko": "ߛߓߊ߬",
+   "lat": "sàba",
+   "sens": "3 · trois",
+   "id": "e9364",
+   "pos": "num"
+  },
+  {
+   "nko": "ߣߊ߯ߣߌ߲",
+   "lat": "náanin",
+   "sens": "4 · quatre",
+   "id": "e8495",
+   "pos": "num"
+  },
+  {
+   "nko": "ߟߏ߯ߟߎ߫",
+   "lat": "lóolu",
+   "sens": "5 · cinq",
+   "id": "e7673",
+   "pos": "num"
+  },
+  {
+   "nko": "ߥߐ߯ߙߐ߫",
+   "lat": "wɔ́ɔrɔ",
+   "sens": "6 · six",
+   "id": "e11501",
+   "pos": "num"
+  },
+  {
+   "nko": "ߥߐߙߐ߲ߥߌ߬ߟߊ߬",
+   "lat": "wóronwìla",
+   "sens": "7 · sept",
+   "id": "e11522",
+   "pos": "num"
+  },
+  {
+   "nko": "ߛߋߦߌ߲߫",
+   "lat": "séyin",
+   "sens": "8 · huit",
+   "id": "e9887",
+   "pos": "num"
+  },
+  {
+   "nko": "ߕߊ߲",
+   "lat": "tán",
+   "sens": "10 · dix",
+   "id": "e10573",
+   "pos": "num"
+  },
+  {
+   "nko": "ߡߎ߬ߥߊ߲߫",
+   "lat": "mùwan",
+   "sens": "20 · vingt",
+   "id": "e8452",
+   "pos": "num"
+  },
+  {
+   "nko": "ߞߡߍ߬",
+   "lat": "kɛ̀mɛ",
+   "sens": "100 · cent",
+   "id": "e6041",
+   "pos": "num"
+  },
+  {
+   "nko": "ߥߊ߮",
+   "lat": "wáa",
+   "sens": "1 000 · mille",
+   "id": "e11242",
+   "pos": "num"
+  }
+ ],
+ "verbes": [
+  {
+   "nko": "ߘߊߥߎ߲߫",
+   "lat": "dáwun",
+   "sens": "manger",
+   "id": "e3065",
+   "pos": "v"
+  },
+  {
+   "nko": "ߡߌ߲߬",
+   "lat": "mìn",
+   "sens": "boire",
+   "id": "e8252",
+   "pos": "v"
+  },
+  {
+   "nko": "ߛߎ߬ߣߐ߰",
+   "lat": "sùnɔɔ",
+   "sens": "dormir",
+   "id": "e10419",
+   "pos": "v"
+  },
+  {
+   "nko": "ߣߊ߬",
+   "lat": "nà",
+   "sens": "venir",
+   "id": "e8469",
+   "pos": "v"
+  },
+  {
+   "nko": "ߕߊ߯",
+   "lat": "táa",
+   "sens": "aller",
+   "id": "e10479",
+   "pos": "v"
+  },
+  {
+   "nko": "ߦߋ߫",
+   "lat": "yé",
+   "sens": "voir",
+   "id": "e11706",
+   "pos": "v"
+  },
+  {
+   "nko": "ߡߍ߲߫",
+   "lat": "mɛ́n",
+   "sens": "entendre",
+   "id": "e8210",
+   "pos": "v"
+  },
+  {
+   "nko": "ߞߎߡߊ߫",
+   "lat": "kúma",
+   "sens": "parler",
+   "id": "e6826",
+   "pos": "v"
+  },
+  {
+   "nko": "ߘߌ߫",
+   "lat": "dí",
+   "sens": "donner",
+   "id": "e3176",
+   "pos": "v"
+  },
+  {
+   "nko": "ߕߊ߬",
+   "lat": "tà",
+   "sens": "prendre",
+   "id": "e10478",
+   "pos": "v"
+  },
+  {
+   "nko": "ߞߍ߫",
+   "lat": "kɛ́",
+   "sens": "faire",
+   "id": "e5973",
+   "pos": "v"
+  },
+  {
+   "nko": "ߟߐ߲߫",
+   "lat": "lɔ́n",
+   "sens": "savoir, connaître",
+   "id": "e7644",
+   "pos": "v"
+  },
+  {
+   "nko": "ߞߊ߬ߣߌ߲߬",
+   "lat": "kànin",
+   "sens": "aimer",
+   "id": "e5765",
+   "pos": "v"
+  },
+  {
+   "nko": "ߕߊ߯ߡߊ߫",
+   "lat": "táama",
+   "sens": "marcher",
+   "id": "e10489",
+   "pos": "v"
+  },
+  {
+   "nko": "ߓߏ߬ߙߌ߬",
+   "lat": "bòri",
+   "sens": "courir",
+   "id": "e2040",
+   "pos": "v"
+  },
+  {
+   "nko": "ߛߊ߲߬",
+   "lat": "sàn",
+   "sens": "acheter",
+   "id": "e9464",
+   "pos": "v"
+  },
+  {
+   "nko": "ߝߙߋ߬",
+   "lat": "fère",
+   "sens": "vendre",
+   "id": "e4026",
+   "pos": "v"
+  },
+  {
+   "nko": "ߓߊ߯ߙߊ߫",
+   "lat": "báara",
+   "sens": "travailler",
+   "id": "e245",
+   "pos": "v"
+  },
+  {
+   "nko": "ߢߌߣߌ߲",
+   "lat": "ɲínin",
+   "sens": "chercher",
+   "id": "e8983",
+   "pos": "v"
+  },
+  {
+   "nko": "ߘߏ߲߫",
+   "lat": "dòn",
+   "sens": "entrer",
+   "id": "e3378",
+   "pos": "v"
+  },
+  {
+   "nko": "ߟߊߓߐ߫",
+   "lat": "lábɔ",
+   "sens": "sortir",
+   "id": "e7117",
+   "pos": "v"
+  }
+ ],
+ "ecole": [
+  {
+   "nko": "ߞߊ߬ߙߊ߲߬",
+   "lat": "kàran",
+   "sens": "lire, étudier",
+   "id": "e5872",
+   "pos": "v"
+  },
+  {
+   "nko": "ߞߊ߬ߙߊ߲߬ߓߏ߲",
+   "lat": "kàranbon",
+   "sens": "école",
+   "id": "e5875",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߊ߬ߙߊ߲߬ߡߐ߮",
+   "lat": "kàranmɔɔ",
+   "sens": "maître, enseignant",
+   "id": "e5886",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߊ߬ߙߊ߲߬ߘߋ߲",
+   "lat": "kàranden",
+   "sens": "élève",
+   "id": "e5877",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߓߍ߫",
+   "lat": "sɛ́bɛ",
+   "sens": "écrire",
+   "id": "e9702",
+   "pos": "v"
+  },
+  {
+   "nko": "ߛߓߍ",
+   "lat": "sɛ́bɛ",
+   "sens": "papier",
+   "id": "e9701",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߓߍߟߌ",
+   "lat": "sɛ́bɛli",
+   "sens": "écriture",
+   "id": "e9715",
+   "pos": "n"
+  },
+  {
+   "nko": "ߛߓߍߘߋ߲",
+   "lat": "sɛ́bɛden",
+   "sens": "lettre (de l’alphabet)",
+   "id": "e9708",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߊ߬ߝߊ",
+   "lat": "kàfa",
+   "sens": "livre",
+   "id": "e5567",
+   "pos": "n"
+  },
+  {
+   "nko": "ߞߎߡߊ",
+   "lat": "kúma",
+   "sens": "parole",
+   "id": "e6825",
+   "pos": "n"
+  },
+  {
+   "nko": "ߣߍ߲߬",
+   "lat": "nɛ̀n",
+   "sens": "langue (organe)",
+   "id": "e8875",
+   "pos": "n"
+  }
+ ],
+ "phrases": [
+  {
+   "nko": "ߒ߫ ߝߊ߭ ߦߋ߫ ߓߊߟߏߟߊ߫",
+   "lat": "ń fà yé bálola",
+   "fr": "mon père est vivant"
+  },
+  {
+   "nko": "ߛߋߞߎ߬ ߓߙߊ߫ ߓߐ߫ ߓߏ߲ ߣߊ",
+   "lat": "Sékù bára bɔ́ bón ná",
+   "fr": "Sékou est sorti de la maison"
+  },
+  {
+   "nko": "ߞߊ߬ ߘߋ߲ ߓߌ߬ߟߊ߫ ߟߊ߬ߞߐߟߌ ߟߊ",
+   "lat": "kà dén bìla làkɔli lá",
+   "fr": "mettre l'enfant à l'école"
+  },
+  {
+   "nko": "ߞߊ߬ ߓߐ߫ ߘߋ߲ ߘߌ߫ ߕߋ߬ߟߋ ߞߐߙߐ߫",
+   "lat": "kà bɔ́ dén dí tèle kɔ́rɔ",
+   "fr": "sortir l'enfant au soleil"
+  },
+  {
+   "nko": "ߕߋ߬ߟߋ ߦߋ߫ ߓߐߟߊ߫ ߞߏߖߎ߯",
+   "lat": "tèle yé bɔ́la kójuu",
+   "fr": "le soleil brûle fortement"
+  },
+  {
+   "nko": "ߞߊ߬ ߖߌ ߓߌ߬ ߞߐ߭ ߙߐ",
+   "lat": "kà jí bì kɔ̀ rɔ́",
+   "fr": "aller chercher de l'eau au marigot"
+  },
+  {
+   "nko": "ߞߊ߬ ߛߏ߭ ߓߏ߬ߙߌ߫",
+   "lat": "kà sò bòri",
+   "fr": "chevaucher"
+  },
+  {
+   "nko": "ߓߏ߲ ߓߘߊ߫ ߘߊߕߎ߲߯",
+   "lat": "bón báda dátuun",
+   "fr": "la maison a été fermée"
+  },
+  {
+   "nko": "ߞߊ߬ ߛߓߍߟߌ ߞߍ߫ ߘߎߓߊ ߟߊ",
+   "lat": "kà sɛ́bɛli kɛ́ dúba lá",
+   "fr": "écrire avec l'encre"
+  },
+  {
+   "nko": "ߞߊ߬ߙߊ߲ߘߋ߲ߣߎ߬ ߓߙߊ߫ ߞߊ߬ߙߊ߲ ߓߊߓߋ߬",
+   "lat": "kàrandennù bára kàran bábè",
+   "fr": "les étudiants ont maîtrisé la leçon"
+  },
+  {
+   "nko": "ߖߊ߬ߡߊ ߞߊ߫ ߓߏ߲߬",
+   "lat": "jàmá ká bòn",
+   "fr": "il y a beaucoup de monde"
+  },
+  {
+   "nko": "ߞߏ߫ ߓߊߙߌߞߊ߫ ߓߎߦߌ߫߹",
+   "lat": "kó bárika búyi!",
+   "fr": "un très grand merci!"
+  },
+  {
+   "nko": "ߝߊ߲ߕߊ߬ ߘߎߡߊ߲߫ ߛߋߞߎ߬ ߢߍ",
+   "lat": "Fántà dúman Sékù ɲɛ́",
+   "fr": "Sékou aime Fanta"
+  },
+  {
+   "nko": "ߛߌߦߍߞߌߟߋ߫ ߕߊ߲߫ ߣߌ߫ ߞߐ߬ߣߐ߲ߕߐ߲߫ ߓߊ߲ߕߐ ߟߊ",
+   "lat": "síyɛkile tán ní kɔ̀nɔntɔn bántɔ lá",
+   "fr": "à la fin du dix-neuvième siècle"
+  }
+ ]
+}

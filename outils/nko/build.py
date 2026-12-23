@@ -253,12 +253,14 @@ MINI = {
    q("Une voyelle laissée sans accent dans l’atelier…", ["est signalée : il faut indiquer son ton", "est mise au ton haut", "est supprimée"], "Indiquez ce que vous entendez."),
    q("Avant de publier un texte, il est sage…", ["de le faire relire par un enseignant de N’ko", "de supprimer les tons", "de l’écrire en latin"], "Une relecture.")],
 }
-head = "// Lisân Campus · espace N’ko (Éditions Lisân) : niveau 1, l’alphabet. Généré par outils/nko/build.py : ne pas modifier à la main.\n"
-js = head + 'const M_NKO1 = ' + json.dumps(M, ensure_ascii=False) + ';\nwindow.NKO = [M_NKO1];\n'
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import niveau2                                    # niveau 2 : le N’ko des livres (mots et phrases du dictionnaire Malidaba)
+head = "// Lisân Campus · espace N’ko (Éditions Lisân) : niveau 1, l’alphabet ; niveau 2, les mots des livres (mots et phrases du dictionnaire Malidaba, CC BY-NC-SA 4.0). Généré par outils/nko/build.py : ne pas modifier à la main.\n"
+js = head + 'const M_NKO1 = ' + json.dumps(M, ensure_ascii=False) + ';\nconst M_NKO2 = ' + json.dumps(niveau2.M2, ensure_ascii=False) + ';\nwindow.NKO = [M_NKO1, M_NKO2];\n'
 open(os.path.join(ROOT, 'site/data/nko.js'), 'w', encoding='utf-8').write(js)
 mp = os.path.join(ROOT, 'site/data/mini.js'); s = open(mp, encoding='utf-8').read()
 tag = "// ===== ESPACE N'KO (outils/nko/build.py) ====="
-s = s.split('\n' + tag)[0].rstrip('\n') + '\n' + tag + '\nObject.assign(window.MINI, ' + json.dumps(MINI, ensure_ascii=False) + ');\n'
+s = s.split('\n' + tag)[0].rstrip('\n') + '\n' + tag + '\nObject.assign(window.MINI, ' + json.dumps({**MINI, **niveau2.MINI2}, ensure_ascii=False) + ');\n'
 open(mp, 'w', encoding='utf-8').write(s)
 assert all(k.split('/')[1] in [l['id'] for l in L] for k in MINI) and len(MINI) == len(L), sorted(MINI)
-print(len(L), 'leçons ·', len(quiz), 'questions ·', len(cards), 'cartes ·', sum(len(v) for v in MINI.values()), 'mini-questions')
+print('niveau 2 :', len(niveau2.L2), 'leçons ·', len(niveau2.QUIZ2), 'questions ·', len(niveau2.CARDS2), 'cartes'); print(len(L), 'leçons ·', len(quiz), 'questions ·', len(cards), 'cartes ·', sum(len(v) for v in MINI.values()), 'mini-questions')

@@ -86,7 +86,7 @@
     const u = [...w], units = []; let k = 0;
     while (k < u.length) {
       const ch = u[k];
-      if (ch === NSYL) { units.push({ t: 'n' }); k++; continue; }
+      if (ch === NSYL) { const x = { t: 'n', m: '' }; k++; while (k < u.length && /[߫߬߭]/.test(u[k])) { x.m = u[k]; k++; } units.push(x); continue; }   // ߒ peut porter un ton (ߒ߫ ń « je, mon »)
       if (RC[ch]) { units.push({ t: 'c', v: RC[ch] }); k++; continue; }
       if (ch === DAGBA) { units.push({ t: 'x' }); k++; continue; }
       if (RV[ch]) { const x = { t: 'v', v: RV[ch], nas: false, m: '' }; k++;
@@ -105,7 +105,7 @@
       const base = x.v + ACCV[t]; return (long ? x.v + ACCV[t] + x.v : base) + (x.nas ? 'n' : ''); };
     let out = '';
     units.forEach((x, i) => {
-      if (x.t === 'n') out += 'n';
+      if (x.t === 'n') out += 'n' + (x.m === '߫' ? ACCV.H : x.m === '߬' ? ACCV.L : x.m === '߭' ? ACCV.R : '');
       else if (x.t === 'c') { out += x.v; const nx = units[i + 1];
         if (nx && nx.t === 'c') { const v = nextV(i); if (v) out += tone({ v: v.v, nas: false, m: v.m }, units.indexOf(v)); } }
       else if (x.t === 'v') out += tone(x, i);

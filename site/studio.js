@@ -6,7 +6,7 @@
 // déclare dans data/audio.js : le site les joue alors partout où ce texte est écouté, à la place de la voix du téléphone.
 // Pages : #studio (niveau 0), #studio~a1, #studio~a2, #studio~a3 ; « ~tout » à la fin montre aussi les textes déjà enregistrés.
 (function () {
-  const LV = [['a0', 'Arabe 0'], ['a1', 'Arabe 1'], ['a2', 'Arabe 2'], ['a3', 'Arabe 3'], ['nk1', 'N’ko 1']];   // nk1 : les mots de l'espace N’ko (dioula)
+  const LV = [['a0', 'Arabe 0'], ['a1', 'Arabe 1'], ['a2', 'Arabe 2'], ['a3', 'Arabe 3'], ['nk1', 'N’ko 1'], ['nk2', 'N’ko 2']];   // nk1 : les mots de l'espace N’ko (dioula) ; nk2 : le N’ko des livres
   const MAX = 12;                              // secondes au plus par prise
   let IDX = null, loading = null, err = '', msg = '', tries = 0;
   let rec = null;                              // prise en cours : { h, mr, chunks, t0, timer, stream }
@@ -14,16 +14,16 @@
   try { autoplay = localStorage.getItem('lc.studio.auto') !== '0'; } catch (e) {}
   const adm = () => typeof libAdmin === 'function' && libAdmin();
   const A = () => (typeof AUTH === 'function' ? AUTH() : null);
-  const is = h => h === 'studio' || /^studio~(a[0-3]|nk1)(~tout)?$/.test(h);
+  const is = h => h === 'studio' || /^studio~(a[0-3]|nk[12])(~tout)?$/.test(h);
   const ar = s => /[؀-ۿ]/.test(s), nk = s => /[߀-߿]/.test(s);
-  const NK = lv => lv === 'nk1';
+  const NK = lv => lv === 'nk1' || lv === 'nk2';
   // ce qu'il faut dire, en lettres latines, avec une aide pour les sons que l'écriture française note autrement
   const AIDE = { e: 'é (bouche presque fermée)', 'ɛ': 'è (bouche ouverte)', o: 'o fermé, comme « eau »', 'ɔ': 'o ouvert, comme « or »', u: 'ou', ja: 'dja', ca: 'tcha', 'ɲa': 'gna', gba: 'gba (un seul son, lèvres fermées)', rra: 'rra (r roulé appuyé)', ra: 'ra (r roulé léger)', n: 'n seul, sans voyelle', an: 'an (nasal)', kan: 'kan (nasal)', sen: 'sen (nasal, comme « sin »)' };
   const dire = x => { const k = x.lat.toLowerCase(); const a = AIDE[k]; return `<span class="st-dire">À dire : <b>${esc(x.lat)}</b>${a ? ` <span class="meta">— ${esc(a)}</span>` : ''}${x.lat.length > 3 && /[\u0300-\u030C]/.test(x.lat.normalize('NFD')) ? ' <span class="meta">— avec les tons : á haut, à bas, â descendant</span>' : ''}</span>`; };
 
   // les textes de chaque niveau, dans l'ordre des leçons, sans doublon (une empreinte = un enregistrement)
   function items(lv) {
-    if (NK(lv)) { const s = SUBJECTS.find(x => x.id === 'nko1'); if (!s) return []; const out = [], seen = new Set();
+    if (NK(lv)) { const s = SUBJECTS.find(x => x.id === (lv === 'nk2' ? 'nko2' : 'nko1')); if (!s) return []; const out = [], seen = new Set();
       s.lessons.forEach(l => (l.body || []).forEach(b => (b.nkw || []).forEach(([n, lat, fr]) => { n = String(n || '').trim(); if (!n || !nk(n)) return; const h = audioHash(n); if (seen.has(h)) return; seen.add(h);
         out.push({ h, t: n, fr: fr || '', lat: lat || '', kind: [...n].length <= 3 ? 'Lettre ou syllabe' : 'Mot', lesson: l.title, nk: 1 }); })));
       return out; }
@@ -55,7 +55,7 @@
 
   function view(h) {
     if (!adm()) return lock();
-    const m = h.match(/^studio~(a[0-3]|nk1)(~tout)?$/), lv = m ? m[1] : 'a0', all = !!(m && m[2]);
+    const m = h.match(/^studio~(a[0-3]|nk[12])(~tout)?$/), lv = m ? m[1] : 'a0', all = !!(m && m[2]);
     if (!IDX && !loading && !err) load().then(() => { if (is(location.hash.slice(1))) route(); });
     const L = items(lv), done = L.filter(x => IDX && IDX[x.h]).length, pct = L.length ? Math.round(100 * done / L.length) : 0;
     const tabs = `<nav class="lib-tabs st-tabs" aria-label="Niveaux">${LV.map(([id, t]) => { const n = items(id), d = n.filter(x => IDX && IDX[x.h]).length;
