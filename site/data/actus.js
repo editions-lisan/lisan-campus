@@ -534,7 +534,7 @@ window.ACTUS = {
       "id": "juridictions-administratives-ordonnance",
       "d": "2026-12-16",
       "cat": "justice",
-      "verif": "2026-12-17",
+      "verif": "2026-12-24",
       "titre": "Juridictions administratives : une ordonnance organise la transition avant leur entrée en activité",
       "texte": "Le 16 décembre 2026, le Conseil des ministres a adopté, sur le rapport du garde des Sceaux, ministre de la Justice et des Droits de l’Homme, une ordonnance portant dispositions transitoires relatives aux procédures devant les juridictions administratives, ainsi que le projet de loi de ratification de cette ordonnance. Selon le communiqué, en attendant l’adoption de deux codes de procédure distincts, l’un civil, l’autre administratif, les tribunaux de première instance et les cours d’appel gardent leur compétence en matière administrative et le code de procédure actuel continue de s’appliquer à ces affaires ; les nouvelles juridictions administratives ne connaîtront que des litiges nés après leur ouverture, et les affaires déjà en cours seront jugées jusqu’à leur terme par les juridictions qui en sont saisies.",
       "src": [
@@ -548,7 +548,7 @@ window.ACTUS = {
       "comprendre": [
         [
           "Qu’est-ce qu’une juridiction administrative ?",
-          "C’est un tribunal chargé de juger les litiges entre les particuliers et l’**Administration** (l’État, les collectivités territoriales, les établissements publics) : annulation d’un acte administratif illégal, responsabilité de l’Administration, contrats administratifs… La Constitution prévoit deux **ordres de juridictions** : l’**ordre judiciaire**, au sommet duquel se trouve la **Cour de cassation**, et l’**ordre administratif**, au sommet duquel se trouve le **Conseil d’État** (articles 148 et 149). La justice est rendue notamment par « les tribunaux de Première instance, les **tribunaux administratifs** » (**article 143**). Le Conseil d’État juge en appel ou en cassation les décisions des tribunaux administratifs, et directement les recours en annulation contre les actes des autorités administratives centrales (article 149). Voir [Cour de cassation, Conseil d’État et Tribunal des conflits](#l-oj.cassation)."
+          "C’est un tribunal chargé de juger les litiges entre les particuliers et l’**Administration** (l’État, les collectivités territoriales, les établissements publics) : annulation d’un acte administratif illégal, responsabilité de l’Administration, contrats administratifs… La Constitution prévoit deux **ordres de juridictions** : l’**ordre judiciaire**, au sommet duquel se trouve la **Cour de cassation**, et l’**ordre administratif**, au sommet duquel se trouve le **Conseil d’État** (articles 148 et 149). La justice est rendue notamment par « les tribunaux de Première instance, les **tribunaux administratifs** » (**article 143**). La **loi n° 2025-219 du 28 mars 2025** portant organisation des juridictions prévoit, au premier degré, des **tribunaux administratifs** (article 27) et, au second degré, des **cours administratives d’appel** (article 12). Le Conseil d’État juge en appel ou en cassation les décisions des tribunaux administratifs, et directement les recours en annulation contre les actes des autorités administratives centrales (article 149). Voir [Cour de cassation, Conseil d’État et Tribunal des conflits](#l-oj.cassation)."
         ],
         [
           "Pourquoi les tribunaux de première instance jugent-ils encore des affaires administratives ?",
@@ -569,7 +569,8 @@ window.ACTUS = {
       ],
       "retenir": "L’ordre administratif (tribunaux administratifs, Conseil d’État) juge les litiges avec l’Administration (articles 143 et 149) ; jusqu’à leur ouverture, les tribunaux de première instance et les cours d’appel restent compétents, et les affaires en cours restent devant le juge déjà saisi.",
       "textes": [
-        "Constitution, articles 101, 106, 143, 148 et 149"
+        "Constitution, articles 101, 106, 143, 148 et 149",
+        "Loi n° 2025-219 du 28 mars 2025 portant organisation des juridictions, articles 12 et 27"
       ],
       "test": [
         [

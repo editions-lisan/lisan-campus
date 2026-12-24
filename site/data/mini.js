@@ -102,6 +102,7 @@ window.MINI = {
     { q: "La collégialité, c'est…", a: ["une décision rendue par plusieurs juges, en nombre impair", "une décision rendue par un juge unique", "une décision rendue par le jury populaire"], c: 0, e: "En principe trois juges, qui délibèrent en secret." },
     { q: "Le double degré de juridiction permet…", a: ["de faire rejuger l'affaire en fait et en droit par la cour d'appel", "de saisir deux tribunaux en même temps", "de juger deux fois la même personne pour les mêmes faits"], c: 0, e: "C'est une garantie contre l'erreur du premier juge." },
     { q: "La Cour de cassation est-elle un troisième degré de juridiction ?", a: ["Non, elle juge le droit et non les faits", "Oui, elle rejuge tout le litige", "Oui, mais seulement en matière pénale"], c: 0, e: "Elle contrôle l'application de la loi." },
+    { q: "Au tribunal de première instance, le juge unique est…", a: ["une exception, admise dans les cas prévus par la loi", "la règle pour toutes les affaires", "interdit dans tous les cas"], c: 0, e: "Article 35 de la loi n° 2025-219 : en principe, au moins trois juges, en nombre impair." },
   ],
   "oj/contradictoire": [
     { q: "L'adage du principe du contradictoire est…", a: ["audi alteram partem", "dura lex, sed lex", "non bis in idem"], c: 0, e: "« Entends l'autre partie »." },
@@ -112,6 +113,7 @@ window.MINI = {
     { q: "Le tribunal de première instance est la juridiction…", a: ["de droit commun du premier degré", "d'exception du premier degré", "d'appel"], c: 0, e: "Il juge toutes les affaires qu'aucun texte n'attribue à une autre juridiction." },
     { q: "Au parquet du TPI, l'action publique est exercée par…", a: ["le procureur de la République et ses substituts", "le président du tribunal", "le greffier en chef"], c: 0, e: "Le procureur reçoit les plaintes et décide des poursuites." },
     { q: "Les affaires d'état des personnes ou d'adoption sont jugées…", a: ["en chambre du conseil, hors la présence du public", "en audience solennelle", "en assemblée générale"], c: 0, e: "Pour protéger l'intimité des personnes." },
+    { q: "Que sont devenues les sections détachées des tribunaux de première instance ?", a: ["Des tribunaux de première instance de plein exercice", "Des chambres de la cour d'appel", "Des tribunaux de commerce"], c: 0, e: "La loi n° 2025-219 du 28 mars 2025 les a supprimées ; trente-cinq ont été transformées en tribunaux." },
   ],
   "oj/exception1": [
     { q: "Le tribunal de commerce statue en premier et dernier ressort jusqu'à…", a: ["25 millions de francs CFA", "1 million de francs CFA", "100 millions de francs CFA"], c: 0, e: "Article 10 de la loi n° 2016-1110." },
