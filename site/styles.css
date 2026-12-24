@@ -2485,3 +2485,13 @@ td .nko, .cardface .term .nko { font-size: 2em; line-height: 1.4; }
 .nk-ex-end { text-align: center; padding: 8px 0 4px; }
 .nk-ex-score { display: block; font-size: 2em; font-weight: 800; color: var(--sc, var(--accent)); }
 .nk-ex-play { font-size: 1.1em; }
+/* rayon « Bandes dessinées » de la bibliothèque et page d'un épisode */
+.lib-bd > a { display: block; }
+.bd-vign { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 12px; border: 2px solid #1d1a26; }
+.bd-vign.off { filter: grayscale(1) opacity(.6); }
+.bd-suite { margin: 10px 0 0; }
+.bd-page { max-width: 720px; margin: 0 auto; }
+.bd-h1 { margin: 14px 0 10px; font-size: clamp(24px, 6vw, 34px); }
+.bd-fin h2 { margin: 0 0 6px; font-size: 1.2rem; }
+.bd-fin p { margin: 0 0 12px; }
+@media (max-width: 560px) { .lib-bd .lib-act { padding-left: 76px; } }

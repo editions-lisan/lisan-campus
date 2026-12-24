@@ -1213,7 +1213,7 @@ function libDocRow(file, d, spId) {
 // (livres de la collection et documents de cours rédigés par les Éditions Lisân), « Textes officiels » (Constitution, codes…)
 // et « Livres conseillés » (window.CONSEILS : ouvrages protégés, présentés sans téléchargement) : #bibliotheque~<rubrique>.
 const LIB_OFFICIEL = ['Code', 'Texte officiel'];
-const LIB_TABS = [['tout', '📚', 'Tout'], ['lisan', '📗', 'Éditions Lisân'], ['textes', '⚖️', 'Textes officiels'], ['conseils', '🎓', 'Livres conseillés']];
+const LIB_TABS = [['tout', '📚', 'Tout'], ['bd', '🎨', 'Bandes dessinées'], ['lisan', '📗', 'Éditions Lisân'], ['textes', '⚖️', 'Textes officiels'], ['conseils', '🎓', 'Livres conseillés']];
 const libDocLine = d => libDocRow('livres/' + d.file + (d.v ? '?v=' + d.v : ''), { k: d.kind || 'cours', kind: d.kind, name: d.title, desc: d.desc, pages: d.pages, mb: d.mb }, d.space);
 function libConseil(c) {
   const tags = [c.niveau, ...(c.matieres || [])].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`).join('');
@@ -1232,12 +1232,14 @@ function viewLibrary(tab = 'tout') {
   if (u && !libAdmin() && typeof probeAdmin === 'function') setTimeout(() => probeAdmin(() => { if (/^#bibliotheque/.test(location.hash)) route(); }), 0);
   const LEAD = {
     tout: 'Les livres de la collection, avec le livre de l’élève et le cahier d’exercices, à lire en ligne sur le site, les documents des cours de droit, les livres « Parler anglais » et les textes officiels, à lire ou à télécharger en PDF. Le livret du maître est réservé aux enseignants et aux animateurs.',
+    bd: 'Des histoires en images pour apprendre une langue avec plaisir : touchez une bulle pour l’entendre, affichez la traduction quand vous en avez besoin. Le premier épisode est ouvert à tous, sans compte.',
     lisan: 'Les ressources conçues par les Éditions Lisân : les livres de la collection, à lire en ligne, et les documents des cours, rédigés à partir des leçons du Campus, à lire ou à télécharger.',
     textes: 'Les textes officiels en vigueur, à lire ou à télécharger : chaque document indique sa date de mise à jour et, quand un texte a changé, ce qui est encore applicable.',
     conseils: 'Des ouvrages de référence recommandés aux étudiants. Ils sont protégés par le droit d’auteur et ne se téléchargent pas ici : empruntez-les à la bibliothèque de votre université ou procurez-les auprès de l’éditeur ou d’une librairie.' };
   const tabs = `<nav class="lib-tabs" aria-label="Rubriques de la bibliothèque">${LIB_TABS.map(([id, ic, t]) => `<a class="chip${id === tab ? ' on' : ''}" href="#bibliotheque${id === 'tout' ? '' : '~' + id}"${id === tab ? ' aria-current="page"' : ''}>${ic} ${t}</a>`).join('')}</nav>`;
-  const body = tab === 'conseils' ? `<section class="lib-sec" id="lib-conseils"><h2>🎓 Livres conseillés</h2>${C.map(libConseil).join('')}</section>` : `
-    ${groups.length > 1 ? `<nav class="lib-nav" aria-label="Rayons">${groups.map(g => `<button type="button" class="chip" data-scrollto="lib-${g.sp.id}">${g.sp.icon} ${esc(g.sp.title)}</button>`).join('')}</nav>` : ''}
+  const bds = (tab === 'tout' || tab === 'bd') && window.lcBD ? lcBD.shelf() : '';
+  const body = tab === 'bd' ? bds : tab === 'conseils' ? `<section class="lib-sec" id="lib-conseils"><h2>🎓 Livres conseillés</h2>${C.map(libConseil).join('')}</section>` : `
+    ${groups.length > 1 ? `<nav class="lib-nav" aria-label="Rayons">${bds ? '<button type="button" class="chip" data-scrollto="lib-bd">🎨 Bandes dessinées</button>' : ''}${groups.map(g => `<button type="button" class="chip" data-scrollto="lib-${g.sp.id}">${g.sp.icon} ${esc(g.sp.title)}</button>`).join('')}</nav>` : ''}${bds}
     ${groups.map(g => `<section class="lib-sec" id="lib-${g.sp.id}"><h2>${g.sp.icon} ${esc(g.sp.title)}</h2>
       ${g.books.map(b => `<article class="lib-book"><img class="lib-cover" src="livres/couv/Lisan_${b.id}_eleve.webp" alt="Couverture : ${esc(b.title)}" loading="lazy" width="160" height="226">
         <div class="lib-info"><h3>${esc(b.title)}</h3><p class="meta">${esc(b.sub)} · Éditions Lisân</p>
@@ -1245,11 +1247,11 @@ function viewLibrary(tab = 'tout') {
       ${g.docs.length ? `<article class="lib-book lib-docs"><div class="lib-info"><h3>${tab === 'textes' ? 'Textes officiels' : 'Documents de cours'}</h3>${g.docs.map(libDocLine).join('')}</div></article>` : ''}
     </section>`).join('')}`;
   return `${crumbs(['Bibliothèque'])}
-      ${libAdmin() && tab !== 'conseils' ? '<p class="meta">Compte d’administration : tous les livres de la collection sont aussi téléchargeables.</p>' : ''}
+      ${libAdmin() && tab !== 'conseils' && tab !== 'bd' ? '<p class="meta">Compte d’administration : tous les livres de la collection sont aussi téléchargeables.</p>' : ''}
     <div class="subject-head c-a"><span class="eyebrow">Éditions Lisân</span><h1>📚 Bibliothèque</h1>
       <p class="lead">${LEAD[tab]}</p>
-      ${A && !u && tab !== 'conseils' ? `<p class="meta">La lecture demande la connexion Google et l’inscription à l’espace concerné. <button type="button" class="linkbtn" data-auth="signin">Se connecter</button></p>` : ''}</div>
-    ${tabs}${tab !== 'conseils' && window.lcPerso ? lcPerso.libRow() : ''}${body}`;
+      ${A && !u && tab !== 'conseils' && tab !== 'bd' ? `<p class="meta">La lecture demande la connexion Google et l’inscription à l’espace concerné. <button type="button" class="linkbtn" data-auth="signin">Se connecter</button></p>` : ''}</div>
+    ${tabs}${tab !== 'conseils' && tab !== 'bd' && window.lcPerso ? lcPerso.libRow() : ''}${body}`;
 }
 function findLesson(key) {
   const [sid, lid] = key.split('.');
@@ -1837,6 +1839,7 @@ function route() {
   else if (h === 'actualites') { html = viewActus(); after = bindActus; }
   else if (h.startsWith('actu-')) { const id = h.slice(5); html = viewActu(id); after = actuFind(id) ? bindActu : bindActus; }
   else if (typeof isMushafRoute === 'function' && isMushafRoute(h)) { html = viewMushaf(h); after = () => bindMushaf(h); }
+  else if (window.lcBD && lcBD.is(h)) html = lcBD.view(h);
   else if (window.lcShadow && lcShadow.is(h)) { html = lcShadow.view(h); after = () => lcShadow.bind(h); }
   else if (window.lcPerso && lcPerso.is(h)) { html = lcPerso.view(h); }
   else if (window.lcStudio && lcStudio.is(h)) { html = lcStudio.view(h); after = () => lcStudio.bind(h); }

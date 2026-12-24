@@ -89,5 +89,34 @@
     load().then(BD => els.forEach(el => { const ep = BD && BD[el.dataset.bd]; if (!ep) { el.remove(); return; } el.classList.add('ok'); el.innerHTML = episode(el.dataset.bd, ep); }))
       .catch(() => els.forEach(el => { el.innerHTML = '<p class="notice">La BD n’a pas pu être chargée : vérifiez la connexion, puis rechargez la page.</p>'; }));
   }
-  window.lcBD = { mount, episode, load, stop };
+  // ---------- rayon « Bandes dessinées » de la bibliothèque (#bibliotheque~bd) et lecture d'un épisode seul (#bd-<épisode>)
+  // Le premier épisode de chaque BD est ouvert à tous, sans compte ; les suivants suivent les règles du mini-roman (access(), app.js).
+  // Couverture : img/bd/couv-<parcours>.webp ; vignettes : img/bd/vign-<épisode>.webp. Un nouvel épisode apparaît seul au rayon.
+  const comicOf = l => { const b = (l.body || []).find(x => x.comic); return b ? b.comic : ''; };
+  const series = () => SUBJECTS.map(s => ({ s, eps: s.lessons.map((l, i) => ({ id: comicOf(l), l, i })).filter(e => e.id) })).filter(x => x.eps.length);
+  const epTitle = l => l.title.replace(/^Chapter \d+ · /, ''), bdTitle = s => s.title.replace(/^Mini-roman \d+ · /, '');
+  function find(id) { for (const x of series()) { const k = x.eps.findIndex(e => e.id === id); if (k >= 0) return { ...x, k, e: x.eps[k] }; } return null; }
+  const right = (x, k) => k === 0 ? 'ok' : access(x.s, x.eps[k].i);
+  const why = (x, k) => { const a = right(x, k), b = a === 'prev' ? blockingSubject(x.s) : null;
+    return a === 'prev' ? `S’ouvre après « ${esc(b ? b.title : '')} »` : a === 'login' ? 'S’ouvre avec un compte, gratuit' : a === 'enroll' ? 'S’ouvre après l’inscription, gratuite' : 'S’ouvre après le chapitre précédent'; };
+  function shelf() {
+    const S = series(); if (!S.length) return '';
+    return `<section class="lib-sec" id="lib-bd"><h2>🎨 Bandes dessinées</h2>${S.map(x => `<article class="lib-book lib-bd"><a href="#bd-${x.eps[0].id}" tabindex="-1" aria-hidden="true"><img class="lib-cover" src="img/bd/couv-${x.s.id}.webp" alt="" loading="lazy" width="160" height="226"></a>
+      <div class="lib-info"><h3>${esc(bdTitle(x.s))}</h3><p class="meta">BD en anglais facile, avec les voix et la traduction · Éditions Lisân</p>
+      ${x.eps.map((e, k) => { const ok = right(x, k) === 'ok';
+        return `<div class="lib-doc"><img class="bd-vign${ok ? '' : ' off'}" src="img/bd/vign-${e.id}.webp" alt="" loading="lazy" width="64" height="64"><div class="lib-dt"><span class="tag">${k === 0 ? 'Ouvert à tous' : `Épisode ${k + 1}`}</span><b>${k === 0 ? 'Épisode 1 · ' : ''}${esc(epTitle(e.l))}</b>${ok ? '' : `<small>${why(x, k)}</small>`}</div>
+        <div class="lib-act"><a class="btn small${ok ? '' : ' ghost'}" href="#bd-${e.id}">${ok ? 'Lire la BD' : 'Comment l’ouvrir'}</a></div></div>`; }).join('')}
+      ${x.eps.length < x.s.lessons.filter(l => /^r\d+c\d+$/.test(l.id)).length ? '<p class="meta bd-suite">Les épisodes suivants sont en préparation.</p>' : ''}</div></article>`).join('')}</section>`;
+  }
+  const is = h => /^bd-/.test(h) && !!find(h.slice(3));
+  function view(h) {
+    const x = find(h.slice(3)), a = right(x, x.k); if (a !== 'ok') return viewGate(x.s, a, x.e.i);
+    const n = x.eps[x.k + 1], ok = n && right(x, x.k + 1) === 'ok', st = !ok && nextStep(spaceOf(x.s));
+    const suite = ok ? `<h2>La suite</h2><p>Épisode ${x.k + 2} · ${esc(epTitle(n.l))}</p><div class="actions"><a class="btn" href="#bd-${n.id}">Lire l’épisode ${x.k + 2} →</a>`
+      : n ? `<h2>Envie de lire la suite ?</h2><p>L’épisode ${x.k + 2} s’ouvre quand vous avancez dans l’espace « ${esc(space(spaceOf(x.s)).title)} » : cette BD est écrite avec les mots du niveau 1. C’est gratuit.</p><div class="actions">${st ? `<a class="btn" href="${st.href}">Commencer à apprendre →</a>` : ''}`
+      : '<h2>À suivre…</h2><p>Le prochain épisode est en préparation.</p><div class="actions">';
+    return `${crumbs(['Bibliothèque', 'bibliotheque~bd'], [`Épisode ${x.k + 1}`])}<article class="bd-page"><h1 class="bd-h1">${esc(bdTitle(x.s))}</h1><div class="bd" data-bd="${esc(x.e.id)}">Chargement de la BD…</div>
+      <div class="notice bd-fin">${suite}<a class="btn ghost" href="#bibliotheque~bd">Toutes les BD</a></div></div></article>`;
+  }
+  window.lcBD = { mount, episode, load, stop, shelf, is, view };
 })();

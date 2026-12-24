@@ -382,7 +382,7 @@ function tabOf(h) {
   if (!h || h === 'accueil') return 'accueil';
   if (/^(apprendre|espace-|m-|l-|q-|f-|inscription-|glossaire|recherche|mushaf)/.test(h)) return 'apprendre';
   if (/^(revisions)/.test(h)) return 'revisions';
-  if (/^(bibliotheque|lire-)/.test(h)) return 'bibliotheque';
+  if (/^(bibliotheque|lire-|bd-)/.test(h)) return 'bibliotheque';
   if (/^(progression|classement|compte|profil|parametres|certificat-|avis-)/.test(h)) return 'progression';
   return '';
 }
