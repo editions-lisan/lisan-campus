@@ -945,10 +945,10 @@ function inAppNotice(el) {
     try { navigator.clipboard.writeText(u).then(() => { c.textContent = 'Adresse copiée : collez-la dans Chrome ou Safari'; }); } catch (e) { c.textContent = u; } };
 }
 // ---------- mode d'emploi en vidéo (format téléphone, outils/video/guide) : accueil et page #guide ; lecture seulement au toucher
-const GUIDE_DUR = '2 min 10';                            // durée de media/guide-720.mp4 (à changer quand la vidéo est refaite)
+const GUIDE_DUR = '2 min 13';                            // durée de media/guide-720.mp4 (à changer quand la vidéo est refaite)
 const GUIDE_STEPS = ['Ouvrez lisan-campus.pages.dev sur téléphone ou sur ordinateur (sur téléphone, ajoutez-le à l’écran d’accueil)', 'Choisissez votre espace', 'Essayez la première leçon, en accès libre',
   'Connectez-vous avec votre compte Google', 'Remplissez votre fiche d’inscription', 'Recevez votre numéro d’inscription', 'Lisez ou écoutez chaque leçon',
-  'Validez la leçon avec le mini-exercice', 'Révisez avec les cartes', 'Passez l’évaluation, donnez votre avis et obtenez votre certificat', 'Suivez l’actualité juridique, expliquée pas à pas', 'Suivez votre campus : objectifs du jour, série, XP, progrès et distinctions ; comparez-vous chaque semaine et programmez un rappel', 'Naviguez avec la barre du bas (Accueil, Apprendre : les espaces, leurs parcours et leurs leçons, Réviser, Bibliothèque, Progrès), le fil « Vous êtes ici » et les flèches ← → de l’en-tête ; tout le reste est dans le menu, rangé par groupes, avec vos dernières pages'];
+  'Validez la leçon avec le mini-exercice', 'Révisez avec les cartes', 'Passez l’évaluation, donnez votre avis et demandez votre certificat, signé après vérification', 'Suivez l’actualité juridique, expliquée pas à pas', 'Suivez votre campus : objectifs du jour, série, XP, progrès et distinctions ; comparez-vous chaque semaine et programmez un rappel', 'Naviguez avec la barre du bas (Accueil, Apprendre : les espaces, leurs parcours et leurs leçons, Réviser, Bibliothèque, Progrès), le fil « Vous êtes ici » et les flèches ← → de l’en-tête ; tout le reste est dans le menu, rangé par groupes, avec vos dernières pages'];
 const NB_FR = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze'];
 const guideVideo = () => `<div class="gv-frame"><video class="gv" controls preload="none" playsinline poster="media/guide-poster.webp" controlslist="nodownload"
     aria-label="Mode d’emploi de Lisân Campus en vidéo : créer son compte, s’inscrire, suivre une leçon et obtenir son certificat"><source src="media/guide-720.mp4" type="video/mp4"><source src="media/guide-720.webm" type="video/webm"></video><button type="button" class="gv-play" aria-label="Lire la vidéo du mode d’emploi">${HV_ICON.play}<span>Regarder · ${GUIDE_DUR}</span></button></div>`;
@@ -1069,7 +1069,7 @@ function heroVideo(noAuto) {
   const auto = !noAuto && heroAuto();
   return `<section class="hero-video" aria-label="Présentation de Lisân Campus en vidéo"><div class="hv-frame">
     <video id="hv" ${auto ? 'autoplay preload="auto"' : 'preload="none"'} muted loop playsinline poster="media/poster.webp" disablepictureinpicture
-      aria-label="Lisân Campus en une minute : les livres des Éditions Lisân, les six espaces, les outils pour apprendre, la bibliothèque et les certificats">
+      aria-label="Lisân Campus en une minute : les livres des Éditions Lisân, les sept espaces, les outils pour apprendre, la bibliothèque et les certificats">
       <source src="media/campus-720.mp4" type="video/mp4" media="(min-width: 700px)"><source src="media/campus-720.webm" type="video/webm" media="(min-width: 700px)">
       <source src="media/campus-480.mp4" type="video/mp4"><source src="media/campus-480.webm" type="video/webm"></video>
     <div class="hv-ctrl"><button type="button" class="hv-btn hv-snd" id="hv-snd" aria-label="Activer le son" aria-pressed="false">${HV_ICON.mute}<span>Son</span></button>
@@ -1078,7 +1078,7 @@ function heroVideo(noAuto) {
 // la vidéo de présentation sur le tableau de bord de l'élève (sans lecture automatique : affiche, puis lecture au toucher)
 function campusVideo() {
   return `<section class="cvideo" aria-labelledby="cvideo-h"><div class="cv-head"><div><h2 id="cvideo-h">Lisân Campus en vidéo</h2>
-    <p>1 min 23 : les livres des Éditions Lisân, les six espaces, les outils pour apprendre, la bibliothèque et les certificats.</p></div>
+    <p>1 min 30 : les livres des Éditions Lisân, les sept espaces, les outils pour apprendre, la bibliothèque et les certificats.</p></div>
     <a class="cv-guide" href="#guide">Mode d’emploi (${GUIDE_DUR}) <span aria-hidden="true">→</span></a></div>${heroVideo(true)}</section>`;
 }
 function bindHeroVideo() {

@@ -1,13 +1,13 @@
 // produit par voix.py à partir de scenes.json et captures.json : ne pas modifier à la main
 window.STEPS = 13;
-window.T = 129.998;
+window.T = 133.406;
 window.SCENES = [
  {
   "kind": "intro",
   "caption": "Lisân Campus, le mode d’emploi : votre compte, votre inscription, vos leçons et votre certificat.",
   "t0": 0.0,
-  "d": 8.592,
-  "speech": 7.192
+  "d": 8.137,
+  "speech": 6.737
  },
  {
   "step": 1,
@@ -22,19 +22,19 @@ window.SCENES = [
    }
   ],
   "extra": "desktop",
-  "t0": 8.592,
-  "d": 12.796,
-  "speech": 11.996
+  "t0": 8.137,
+  "d": 12.968,
+  "speech": 12.168
  },
  {
   "step": 2,
   "title": "Choisissez votre espace",
-  "caption": "Choisissez votre espace : l’arabe, le Coran, l’islam en famille, le droit ou l’intelligence artificielle.",
+  "caption": "Choisissez votre espace : l’arabe, le Coran, l’islam en famille, le droit, l’anglais, le N’ko ou l’intelligence artificielle.",
   "shots": [
    {
     "img": "home",
-    "y0": 2119,
-    "y1": 2499,
+    "y0": 2280,
+    "y1": 2660,
     "at": 0
    },
    {
@@ -49,9 +49,9 @@ window.SCENES = [
     ]
    }
   ],
-  "t0": 21.388,
-  "d": 6.618,
-  "speech": 5.818
+  "t0": 21.106,
+  "d": 7.944,
+  "speech": 7.144
  },
  {
   "step": 3,
@@ -70,9 +70,9 @@ window.SCENES = [
     ]
    }
   ],
-  "t0": 28.005,
-  "d": 4.965,
-  "speech": 4.165
+  "t0": 29.05,
+  "d": 5.141,
+  "speech": 4.341
  },
  {
   "step": 4,
@@ -91,9 +91,9 @@ window.SCENES = [
     ]
    }
   ],
-  "t0": 32.97,
-  "d": 5.719,
-  "speech": 4.919
+  "t0": 34.191,
+  "d": 5.898,
+  "speech": 5.098
  },
  {
   "step": 5,
@@ -118,9 +118,9 @@ window.SCENES = [
     ]
    }
   ],
-  "t0": 38.689,
-  "d": 6.244,
-  "speech": 5.444
+  "t0": 40.089,
+  "d": 6.155,
+  "speech": 5.355
  },
  {
   "step": 6,
@@ -134,9 +134,9 @@ window.SCENES = [
     "at": 0
    }
   ],
-  "t0": 44.932,
-  "d": 5.679,
-  "speech": 4.879
+  "t0": 46.243,
+  "d": 5.78,
+  "speech": 4.98
  },
  {
   "step": 7,
@@ -155,9 +155,9 @@ window.SCENES = [
     ]
    }
   ],
-  "t0": 50.611,
-  "d": 6.536,
-  "speech": 5.736
+  "t0": 52.023,
+  "d": 6.342,
+  "speech": 5.542
  },
  {
   "step": 8,
@@ -166,14 +166,14 @@ window.SCENES = [
   "shots": [
    {
     "img": "mini",
-    "y0": 4591,
-    "y1": 5383,
+    "y0": 4644,
+    "y1": 5482,
     "at": 0
    }
   ],
-  "t0": 57.148,
-  "d": 6.752,
-  "speech": 5.952
+  "t0": 58.365,
+  "d": 6.991,
+  "speech": 6.191
  },
  {
   "step": 9,
@@ -192,9 +192,9 @@ window.SCENES = [
     ]
    }
   ],
-  "t0": 63.9,
-  "d": 5.311,
-  "speech": 4.511
+  "t0": 65.356,
+  "d": 5.438,
+  "speech": 4.638
  },
  {
   "step": 10,
@@ -224,14 +224,14 @@ window.SCENES = [
     ]
    }
   ],
-  "t0": 69.21,
-  "d": 8.701,
-  "speech": 7.901
+  "t0": 70.793,
+  "d": 8.746,
+  "speech": 7.946
  },
  {
   "step": 10,
   "title": "Votre certificat",
-  "caption": "… et recevez votre certificat de réussite, vérifiable en ligne grâce à son code QR.",
+  "caption": "… et demandez votre certificat : une fois vos résultats vérifiés, il est signé, avec un code QR vérifiable en ligne.",
   "shots": [
    {
     "img": "certificat",
@@ -240,9 +240,9 @@ window.SCENES = [
     "at": 0
    }
   ],
-  "t0": 77.912,
-  "d": 5.177,
-  "speech": 4.377
+  "t0": 79.539,
+  "d": 7.313,
+  "speech": 6.513
  },
  {
   "step": 11,
@@ -262,13 +262,13 @@ window.SCENES = [
     "at": 0.45
    }
   ],
-  "t0": 83.088,
-  "d": 7.064,
-  "speech": 6.264
+  "t0": 86.852,
+  "d": 6.867,
+  "speech": 6.067
  },
  {
   "step": 12,
-  "title": "Votre campus et vos progrès",
+  "title": "Suivez vos progrès",
   "caption": "Votre campus : objectifs du jour, série et XP, puis vos progrès et vos distinctions. Comparez-vous chaque semaine et programmez un rappel.",
   "shots": [
    {
@@ -280,7 +280,7 @@ window.SCENES = [
    {
     "img": "progres",
     "y0": 212,
-    "y1": 2215,
+    "y1": 2303,
     "at": 0.25
    },
    {
@@ -301,9 +301,9 @@ window.SCENES = [
     ]
    }
   ],
-  "t0": 90.153,
-  "d": 14.178,
-  "speech": 13.378
+  "t0": 93.718,
+  "d": 13.994,
+  "speech": 13.194
  },
  {
   "step": 13,
@@ -323,15 +323,15 @@ window.SCENES = [
     "at": 0.62
    }
   ],
-  "t0": 104.33,
-  "d": 21.52,
-  "speech": 20.72
+  "t0": 107.712,
+  "d": 21.569,
+  "speech": 20.769
  },
  {
   "kind": "outro",
   "caption": "lisan-campus.pages.dev · Bonne étude !",
-  "t0": 125.85,
-  "d": 4.148,
-  "speech": 2.148
+  "t0": 129.281,
+  "d": 4.125,
+  "speech": 2.125
  }
 ];

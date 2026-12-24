@@ -5,7 +5,7 @@
   {
    "kind": "intro",
    "caption": "Lisân Campus, le mode d’emploi : votre compte, votre inscription, vos leçons et votre certificat.",
-   "say": "Lissâne Campus : le mode d'emploi. En moins de deux minutes : votre compte, votre inscription, vos leçons, et votre certificat."
+   "say": "Lissâne Campus : le mode d'emploi. En deux minutes : votre compte, votre inscription, vos leçons, et votre certificat."
   },
   {
    "step": 1,
@@ -25,8 +25,8 @@
   {
    "step": 2,
    "title": "Choisissez votre espace",
-   "caption": "Choisissez votre espace : l’arabe, le Coran, l’islam en famille, le droit ou l’intelligence artificielle.",
-   "say": "Choisissez votre espace : l'arabe, le Coran, l'islam en famille, le droit, ou l'intelligence artificielle.",
+   "caption": "Choisissez votre espace : l’arabe, le Coran, l’islam en famille, le droit, l’anglais, le N’ko ou l’intelligence artificielle.",
+   "say": "Choisissez votre espace : l'arabe, le Coran, l'islam en famille, le droit, l'anglais, le N'ko, ou l'intelligence artificielle.",
    "shots": [
     {
      "img": "home",
@@ -209,8 +209,8 @@
   {
    "step": 10,
    "title": "Votre certificat",
-   "caption": "… et recevez votre certificat de réussite, vérifiable en ligne grâce à son code QR.",
-   "say": "… et recevez votre certificat de réussite, vérifiable en ligne grâce à son code QR.",
+   "caption": "… et demandez votre certificat : une fois vos résultats vérifiés, il est signé, avec un code QR vérifiable en ligne.",
+   "say": "… et demandez votre certificat. Une fois vos résultats vérifiés, il est signé, et vérifiable en ligne grâce à son code QR.",
    "shots": [
     {
      "img": "certificat",
@@ -242,7 +242,7 @@
   },
   {
    "step": 12,
-   "title": "Votre campus et vos progrès",
+   "title": "Suivez vos progrès",
    "caption": "Votre campus : objectifs du jour, série et XP, puis vos progrès et vos distinctions. Comparez-vous chaque semaine et programmez un rappel.",
    "say": "Sur l'accueil, votre campus : vos objectifs du jour, votre série, vos points d'expérience, et la leçon à reprendre. Dans « Progrès », vos chiffres et vos distinctions. Comparez-vous aux autres élèves chaque semaine, et programmez un rappel quotidien.",
    "shots": [
@@ -281,7 +281,7 @@
    "step": 13,
    "title": "La navigation",
    "caption": "En bas : Accueil, Apprendre (les espaces, leurs parcours, leurs leçons), Réviser, Bibliothèque et Progrès. En haut : les flèches ← → et le fil « Vous êtes ici ». Le reste est dans le menu.",
-   "say": "En bas de l'écran : Accueil, Apprendre, Réviser, Bibliothèque, et Progrès. Apprendre ouvre les six espaces ; dans chaque espace, les parcours sont des chemins d'étoiles, jusqu'au certificat. En haut, le fil « Vous êtes ici » montre où vous êtes, et les deux flèches vous ramènent à la page précédente, à l'endroit où vous étiez. Tout le reste est dans le menu, rangé par groupes, avec vos dernières pages.",
+   "say": "En bas de l'écran : Accueil, Apprendre, Réviser, Bibliothèque, et Progrès. Apprendre ouvre les sept espaces ; dans chaque espace, les parcours sont des chemins d'étoiles, jusqu'au certificat. En haut, le fil « Vous êtes ici » montre où vous êtes, et les deux flèches vous ramènent à la page précédente, à l'endroit où vous étiez. Tout le reste est dans le menu, rangé par groupes, avec vos dernières pages.",
    "shots": [
     {
      "img": "apprendre",

@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => {
   const p = path.join(SITE, f); if (!p.startsWith(SITE) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r);
 });
-const CSS = 'header.top{position:static!important} body.capfull .tabbar{display:none!important} .totop,#readbar{display:none!important} .rv,.rv *{opacity:1!important;transform:none!important;filter:none!important;transition:none!important;animation:none!important}';
+const CSS = 'header.top,.crumbs{position:static!important} body.capfull .tabbar{display:none!important} .totop,#readbar{display:none!important} .rv,.rv *{opacity:1!important;transform:none!important;filter:none!important;transition:none!important;animation:none!important}';
 const HABIBA = { civilite: 'Madame', prenom: 'Habiba', nom: 'ZABRE', naissance: '2003-04-12', ind: '+225', tel: '07 08 09 10 11', pays: 'Côte d’Ivoire', ville: 'Cocody, Abidjan', statut: 'Étudiant(e) à l’université' };
 const meta = {};
 
@@ -59,8 +59,9 @@ const meta = {};
   // 7-8. une leçon : écouter, puis le mini-exercice réussi
   await go('#l-intro.introgen'); await shot('lecon', { listen: '[data-say]' });
   await p.evaluate(() => { const m = document.querySelector('.mini'); if (m) m.scrollIntoView(); });
-  for (const q of await p.$$('.mini .q')) { const o = await q.$('.opt[data-k="0"]'); if (o) { await o.click(); await p.waitForTimeout(250); } }
-  await p.waitForTimeout(700); await shot('mini', { mini: '.mini', end: '.mini-end' });
+  const bonnes = await p.evaluate(() => miniGen['intro/introgen'].map(q => q.c));   // les questions sont tirées au sort : bonne réponse de chacune
+  for (const [n, q] of (await p.$$('.mini .q')).entries()) { const o = await q.$(`.opt[data-k="${bonnes[n]}"]`); if (o) { await o.click(); await p.waitForTimeout(250); } }
+  await p.waitForTimeout(3500); await shot('mini', { mini: '.mini', end: '.mini-end' });
   // 9. cartes de révision, réponse affichée
   await go('#f-intro'); await p.click('#cardface').catch(() => {}); await p.waitForTimeout(700); await shot('cartes', { card: '#cardface' });
   // 10. évaluation, avis, certificat (parcours terminé)
