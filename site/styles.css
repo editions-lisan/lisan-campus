@@ -2256,6 +2256,11 @@ a.pg-st:hover { border-color: color-mix(in srgb, var(--k) 45%, var(--line)); }
 .bd-next { margin: 12px 4px 0; padding: 12px 14px; border-radius: 12px; border: 2px dashed var(--ink); background: #fff8e1; font-weight: 600; }
 @media (max-width: 560px) { .bd-strip { padding: 6px; gap: 6px; } .bdr { gap: 6px; } .bdr.two { grid-template-columns: 1fr; } .bdr.two .bb { font-size: clamp(11px, 3.6cqw, 19px); } .bdr.two .bb-shout { font-size: clamp(12px, 4.2cqw, 22px); } }
 
+/* cases dessinées : texte à 16 px au moins, sur téléphone comme sur ordinateur (après la règle des petits écrans) */
+.bd-strip .bdp:has(> .bdi) .bb { font-size: clamp(16px, 4.7cqw, 20px); line-height: 1.22; }
+.bd-strip .bdp:has(> .bdi) .bb-shout { font-size: clamp(17px, 5.3cqw, 22px); padding: .45em .6em; clip-path: none; outline: 0; border: 3px solid var(--ink); border-radius: .9em; background: #ffe45c; box-shadow: 3px 3px 0 var(--ink); transform: rotate(-2deg); }
+.bd-strip .bdp:has(> .bdi) .bb-shout[class*=" t-"]::after { display: block; border-width: 0 3px 3px 0; }
+
 /* ===== Studio d'enregistrement de l'espace Arabe (administration) ===== */
 .st-head { margin-bottom: 14px; }
 .st-head .bar { margin-top: 12px; }

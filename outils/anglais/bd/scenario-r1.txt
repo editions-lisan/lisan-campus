@@ -1,0 +1,229 @@
+MINI-ROMAN 1 : SCÉNARIO DES ÉPISODES 2 À 5 (12 cases chacun, niveau A1)
+
+
+===== ÉPISODE 2 · The Blue House (r1c2) =====
+
+Case 1 (large)
+  Narration : Uncle Yao’s house is in Yopougon. It is a small blue house next to a mosque.
+     → La maison de tonton Yao est à Yopougon. C’est une petite maison bleue à côté d’une mosquée.
+
+Case 2 (demi)
+  Ama : Awa! Awa is here!
+     → Awa ! Awa est là !
+
+Case 3 (demi)
+  Narration : Ama is ten years old. She is Awa’s cousin.
+     → Ama a dix ans. C’est la cousine d’Awa.
+
+Case 4 (demi)
+  Aunt Adjo : My daughter! You are so tall now! Come in, come in!
+     → Ma fille ! Tu es si grande maintenant ! Entre, entre !
+
+Case 5 (demi)
+  Awa : Thank you, Aunt Adjo!
+     → Merci, tata Adjo !
+
+Case 6 (large)
+  Aunt Adjo : You can share a bedroom with Ama.
+     → Tu peux partager une chambre avec Ama.
+  Ama : Yes! I love it!
+     → Oui ! J’adore !
+
+Case 7 (demi)
+  Awa : It’s delicious, Aunt Adjo!
+     → C’est délicieux, tata Adjo !
+
+Case 8 (demi)
+  Aunt Adjo : Can you cook?
+     → Tu sais cuisiner ?
+  Awa : Yes, I can. I can make garba!
+     → Oui. Je sais faire le garba !
+
+Case 9 (large)
+  Ama : English is difficult!
+     → L’anglais, c’est difficile !
+  Awa : It isn’t difficult. Listen and repeat: hello, thank you, goodbye.
+     → Ce n’est pas difficile. Écoute et répète : hello, thank you, goodbye.
+
+Case 10 (demi)
+  Narration : Ama teaches Awa some words in Baoulé.
+     → Ama apprend à Awa quelques mots en baoulé.
+  Ama : Now, listen to me!
+     → Maintenant, écoute-moi !
+
+Case 11 (demi)
+  Narration : They laugh a lot.
+     → Elles rient beaucoup.
+
+Case 12 (large)
+  Narration : At ten o’clock, Awa is very tired.
+     → À dix heures, Awa est très fatiguée.
+  Awa (pensée) : Tomorrow is market day!
+     → Demain, c’est jour de marché !
+
+
+===== ÉPISODE 3 · Market Day (r1c3) =====
+
+Case 1 (large)
+  Narration : It is Saturday. The market is very big. There are hundreds of stalls.
+     → C’est samedi. Le marché est très grand. Il y a des centaines d’étals.
+  Awa : I love it!
+     → J’adore !
+
+Case 2 (demi)
+  Aunt Adjo : Stay here. I go and buy some tomatoes.
+     → Reste ici. Je vais acheter des tomates.
+
+Case 3 (demi)
+  Awa (pensée) : I want to see the market too!
+     → Moi aussi, je veux voir le marché !
+
+Case 4 (demi)
+  Narration : She looks at dresses, at bags, at red shoes.
+     → Elle regarde des robes, des sacs, des chaussures rouges.
+
+Case 5 (demi)
+  Awa : Where is the bank? Where is the stall?
+     → Où est la banque ? Où est l’étal ?
+
+Case 6 (large)
+  Narration : Awa is lost. Her phone is in her aunt’s bag.
+     → Awa est perdue. Son téléphone est dans le sac de sa tante.
+
+Case 7 (demi)
+  Narration : A boy is next to her. He sells water.
+     → Un garçon est à côté d’elle. Il vend de l’eau.
+
+Case 8 (demi)
+  Awa : Excuse me. Can you help me, please? I’m looking for a bank.
+     → Excuse-moi. Tu peux m’aider, s’il te plaît ? Je cherche une banque.
+
+Case 9 (large)
+  The boy : There are three banks in the market! Is it near a phone shop?
+     → Il y a trois banques au marché ! Elle est près d’une boutique de téléphones ?
+  Awa : Yes! Between a phone shop and a shoe shop.
+     → Oui ! Entre une boutique de téléphones et une boutique de chaussures.
+
+Case 10 (demi)
+  The boy : I know it. Come with me!
+     → Je la connais. Viens avec moi !
+
+Case 11 (demi)
+  Aunt Adjo : Awa! Where are you? Your phone is in my bag!
+     → Awa ! Où es-tu ? Ton téléphone est dans mon sac !
+
+Case 12 (large)
+  Awa : Thank you. You are my hero!
+     → Merci. Tu es mon héros !
+
+
+===== ÉPISODE 4 · The Red Dress (r1c4) =====
+
+Case 1 (large)
+  Koffi : My sister Bintou gets married on Saturday. Can you come?
+     → Ma sœur Bintou se marie samedi. Vous pouvez venir ?
+  Awa et Grace : Yes, of course!
+     → Oui, bien sûr !
+
+Case 2 (demi)
+  Awa (pensée) : Jeans, T-shirts, two old dresses… I have a problem!
+     → Des jeans, des T-shirts, deux vieilles robes… J’ai un problème !
+
+Case 3 (demi)
+  Aunt Adjo : A dress? I sell dresses! Come to my stall tomorrow.
+     → Une robe ? Je vends des robes ! Viens à mon étal demain.
+
+Case 4 (demi)
+  Grace : That red dress is beautiful!
+     → Cette robe rouge est magnifique !
+
+Case 5 (demi)
+  Narration : Awa tries on the red dress. It is perfect.
+     → Awa essaie la robe rouge. Elle est parfaite.
+
+Case 6 (large)
+  Narration : The black shoes are too small, but the red shoes are perfect.
+     → Les chaussures noires sont trop petites, mais les rouges sont parfaites.
+  Aunt Adjo : For my daughter, it’s free!
+     → Pour ma fille, c’est gratuit !
+
+Case 7 (demi)
+  Narration : Grace buys a blue and yellow dress. It is eight thousand francs.
+     → Grace achète une robe bleu et jaune. Elle coûte huit mille francs.
+
+Case 8 (demi)
+  Awa (hors champ) : Are you OK, Grace?
+     → Ça va, Grace ?
+
+Case 9 (large)
+  Grace : I have a secret. I sing at the wedding. In French!
+     → J’ai un secret. Je chante au mariage. En français !
+  Awa : In French?
+     → En français ?
+  Grace : Can you help me?
+     → Tu peux m’aider ?
+
+Case 10 (demi)
+  Narration : Every evening, Grace comes to the blue house. Awa teaches her the song.
+     → Chaque soir, Grace vient à la maison bleue. Awa lui apprend la chanson.
+
+Case 11 (demi)
+  Ama : You can do it, Grace!
+     → Tu peux le faire, Grace !
+
+Case 12 (large)
+  Grace : Thank you, teacher!
+     → Merci, professeure !
+
+
+===== ÉPISODE 5 · The Wedding (r1c5) =====
+
+Case 1 (large)
+  Narration : Saturday is a beautiful day. There are three hundred guests at the wedding.
+     → Samedi est une belle journée. Il y a trois cents invités au mariage.
+
+Case 2 (demi)
+  Koffi : You are beautiful, Awa!
+     → Tu es belle, Awa !
+
+Case 3 (demi)
+  Aunt Adjo : Where is Ama?
+     → Où est Ama ?
+
+Case 4 (demi)
+  Ama : My stomach hurts…
+     → J’ai mal au ventre…
+
+Case 5 (demi)
+  Awa : Too much cake! Drink some water and rest here.
+     → Trop de gâteau ! Bois un peu d’eau et repose-toi ici.
+
+Case 6 (large)
+  Narration : It is time for Grace’s song. She is nervous.
+     → C’est l’heure de la chanson de Grace. Elle est nerveuse.
+
+Case 7 (demi)
+  Awa : You can do it.
+     → Tu peux le faire.
+
+Case 8 (demi)
+  Narration : She sings. Her voice is beautiful, and her French is perfect.
+     → Elle chante. Sa voix est magnifique et son français est parfait.
+
+Case 9 (large)
+  Narration : Everybody claps. Bintou cries and hugs Grace.
+     → Tout le monde applaudit. Bintou pleure et serre Grace dans ses bras.
+
+Case 10 (demi)
+  Narration : The music starts again, and everybody dances!
+     → La musique reprend, et tout le monde danse !
+
+Case 11 (demi)
+  Ama : My stomach is OK now!
+     → Mon ventre va bien maintenant !
+
+Case 12 (large)
+  Le carnet d’Awa : My first week in Abidjan. I have a new family, a new friend and a new city.
+     → Ma première semaine à Abidjan. J’ai une nouvelle famille, une nouvelle amie et une nouvelle ville.
+  Awa (pensée) : I love my new life.
+     → J’adore ma nouvelle vie.

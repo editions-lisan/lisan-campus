@@ -8,6 +8,7 @@
   'use strict';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mdi = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
+  const frt = s => mdi(s).replace(/ ([!?:;»])/g, '\u00a0$1');           // français : espace insécable avant ! ? : ;
   let loading = null;
   function load() {
     if (window.BD) return Promise.resolve(window.BD);
@@ -25,7 +26,7 @@
       const kind = b.k || (b.who ? 'say' : 'cap'), who = b.who ? (ep.names && ep.names[b.who]) || b.who : '';
       const st = `left:${b.x}%;${b.yb != null ? `bottom:${b.yb}%` : `top:${b.y}%`};${b.w ? `width:${b.w}%;` : ''}`;
       return `<button type="button" class="bb bb-${kind}${b.tail ? ' t-' + b.tail : ''}" style="${st}" data-bsay="${esc(b.t)}" data-who="${esc(b.who || 'narr')}" data-n="${k}-${j}"${who ? ` aria-label="${esc(who)} : ${esc(b.t)}"` : ''}>
-        <span class="bt">${mdi(b.t)}</span>${b.fr ? `<span class="bf">${mdi(b.fr)}</span>` : ''}</button>`;
+        <span class="bt">${mdi(b.t)}</span>${b.fr ? `<span class="bf">${frt(b.fr)}</span>` : ''}</button>`;
     }).join('');
     return `<figure class="bdp${p.half ? ' half' : ''}${p.tilt ? ' tilt' : ''}" style="aspect-ratio:${w}/${h}" data-p="${k}">${pic || `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art}</svg>`}${bubbles}</figure>`;
   }
@@ -40,6 +41,16 @@
       <div class="bd-tools"><button type="button" class="btn small" data-bdplay="1">▶ Écouter l’épisode</button><button type="button" class="chip" data-bdtr="1" aria-pressed="false">Traduction</button><span class="meta">Touchez une bulle pour l’entendre.</span></div>
       <div class="bd-strip">${rows.join('')}</div>${ep.next ? `<p class="bd-next">${mdi(ep.next)}</p>` : ''}</div>`;
   }
+  // traduction affichée : les bulles, plus hautes, ne se recouvrent pas (celle du dessous descend juste ce qu'il faut)
+  function espace(ep) {
+    ep.querySelectorAll('.bdp').forEach(fig => {
+      const L = [...fig.querySelectorAll('.bb')].filter(b => !b.style.bottom); L.forEach(b => { b.style.marginTop = ''; });
+      if (!ep.classList.contains('tr')) return;
+      const m = L.map(b => ({ b, x: b.offsetLeft, w: b.offsetWidth, y: b.offsetTop, h: b.offsetHeight })).sort((a, c) => a.y - c.y);
+      m.forEach((c, i) => { let d = 0; m.slice(0, i).forEach(a => { if (a.x < c.x + c.w && c.x < a.x + a.w && c.y + d < a.y + a.h + 6) d = a.y + a.h + 6 - c.y; }); if (d) { c.b.style.marginTop = d + 'px'; c.y += d; } });
+    });
+  }
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => document.querySelectorAll('.bd-ep.tr').forEach(espace), 150); });
   // ---------- écoute : une bulle, ou tout l'épisode à la suite
   const player = new Audio(); let seq = null;
   function stop() { if (seq) seq.on = false; seq = null; try { player.pause(); } catch (e) {} try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll('.bb.on').forEach(x => x.classList.remove('on')); const b = document.querySelector('[data-bdplay].playing'); if (b) { b.classList.remove('playing'); b.textContent = '▶ Écouter l’épisode'; } }
@@ -69,7 +80,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('.bb'); if (b) { e.preventDefault(); if (seq) stop(); say(b); return; }
     const p = e.target.closest('[data-bdplay]'); if (p) { e.preventDefault(); playAll(p.closest('.bd-ep'), p); return; }
-    const t = e.target.closest('[data-bdtr]'); if (t) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on ? 'true' : 'false'); t.closest('.bd-ep').classList.toggle('tr', on); }
+    const t = e.target.closest('[data-bdtr]'); if (t) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on ? 'true' : 'false'); t.closest('.bd-ep').classList.toggle('tr', on); espace(t.closest('.bd-ep')); }
   });
   window.addEventListener('hashchange', stop);
   // montage dans la page : les blocs <div class="bd" data-bd="…"> rendus par renderBlock()
