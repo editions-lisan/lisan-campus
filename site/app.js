@@ -642,8 +642,11 @@ const firstUndone = s => s.lessons.findIndex(l => !state.done[s.id + '/' + l.id]
 // à l'intérieur de chaque matière, les leçons restent dans l'ordre.
 const FREE_ORDER = ['droit'];
 const freeOrder = s => FREE_ORDER.includes(spaceOf(s));
+// le compte d'administration relit tout le contenu sans suivre l'ordre ; les évaluations et certificats restent soumis à la règle
+const chief = () => libAdmin();
 function inOrder(s, i) {
   if (i === 'quiz') return firstUndone(s) === -1;
+  if (chief()) return true;
   if (state.done[s.id + '/' + s.lessons[i].id]) return true;
   const f = firstUndone(s); return f === -1 || i <= f;
 }
@@ -656,7 +659,7 @@ function prevSubject(s) { const ss = spaceSubjects(s), k = ss.indexOf(s); return
 function blockingSubject(s) { const ss = spaceSubjects(s); for (const x of ss) { if (x === s) return null; if (!subjectPassed(x)) return x; } return null; }
 // parcours ouvert à un élève par l'administrateur (onglet Comptes de #admin) sans avoir réussi le précédent
 const granted = s => { const A = AUTH(); return !!(A && A.unlocked && A.unlocked(s.id)); };
-const subjectOpen = s => freeOrder(s) || granted(s) || !blockingSubject(s);
+const subjectOpen = s => chief() || freeOrder(s) || granted(s) || !blockingSubject(s);
 // prochaine étape d'un espace : première leçon non terminée du premier parcours non réussi, sinon son quiz
 function nextStep(spId) {
   const todo = SUBJECTS.filter(s => spaceOf(s) === spId && !subjectPassed(s));
@@ -666,6 +669,7 @@ function nextStep(spId) {
 }
 function access(s, lessonIndex) {
   const A = AUTH();
+  if (chief()) return 'ok';
   if (!subjectOpen(s)) return 'prev';
   if (lessonIndex === 0) return 'ok';
   if (A && !A.user()) return 'login';
