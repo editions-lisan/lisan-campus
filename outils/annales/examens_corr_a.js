@@ -141,7 +141,7 @@ C.push({ id: 'c3', title: 'Corrigé du sujet 3 · Le nom et le domicile', body: 
 // ---------------------------------------------------------------- 4
 const OJ_C = [
   ['1', 'Faux', 'La séparation des pouvoirs interdit au juge de faire la loi : il l\'applique à l\'affaire qui lui est soumise et ne peut statuer par voie de disposition générale (article 5 du Code civil).'],
-  ['2', 'Vrai', 'Les sections détachées des tribunaux de première instance jugent en premier degré, dans leur ressort, avec la compétence du tribunal auquel elles sont rattachées.'],
+  ['2', 'Vrai', 'Au moment du sujet (2024-2025), les sections détachées des tribunaux de première instance jugeaient en premier degré, dans leur ressort, avec la compétence du tribunal auquel elles étaient rattachées. **Attention** : la loi n° 2025-219 du 28 mars 2025 portant organisation des juridictions a supprimé les sections détachées, devenues des tribunaux de première instance de plein exercice ; aujourd\'hui, l\'affirmation n\'a plus d\'objet.'],
   ['3', 'Vrai', 'C\'est la définition de la juridiction de droit commun : le tribunal de première instance connaît de tout ce qu\'un texte n\'attribue pas à une autre juridiction.'],
   ['4', 'Vrai', 'Le tribunal criminel juge les crimes en premier ressort ; c\'est une juridiction d\'exception, spécialisée.'],
   ['5', 'Vrai', 'Il ne connaît que des litiges commerciaux, en premier degré.'],

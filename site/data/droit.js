@@ -301,7 +301,7 @@ const M_INTRO = {
       ] } },
       { h: "Les principales juridictions de l'ordre judiciaire" },
       { table: { h: ["Niveau", "Juridictions"], r: [
-        ["**Premier degré : droit commun**", "Le **tribunal de première instance** et ses sections détachées : compétence générale, civile et pénale"],
+        ["**Premier degré : droit commun**", "Le **tribunal de première instance** : compétence générale, civile et pénale (depuis la loi n° 2025-219 du 28 mars 2025 portant organisation des juridictions, il n'y a plus de sections détachées : elles sont devenues des tribunaux de première instance)"],
         ["**Premier degré : juridictions d'exception**", "Le **tribunal de commerce** (litiges commerciaux) ; le **tribunal du travail** (litiges entre employeurs et salariés) ; le **tribunal pour enfants** (mineurs délinquants) ; le **tribunal criminel** (crimes, en premier ressort)"],
         ["**Second degré**", "La **cour d'appel** (Abidjan, Bouaké, Daloa, Korhogo) ; sa **chambre criminelle** juge l'appel des décisions du tribunal criminel"],
         ["**Sommet**", "La **Cour de cassation**, juge du droit, depuis la révision constitutionnelle de 2020 qui a supprimé la Cour suprême"],
@@ -637,7 +637,7 @@ const M_OJ = {
       { h: "Section IV. Le principe de collégialité" },
       { p: "**§ 1. Fondement.** La décision est rendue par **plusieurs juges** (en principe trois, en nombre impair), qui délibèrent ensemble en secret." },
       { p: "**§ 2. Avantages.** Garantie d'**impartialité** (les juges se contrôlent mutuellement), **qualité** de la décision (confrontation des points de vue), **protection du juge** (la décision est celle de la juridiction, non d'un individu exposé aux pressions)." },
-      { p: "**§ 3. Limites et exceptions.** Le juge unique se développe pour des raisons de **rapidité** et de **manque de magistrats** : juge des référés, juge d'instruction, juge des enfants, juge de l'exécution, président statuant par ordonnance, sections détachées des tribunaux de première instance." },
+      { p: "**§ 3. Limites et exceptions.** Le juge unique se développe pour des raisons de **rapidité** et de **manque de magistrats** : juge des référés, juge d'instruction, juge des enfants, juge de l'exécution, président statuant par ordonnance ; c'était aussi le cas des sections détachées des tribunaux de première instance, supprimées par la loi n° 2025-219 du 28 mars 2025 portant organisation des juridictions." },
       { h: "Section V. Le principe du double degré de juridiction" },
       { p: "**§ 1. Le principe.** Toute affaire jugée en **premier ressort** peut être **rejugée en fait et en droit** par une juridiction supérieure, la cour d'appel. C'est une garantie contre l'erreur ou l'arbitraire du premier juge." },
       { p: "**§ 2. Les exceptions.** Certaines décisions sont rendues en **premier et dernier ressort** et ne sont pas susceptibles d'appel, seulement d'un pourvoi en cassation : les litiges de **faible montant** (devant le tribunal de commerce, les demandes n'excédant pas **25 millions de francs CFA**, article 10 de la loi n° 2016-1110), les décisions des juridictions suprêmes, celles du Conseil constitutionnel." },
@@ -661,7 +661,7 @@ const M_OJ = {
     // ---------- CHAPITRE II : JURIDICTIONS NATIONALES
     { id: "tpi", title: "Le tribunal de première instance (TPI)", body: [
       { p: "*Chapitre II, section I : les juridictions nationales. Sous-section I : les tribunaux de premier degré.*" },
-      { p: "Le **tribunal de première instance** est la juridiction **de droit commun** du premier degré : il connaît de toutes les affaires qu'aucun texte n'attribue à une autre juridiction. Il peut comporter des **sections détachées** dans les localités de son ressort." },
+      { p: "Le **tribunal de première instance** est la juridiction **de droit commun** du premier degré : il connaît de toutes les affaires qu'aucun texte n'attribue à une autre juridiction. Il pouvait autrefois comporter des **sections détachées** dans les localités de son ressort ; la loi n° 2025-219 du 28 mars 2025 portant organisation des juridictions les a supprimées, et les trente-cinq sections détachées qui existaient sont devenues des tribunaux de première instance de plein exercice (décret adopté en Conseil des ministres le 30 juillet 2025)." },
       { h: "I. Organisation du TPI" },
       { table: { h: ["Service", "Organisation", "Attributions"], r: [
         ["**1. Le siège**", "Un **président**, des vice-présidents, des juges, des juges d'instruction, des juges des enfants, des juges des tutelles", "Le **président** administre la juridiction, répartit les magistrats entre les chambres, préside les audiences importantes et statue seul en **référé** et sur **requête** (ordonnances)"],
@@ -675,7 +675,7 @@ const M_OJ = {
         "**B. Les formations de jugement** : formation **collégiale** (trois juges) ou **juge unique** selon les affaires.",
         "**C. La procédure** : saisine par assignation ou requête en matière civile ; par citation, comparution immédiate ou renvoi du juge d'instruction en matière pénale.",
       ] },
-      { p: "**III. Répartition des TPI.** Chaque TPI est implanté dans une grande ville et couvre un **ressort** (une circonscription). Il existe des TPI à Abidjan (Plateau, Yopougon), Bouaké, Daloa, Korhogo, Man, Abengourou, Gagnoa, San-Pédro, etc., ainsi que de nombreuses sections détachées." },
+      { p: "**III. Répartition des TPI.** Chaque TPI est implanté dans une grande ville et couvre un **ressort** (une circonscription). Il existe des TPI à Abidjan (Plateau, Yopougon), Bouaké, Daloa, Korhogo, Man, Abengourou, Gagnoa, San-Pédro, etc. ; depuis 2025, les anciennes sections détachées sont elles aussi des tribunaux de première instance." },
       { h: "IV. Les réunions du TPI" },
       { table: { h: ["Réunion", "Objet"], r: [
         ["**A. L'audience solennelle**", "Cérémonies officielles : rentrée judiciaire, installation des magistrats, prestation de serment des auxiliaires de justice"],
@@ -3765,7 +3765,7 @@ M_INFO.cards.push(...[["Hardware / software","Matériel / logiciel"],["Périphé
     { p: "Pour rédiger la **procédure** d'une fiche de décision, il faut savoir qui a saisi quelle juridiction et ce que chacune a décidé. Le schéma suit **Pierre**, qui agit en justice contre **Jean**. C'est un schéma **simplifié** : certaines étapes varient selon les affaires ; une décision rendue **en dernier ressort**, par exemple, ne peut pas faire l'objet d'un appel et ne peut être attaquée que par un pourvoi en cassation." },
     { illus: "droit/proces-civil", cap: "Du tribunal à la Cour de cassation : le nom des parties et des décisions à chaque degré" },
     { ol: [
-      "**Premier degré : le tribunal de première instance** ou une **section détachée** de tribunal. Les sections détachées sont installées dans les petites villes ; elles dépendent du TPI sur le plan administratif, mais leurs décisions ont la **même valeur** que celles du TPI. Pierre, qui agit, est le **demandeur** ; Jean est le **défendeur**. Le tribunal rend un **jugement** : il **déboute** Pierre de sa demande (la demande est rejetée) ou il **fait droit** à sa demande (Jean est condamné).",
+      "**Premier degré : le tribunal de première instance.** Une décision ancienne peut aussi émaner d'une **section détachée** de tribunal : installées dans les petites villes, les sections détachées dépendaient du TPI sur le plan administratif, mais leurs décisions avaient la **même valeur** que celles du TPI ; depuis la loi n° 2025-219 du 28 mars 2025 portant organisation des juridictions, elles sont devenues des tribunaux de première instance. Pierre, qui agit, est le **demandeur** ; Jean est le **défendeur**. Le tribunal rend un **jugement** : il **déboute** Pierre de sa demande (la demande est rejetée) ou il **fait droit** à sa demande (Jean est condamné).",
       "**Second degré : la cour d'appel.** La partie qui perd peut **interjeter appel** : elle devient l'**appelant**, son adversaire l'**intimé**. La cour rend un **arrêt** : elle **confirme** le jugement (**arrêt confirmatif**) ou elle l'**infirme** (**arrêt infirmatif**).",
       "**La Cour de cassation.** La partie qui perd en appel peut **former un pourvoi en cassation** (ou **se pourvoir en cassation**) : elle devient le **demandeur au pourvoi**, son adversaire le **défendeur au pourvoi**. La Cour rend un **arrêt** : elle **casse** la décision de la cour d'appel (**arrêt de cassation**) ou elle **rejette** le pourvoi (**arrêt de rejet**).",
     ] },
@@ -3775,7 +3775,7 @@ M_INFO.cards.push(...[["Hardware / software","Matériel / logiciel"],["Périphé
     { q: "La cour d'appel donne raison au tribunal. Elle rend un arrêt…", a: ["confirmatif", "infirmatif", "de cassation", "de rejet"], c: 0, e: "Elle confirme le jugement." },
     { q: "La Cour de cassation estime que la cour d'appel a bien appliqué la loi. Elle rend un arrêt…", a: ["de rejet", "de cassation", "infirmatif", "confirmatif"], c: 0, e: "Elle rejette le pourvoi." },
     { q: "« Le tribunal déboute Pierre de sa demande » signifie que…", a: ["la demande de Pierre est rejetée", "Pierre gagne le procès", "Jean est condamné", "l'affaire est renvoyée"], c: 0, e: "S'il lui donne raison, il « fait droit » à sa demande." });
-  M_METHO.cards.push(["Appelant / intimé", "Celui qui fait appel / son adversaire devant la cour d'appel"], ["Arrêt confirmatif / infirmatif", "La cour d'appel confirme / infirme le jugement"], ["Arrêt de cassation / de rejet", "La Cour de cassation casse la décision / rejette le pourvoi"], ["Débouter", "Rejeter la demande d'une partie"], ["Section détachée", "Antenne du TPI dans une petite ville ; décisions de même valeur"]);
+  M_METHO.cards.push(["Appelant / intimé", "Celui qui fait appel / son adversaire devant la cour d'appel"], ["Arrêt confirmatif / infirmatif", "La cour d'appel confirme / infirme le jugement"], ["Arrêt de cassation / de rejet", "La Cour de cassation casse la décision / rejette le pourvoi"], ["Débouter", "Rejeter la demande d'une partie"], ["Section détachée", "Ancienne antenne du TPI dans une petite ville, devenue TPI (loi n° 2025-219 du 28 mars 2025)"]);
 })();
 // Séance de TD de méthodologie du 6 novembre 2026 : vocabulaire de la fiche de décision, jugement / arrêt / arrêté,
 // ordre administratif, raisonnement en quatre temps du cas pratique, formulation simplifiée de l'arrêt du 16 décembre 1975
@@ -4024,7 +4024,7 @@ M_INFO.cards.push(...[["Hardware / software","Matériel / logiciel"],["Périphé
       { p: "**Problème 1 : la radiation.** La radiation est une décision prise par l'**administration** à l'égard d'un fonctionnaire, dans le cadre du **statut général de la fonction publique** : c'est du **droit public**, plus précisément du **droit administratif** (droit de la fonction publique). Une radiation ne peut intervenir sans procédure disciplinaire régulière ni droits de la défense : prise deux jours après une simple discussion, elle paraît irrégulière." },
       { p: "**Juridiction compétente** : l'acte étant un **acte administratif**, M. ATEBA peut former un **recours pour excès de pouvoir** devant le **Conseil d'État**, juge de l'ordre administratif, pour en obtenir l'annulation, en principe après un **recours administratif préalable** (gracieux, auprès de l'auteur de l'acte, ou hiérarchique, auprès de son supérieur)." },
       { p: "**Problème 2 : l'expulsion.** Le bail d'habitation est un **contrat entre particuliers** : c'est du **droit privé** (droit civil, droit des contrats et du bail). Un bailleur ne peut expulser son locataire de sa propre autorité : il lui faut un motif légal (loyers impayés, fin régulière du bail) et une **décision de justice**." },
-      { p: "**Juridiction compétente** : le **tribunal de première instance** (ou sa section détachée) du lieu de l'immeuble, juridiction de l'**ordre judiciaire** ; en cas d'urgence, son **juge des référés** peut ordonner que M. ATEBA reste dans les lieux." } ] }
+      { p: "**Juridiction compétente** : le **tribunal de première instance** du lieu de l'immeuble, juridiction de l'**ordre judiciaire** ; en cas d'urgence, son **juge des référés** peut ordonner que M. ATEBA reste dans les lieux." } ] }
   ] },
   { id: "td5", title: "TD 5 : conflit de lois, « dispose » et « stipule » ; le juge et la jurisprudence", body: [
     { p: "Cinquième fiche, sur les sources du droit : deux questions, puis un commentaire de texte sur le rôle du juge." },
