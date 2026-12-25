@@ -1232,7 +1232,7 @@ function viewLibrary(tab = 'tout') {
   if (u && !libAdmin() && typeof probeAdmin === 'function') setTimeout(() => probeAdmin(() => { if (/^#bibliotheque/.test(location.hash)) route(); }), 0);
   const LEAD = {
     tout: 'Les livres de la collection, avec le livre de l’élève et le cahier d’exercices, à lire en ligne sur le site, les documents des cours de droit, les livres « Parler anglais » et les textes officiels, à lire ou à télécharger en PDF. Le livret du maître est réservé aux enseignants et aux animateurs.',
-    bd: 'Des histoires en images pour apprendre une langue avec plaisir : touchez une bulle pour l’entendre, affichez la traduction quand vous en avez besoin. Le premier épisode est ouvert à tous, sans compte.',
+    bd: 'Des histoires en images pour apprendre une langue avec plaisir : touchez une bulle pour l’entendre, affichez la traduction quand vous en avez besoin. Chaque épisode se télécharge aussi en PDF. Le premier épisode est ouvert à tous, sans compte.',
     lisan: 'Les ressources conçues par les Éditions Lisân : les livres de la collection, à lire en ligne, et les documents des cours, rédigés à partir des leçons du Campus, à lire ou à télécharger.',
     textes: 'Les textes officiels en vigueur, à lire ou à télécharger : chaque document indique sa date de mise à jour et, quand un texte a changé, ce qui est encore applicable.',
     conseils: 'Des ouvrages de référence recommandés aux étudiants. Ils sont protégés par le droit d’auteur et ne se téléchargent pas ici : empruntez-les à la bibliothèque de votre université ou procurez-les auprès de l’éditeur ou d’une librairie.' };

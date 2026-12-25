@@ -2495,3 +2495,5 @@ td .nko, .cardface .term .nko { font-size: 2em; line-height: 1.4; }
 .bd-fin h2 { margin: 0 0 6px; font-size: 1.2rem; }
 .bd-fin p { margin: 0 0 12px; }
 @media (max-width: 560px) { .lib-bd .lib-act { padding-left: 76px; } }
+.bd-dl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; } .bd-dl b { font-size: .9rem; } .bd-dl .chip { text-decoration: none; } .bd-mo { opacity: .75; white-space: nowrap; }
+.bd-dl.rayon { margin: 0 0 12px 76px; } @media (max-width: 560px) { .bd-dl.rayon { margin-left: 0; } }

@@ -9,6 +9,13 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mdi = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
   const frt = s => mdi(s).replace(/ ([!?:;»])/g, '\u00a0$1');           // français : espace insécable avant ! ? : ;
+  // PDF à télécharger de chaque épisode (livres/bd/<épisode>-telephone.pdf et -a4.pdf) : ligne écrite par outils/anglais/bd/build_pdf.js
+  const PDF = {"r1c1":{"telephone":{"v":"97074f38","mb":2.5},"a4":{"v":"c795302a","mb":2.5}},"r1c2":{"telephone":{"v":"81be1f8a","mb":2.3},"a4":{"v":"d3f8ad77","mb":2.2}}};
+  const mo = x => String(x).replace('.', ',') + '\u00a0Mo';
+  function dl(id, cls) {
+    const d = PDF[id]; if (!d) return '';
+    return [['telephone', 'Pour le téléphone'], ['a4', 'À imprimer (A4)']].filter(([k]) => d[k]).map(([k, t]) => `<a class="${cls}" href="livres/bd/${esc(id)}-${k}.pdf?v=${d[k].v}" download="Lisan_BD_${esc(id)}_${k}.pdf">${t}<span class="bd-mo"> · ${mo(d[k].mb)}</span></a>`).join('');
+  }
   let loading = null;
   function load() {
     if (window.BD) return Promise.resolve(window.BD);
@@ -38,7 +45,8 @@
       else rows.push(`<div class="bdr">${panel(p, k++, ep)}</div>`);
     }
     return `<div class="bd-ep" data-ep="${esc(id)}"><header class="bd-cover"><span class="bd-lvl">${esc(ep.level)}</span><span class="bd-no">${esc(ep.no)}</span><h3>${esc(ep.title)}</h3>${ep.tag ? `<p>${esc(ep.tag)}</p>` : ''}</header>
-      <div class="bd-tools"><button type="button" class="btn small" data-bdplay="1">▶ Écouter l’épisode</button><button type="button" class="chip" data-bdtr="1" aria-pressed="false">Traduction</button><span class="meta">Touchez une bulle pour l’entendre.</span></div>
+      <div class="bd-tools"><button type="button" class="btn small" data-bdplay="1">▶ Écouter l’épisode</button><button type="button" class="chip" data-bdtr="1" aria-pressed="false">Traduction</button><span class="meta">Touchez une bulle pour l’entendre.</span></div>${dl(id, 'chip') ? `
+      <div class="bd-dl"><b>Télécharger la BD (PDF)</b>${dl(id, 'chip')}</div>` : ''}
       <div class="bd-strip">${rows.join('')}</div>${ep.next ? `<p class="bd-next">${mdi(ep.next)}</p>` : ''}</div>`;
   }
   // traduction affichée : les bulles, plus hautes, ne se recouvrent pas (celle du dessous descend juste ce qu'il faut)
@@ -105,7 +113,7 @@
       <div class="lib-info"><h3>${esc(bdTitle(x.s))}</h3><p class="meta">BD en anglais facile, avec les voix et la traduction · Éditions Lisân</p>
       ${x.eps.map((e, k) => { const ok = right(x, k) === 'ok';
         return `<div class="lib-doc"><img class="bd-vign${ok ? '' : ' off'}" src="img/bd/vign-${e.id}.webp" alt="" loading="lazy" width="64" height="64"><div class="lib-dt"><span class="tag">${k === 0 ? 'Ouvert à tous' : `Épisode ${k + 1}`}</span><b>${k === 0 ? 'Épisode 1 · ' : ''}${esc(epTitle(e.l))}</b>${ok ? '' : `<small>${why(x, k)}</small>`}</div>
-        <div class="lib-act"><a class="btn small${ok ? '' : ' ghost'}" href="#bd-${e.id}">${ok ? 'Lire la BD' : 'Comment l’ouvrir'}</a></div></div>`; }).join('')}
+        <div class="lib-act"><a class="btn small${ok ? '' : ' ghost'}" href="#bd-${e.id}">${ok ? 'Lire la BD' : 'Comment l’ouvrir'}</a></div></div>${ok && PDF[e.id] ? `<div class="bd-dl rayon"><b>Télécharger (PDF)</b>${dl(e.id, 'chip')}</div>` : ''}`; }).join('')}
       ${x.eps.length < x.s.lessons.filter(l => /^r\d+c\d+$/.test(l.id)).length ? '<p class="meta bd-suite">Les épisodes suivants sont en préparation.</p>' : ''}</div></article>`).join('')}</section>`;
   }
   const is = h => /^bd-/.test(h) && !!find(h.slice(3));
