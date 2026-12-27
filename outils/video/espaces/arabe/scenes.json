@@ -1,0 +1,63 @@
+{
+ "size": [
+  768,
+  1360
+ ],
+ "style": " Vertical 9:16 cinematic documentary photograph, natural skin texture with visible pores, true-to-life colors, rich deep contrast, soft volumetric light, shallow depth of field. No text, no letters, no logo, no watermark.",
+ "cafe": {
+  "s": 11,
+  "p": "Close-up, sunrise in Abidjan: the hand of a West African man drops a white sugar cube into a clear glass of steaming black coffee standing on a worn wooden table of a small street caf\u00e9. A tiny splash of coffee, golden backlight shining through the steam, more sugar cubes in a small metal bowl, blurred warm morning street behind. The table fills the lower half, the glass is in the center."
+ },
+ "coton": {
+  "s": 12,
+  "p": "Close-up of the two cupped hands of an elderly West African farmer holding a generous heap of freshly picked fluffy white cotton toward the camera. Behind him, softly blurred, his smiling face with a short white beard and an endless cotton field in northern C\u00f4te d'Ivoire at golden hour.",
+  "size": [
+   640,
+   1136
+  ]
+ },
+ "magasin": {
+  "s": 13,
+  "p": "A cheerful West African shopkeeper, a man of about forty with a short beard, in a clean mustard-yellow shirt, stands behind the wooden counter of his small neighbourhood shop in Abidjan, looking at the camera with a warm smile. Shelves behind him are full of colorful plain packages, jars and rolled fabrics, warm bulb light, morning daylight coming from the street.",
+  "size": [
+   640,
+   1136
+  ]
+ },
+ "plume": {
+  "s": 14,
+  "p": "Close-up from above at a slight angle: the hand of a young West African man holds a traditional bamboo reed pen whose tip touches the bottom end of ONE single thick, straight, vertical black ink stroke, freshly drawn, still wet and shiny, in the center of a completely blank sheet of cream handmade paper. The paper is otherwise empty. Small brass inkwell, dark wooden desk, warm amber light of an oil lamp on the left, deep shadows."
+ },
+ "eleve": {
+  "s": 15,
+  "p": "Evening at home in Abidjan: a young West African woman student wearing a long, loose, opaque deep-blue hijab that fully covers her hair, neck and shoulders, and a wide long-sleeved dress down to the wrists, sits at a wooden desk and reads on her smartphone held in one hand, with a delighted gentle smile, soft light of a desk lamp and of the screen on her face, open notebook and pen in front of her, dark blue window with city lights bokeh behind."
+ },
+ "marche": {
+  "s": 16,
+  "p": "A lively open-air fruit market in West Africa in the morning: a young West African man in a light linen shirt talks and laughs with a fruit seller, a woman of about fifty wearing a long, loose, opaque emerald-green hijab covering hair, neck and shoulders and a wide long-sleeved dress. Between them, tall pyramids of oranges, mangoes and pineapples, sunbeams falling through the canvas roof, blurred crowd.",
+  "size": [
+   640,
+   1136
+  ]
+ },
+ "etudes": {
+  "s": 17,
+  "p": "Two young West African male students in neat casual shirts sit side by side at a large wooden table of a beautiful university library, one points at a page of an open thick old book while the other smiles with sudden understanding, tall shelves of leather-bound books behind, sunlight falling from a high window with floating dust.",
+  "size": [
+   640,
+   1136
+  ]
+ },
+ "voyage": {
+  "s": 18,
+  "p": "Seen from the side, a West African man of about thirty in a navy jacket with a leather travel bag on his shoulder stands at the huge window of an airport at sunrise, looking out with a hopeful smile, golden sunlight on his face, a white airplane without markings blurred on the runway outside.",
+  "size": [
+   640,
+   1136
+  ]
+ },
+ "porte": {
+  "s": 19,
+  "p": "A warm welcome seen from outside: a tall old carved wooden double door stands wide open in an ochre earthen wall, golden light flooding out from inside. On the threshold stands a smiling West African man of about sixty in an elegant white boubou and a small white cap, looking at the camera, one arm stretched out toward the inside to invite the viewer to come in. Pink bougainvillea around the door, blue dusk outside."
+ }
+}
