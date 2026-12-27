@@ -11,6 +11,14 @@ Z-Image Turbo (Tongyi-MAI, licence Apache 2.0) tourne sur le processeur de l’e
 Versions qui marchent ensemble : torch cpu, torchvision cpu du même dépôt, diffusers 0.36.0, transformers 4.57.3.
 Femmes : hijab long et opaque, robe ample, manches aux poignets ; vérifier qu’aucun cheveu n’est visible au bord du voile (sous-voile ajouté sur `eleve` et `marche`).
 
+## Règle de la série (27 décembre 2026)
+Chaque espace a sa propre idée visuelle, sa « touche magique » : ne jamais recopier le schéma d’un film précédent (ni le trait qui devient lettre, ni la grille de l’alphabet, ni le fond bleu à étoiles, écartés par l’Oustaz). Pas de fond à motifs : de vrais lieux et de vraies matières.
+- N’ko : le trait et la lumière d’or.
+- Arabe : « la matière devient mot » (sucre, vapeur, coton, enseigne peinte, sable), puis la racine ك ت ب et sa famille de mots.
+
+## Mots en matière
+`mask.js` (tracé juste, tiré d’une vraie police), `compose.py` (ébauche posée sur le décor), puis `zi2i.py <sortie> <ébauche> <scène> <force> <graine>` : force 0,47 à 0,60 ; au-delà de 0,65 le générateur déforme les lettres. Toujours relire le mot obtenu. `fx2.py` anime la matière de droite à gauche.
+
 ## Voix et montage
-`say.py` (Qwen3-TTS VoiceDesign, voix inventée d’après une description, jamais la copie d’une personne), écrire « Lissane » pour Lisân ; `montage.py` resserre les silences et écrit les repères `cues.json` ; `depth.py`, `plates.py run <k> 2` (fonds), `cap.js` (écrans du site), `film.html` + `render.js <k> 2 <images>`, `music.c` et `audio.py` (mixage).
-Voix arabe : jamais de synthèse. `audio.py` ajoute `arabe/bayt.wav` (بَيْتُنَا بَيْتُكَ) et `arabe/bab.wav` (بَابٌ), 44,1 kHz, dès qu’une vraie voix les a enregistrés ; un silence leur est réservé.
+`say.py` (Qwen3-TTS VoiceDesign, voix inventée d’après une description, jamais la copie d’une personne), écrire « Lissane » pour Lisân ; `montage2.py` resserre les silences et écrit les repères `cues.json` ; `depth.py`, `plates2.py run <k> 2 [début fin]` (fonds), `cap.js` (écrans du site), `film2.html` + `render2.js <k> 2 <images>`, `music.c` et `audio2.py` (mixage).
+Voix arabe : jamais de synthèse. `audio2.py` ajoute `arabe/bayt.wav` (بَيْتُنَا بَيْتُكَ, 44,1 kHz) dès qu’une vraie voix l’a enregistré ; un silence de 2,6 s lui est réservé.

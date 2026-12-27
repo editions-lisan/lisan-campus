@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Espace Arabe</title><style>
+@font-face{font-family:Mar;src:url(npmf/fontsource-marcellus/files/marcellus-latin-400-normal.woff2)}
+@font-face{font-family:Mar;src:url(npmf/fontsource-marcellus/files/marcellus-latin-ext-400-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Cor;font-weight:700;src:url(npmf/fontsource-cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2)}
+@font-face{font-family:AM;font-weight:700;src:url(/home/claude/lisan-campus/site/fonts/Amiri-Bold.woff2)}
+@font-face{font-family:RQ;src:url(/home/claude/lisan-campus/site/fonts/ArefRuqaa-Bold.woff2)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#000;position:relative;color:#fffaf0;-webkit-font-smoothing:antialiased}
+.a{position:absolute}#bg{left:0;top:0;width:1080px;height:1920px}
+#sh{left:0;top:980px;width:1080px;height:940px;background:linear-gradient(transparent,rgba(10,5,2,.42) 45%,rgba(10,5,2,.72))}
+.c{left:60px;right:60px;text-align:center}
+.t{font:400 84px/104px Mar;text-shadow:0 2px 6px rgba(0,0,0,.55),0 4px 34px rgba(0,0,0,.65);white-space:pre}
+.t span{display:inline-block;white-space:pre}.g{color:#ffcf74}
+.tr{font:400 46px/1 Mar;letter-spacing:.16em;color:#ffcf74;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.ar{font-family:AM;font-weight:700;direction:rtl}
+.gl{background:linear-gradient(180deg,rgba(30,17,8,.58),rgba(16,9,5,.68));border-radius:26px;box-shadow:0 0 0 1.5px rgba(255,207,116,.45),0 14px 50px rgba(0,0,0,.45)}
+#lib{left:0;top:0;width:1080px;height:1920px;perspective:1100px;overflow:hidden}
+.lt{text-align:center;font-family:AM;font-weight:700;direction:rtl;color:#fff3d2;text-shadow:0 0 18px rgba(255,196,92,.95),0 0 60px rgba(255,160,50,.75),0 0 130px rgba(255,140,30,.5)}
+.rt{color:#ffc24d}#lib .tr{color:#ffe9c0;text-shadow:0 0 10px #000,0 0 22px #000,0 2px 4px #000}#lv{left:0;top:0;width:1080px;height:1920px;background:radial-gradient(ellipse 75% 42% at 50% 40%,rgba(8,4,1,.66),transparent)}
+</style><script src="cues.js"></script></head><body><img id="bg" class="a"><div id="sh" class="a"></div><div id="st" class="a" style="left:0;top:0;width:1080px;height:560px;background:linear-gradient(rgba(10,5,2,.78),rgba(10,5,2,.5) 55%,transparent);opacity:0"></div><div id="mb" class="a" style="left:0;top:730px;width:1080px;height:270px;background:linear-gradient(transparent,rgba(12,6,3,.9) 22%,rgba(12,6,3,.9) 78%,transparent);opacity:0"></div><canvas id="dust" class="a" width="1080" height="1920" style="left:0;top:0"></canvas><div id="lib" class="a"></div><div id="T"></div><div id="fin"></div><div id="fl" class="a" style="inset:0;background:#ffe9bd;opacity:0"></div><div id="fo" class="a" style="inset:0;background:#000;opacity:0"></div><script>
+const C=CUES;window.T=C.T;const $=i=>document.getElementById(i),cl=x=>Math.min(1,Math.max(0,x)),eo=x=>1-Math.pow(1-cl(x),3),ei=x=>{x=cl(x);return x*x*(3-2*x)};
+const mk=(p,c,h,s)=>{const e=document.createElement('div');e.className='a '+c;e.innerHTML=h;e.style.cssText+=s||'';p.appendChild(e);return e;};
+const S=(e,o,tf)=>{e.style.opacity=o;e.style.transform=tf||'none';e.style.visibility=o<=.002?'hidden':'visible'};
+// légendes : [début, fin, haut, taille, [[mots, instant, doré?]…]] — les mots s'éclairent en fondu, sans rebond
+const TX=[
+ [C.quatre,C.viennent-.12,784,66,[['Quatre mots',C.quatre],['\nde tous les jours',C.quatre+.75]]],
+ [C.viennent,C.dune-.35,784,66,[['Et tous les quatre\nviennent ',C.viennent],['de l’arabe.',C.arabe1,1]]],
+ [C.dune,C.souffle0-.1,1470,80,[['L’arabe n’est pas\nsi loin.',C.dune]]],
+ [C.souffle0,C.secret-.75,1470,74,[['Il suffisait de souffler\nun peu ',C.souffle0],['sur le sable.',C.souffle0+1.35,1]]],
+ [C.secret,C.trois-.12,1500,80,[['Et cette langue\na ',C.secret],['un secret.',C.secret+.85,1]]],
+ [C.trois,C.ecrire-.12,1500,84,[['Prenez ',C.trois],['trois lettres.',C.trois+.4,1]]],
+ [C.ecrire,C.vivre-.12,1500,78,[['Elles portent\nl’idée ',C.ecrire],['d’écrire.',C.ecrire+1.15,1]]],
+ [C.vivre,C.livre-.15,1500,84,[['Faites-les ',C.vivre],['vivre…',C.vivre+.5,1]]],
+ [C.monde,C.espace-.45,1500,80,[['Trois lettres,',C.monde],['\net tout un ',C.monde+.95],['monde.',C.monde+1.5,1]]],
+ [C.espace,C.alphabet-.15,170,72,[['L’espace Arabe\nde ',C.espace],['Lisân Campus',C.lisan,1]]],
+ [C.alphabet,C.conv-.15,210,84,[['De ',C.alphabet],['l’alphabet…',C.alphabet+.15,1]]],
+ [C.conv,C.niveaux-.15,210,76,[['… aux ',C.conv],['vraies conversations',C.conv+.2,1]]],
+ [C.niveaux,C.marche-.3,170,88,[['4',C.niveaux,1],[' niveaux',C.niveaux+.1],['\n53',C.lecons,1],[' leçons',C.lecons+.1]]],
+ [C.jour,C.dit-.12,1480,74,[['Et le jour où une porte\ns’ouvrira ',C.jour],['devant vous…',C.jour+1.9,1]]],
+ [C.maison,C.entre+.25,1560,72,[['Notre maison\n',C.maison],['est ta maison.',C.maison+.75,1]]],
+];
+TX.forEach(L=>{const d=mk($('T'),'c t','',`top:${L[2]}px;font-size:${L[3]}px;line-height:${Math.round(L[3]*1.24)}px`);L.sp=[];L[4].forEach(([w,t,g])=>{w.split('\n').forEach((p,k)=>{if(k)d.appendChild(document.createElement('br'));if(!p)return;const e=document.createElement('span');if(g)e.className='g';e.textContent=p;d.appendChild(e);L.sp.push([e,t+k*.18]);});});L.el=d;});
+// mots en matière : translittération puis français
+const WD=[['sukkar','sucre',C.sucre1,C.cafe-.1,1395],['qahwa','café',C.cafe1,C.coton-.1,1330],['quṭn','coton',C.coton1,C.magasin-.1,1440],['makhzan','magasin',C.magasin1,C.quatre-.15,1440]].map(w=>[mk($('T'),'c',`<div class="tr">${w[0]}</div><div class="t" style="font-size:112px;line-height:136px">${w[1]}</div>`,w[0]=='qahwa'?'left:640px;right:20px;top:1440px':`top:${w[4]}px`),w[2],w[3]]);
+// la bibliothèque : trois lettres suspendues, puis la famille de mots (coordonnées 3D)
+const LB=$('lib');const LT=[['ك',300,C.kaf,'kâf'],['ت',0,C.ta,'tâ’'],['ب',-300,C.ba,'bâ’']].map(([l,x,t,n])=>[mk(LB,'lt',`<div style="position:absolute;left:149px;top:-900px;width:2px;height:1010px;background:linear-gradient(transparent,rgba(255,207,116,.75))"></div><div style="font-size:300px;line-height:400px">${l}</div><div class="tr" style="font-size:44px;letter-spacing:.06em;direction:ltr;color:#fff3d2">${n}</div>`,`left:${390+x}px;top:480px;width:300px;transform-origin:50% -400px`),t,x]);
+const LV=mk(LB,'','','');LV.id='lv';LB.insertBefore(LV,LB.firstChild);const r=s=>s.replace(/\[(.*?)\]/g,'<span class="rt">$1</span>');
+const FM=[['[كِ]\u200d[تَ]ا[بٌ]','kitâb','un livre',C.livre],['[كَ]ا[تِ]\u200d[بٌ]','kâtib','un écrivain',C.ecrivain],['مَ\u200d[كْ]\u200d[تَ]\u200d[بَ]\u200dةٌ','maktaba','une bibliothèque',C.biblio]].map(([a,b,f,t],k,A)=>[mk(LB,'c',`<div class="lt" style="font-size:${k==2?300:330}px;line-height:470px">${r(a)}</div><div class="tr" style="font-size:52px">${b}</div><div class="t" style="font-size:96px;line-height:130px">${f}</div>`,'top:470px'),t,k<2?A[k+1][3]:C.monde]);
+const CL=[['[كِ]\u200d[تَ]ا[بٌ]',-285,470,-120],['[كَ]ا[تِ]\u200d[بٌ]',285,560,-60],['مَ\u200d[كْ]\u200d[تَ]\u200d[بَ]\u200dةٌ',-30,800,60],['مَ\u200d[كْ]\u200d[تَ]\u200d[بٌ]',-300,1085,-60],['مَ\u200d[كْ]\u200d[تُ]و[بٌ]',280,1130,-100],['[كِ]\u200d[تَ]ا[بَ]\u200dةٌ',20,215,-160]].map(([a,x,y,z],k)=>[mk(LB,'lt',r(a),`left:${540+x-350}px;top:${y-130}px;width:700px;font-size:172px;line-height:290px`),z,k]);
+// phrases vivantes
+const PH=[['بِكَمْ هٰذَا؟','C’est combien ?',C.marche+.15,C.voyage-.12,1330],['رِحْلَةً سَعِيدَةً!','Bon voyage !',C.voyage+.15,C.mill-.1,1330]].map(([a,f,t,u,y])=>[mk($('T'),'c',`<div class="ar" style="font-size:176px;line-height:270px;color:#ffe3a6;text-shadow:0 3px 10px rgba(0,0,0,.6),0 6px 50px rgba(0,0,0,.7)">${a}</div><div class="t" style="font-size:72px">${f}</div>`,`top:${y}px`),t,u]);
+const M=mk($('T'),'c','<div class="t" style="font-size:60px;line-height:70px">plus de</div><div class="t g" id="mil" style="font-size:300px;line-height:300px">400</div><div class="t" style="font-size:78px;line-height:96px">millions de personnes</div>','top:1270px');
+const H1=mk($('T'),'ar c','بَيْتُنَا بَيْتُكَ','top:1200px;font-size:196px;line-height:320px;color:#ffe3a6;text-shadow:0 3px 10px rgba(0,0,0,.65),0 6px 60px rgba(0,0,0,.8)');
+// fin : la cour
+const F=$('fin'),fd=mk(F,'','','inset:0;background:radial-gradient(ellipse 90% 70% at 50% 52%,rgba(14,7,3,.72),rgba(14,7,3,.35) 70%,rgba(14,7,3,.55))');
+const f=[mk(F,'','<img src="icon-512.png" width="128" height="128" style="display:block;border-radius:30px;box-shadow:0 0 0 2px rgba(255,207,116,.6),0 0 60px rgba(255,190,90,.35)">','left:476px;top:250px'),
+ mk(F,'c lt','العربية','top:368px;font-size:236px;line-height:350px'),mk(F,'c t','Apprendre l’arabe','top:700px;font-size:92px'),mk(F,'c t g','Première leçon en accès libre','top:816px;font-size:48px;line-height:64px'),
+ mk(F,'gl c','<div class="tr" style="font-size:30px;margin-bottom:16px">L’ESPACE ARABE</div><div class="t" style="font-size:47px;line-height:54px">lisan-campus.pages.dev/#espace-arabe</div>','top:930px;padding:30px 0'),
+ mk(F,'gl c','<div class="tr" style="font-size:30px;margin-bottom:16px">L’APPLICATION LISÂN CAMPUS</div><div class="t" style="font-size:47px;line-height:54px">lisan-campus.pages.dev</div>','top:1104px;padding:30px 0'),
+ mk(F,'','<img src="qr.png" width="310" height="310" style="display:block;border-radius:22px">','left:385px;top:1290px'),mk(F,'c t','Scannez pour entrer','top:1618px;font-size:42px;line-height:52px'),mk(F,'c tr','ÉDITIONS LISÂN','top:1700px;font-size:30px')];
+let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;const D=Array.from({length:46},()=>({x:rn()*1080,y:rn()*1920,r:1+rn()*2.6,v:6+rn()*16,p:rn()*6.3,w:.4+rn()*.9}));const cx=$('dust').getContext('2d');
+const io=(t,a,b,i=.5,o=.35)=>eo((t-a)/i)*(1-ei((t-b+o)/o));const NF=Math.round(C.T*30);let last='';
+async function render(t){
+ const n=String(Math.min(NF-1,Math.round(t*30))).padStart(5,'0');if(n!==last){$('bg').src='frames/'+n+'.jpg';await $('bg').decode().catch(()=>{});last=n;}
+ $('sh').style.opacity=t>C.fin-.1?0:t>C.quatre-.1&&t<C.dune-.2?0:1;
+ $('mb').style.opacity=io(t,C.quatre-.1,C.dune-.2,.35,.35);$('st').style.opacity=io(t,C.espace-.2,C.marche-.2,.5,.3);
+ cx.clearRect(0,0,1080,1920);const du=(t>C.secret-.6&&t<C.espace-.3)||t>C.jour-.3?1:0;if(du)D.forEach(d=>{const y=((d.y-d.v*t)%1960+1960)%1960-20,x=d.x+Math.sin(t*d.w+d.p)*26,a=.10+.34*(.5+.5*Math.sin(t*1.3*d.w+d.p*3));const g=cx.createRadialGradient(x,y,0,x,y,d.r*3);g.addColorStop(0,`rgba(255,214,140,${a})`);g.addColorStop(1,'rgba(255,214,140,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,d.r*3,0,7);cx.fill();});
+ TX.forEach(L=>{const on=t>=L[0]-.1&&t<=L[1]+.05;L.el.style.display=on?'block':'none';if(!on)return;L.el.style.opacity=1-ei((t-L[1]+.28)/.28);L.sp.forEach(([e,a])=>{const q=ei((t-a+.1)/.5);e.style.opacity=q;e.style.filter=q<1?`blur(${(1-q)*10}px)`:'none';});});
+ WD.forEach(([e,a,b])=>{const q=ei((t-a+.1)/.5);S(e,q*(1-ei((t-b+.25)/.25)));e.style.filter=q<1?`blur(${(1-q)*10}px)`:'none';});
+ // mosaïque : ombre centrale
+ // bibliothèque
+ const L0=t>C.trois-.4&&t<C.espace;LB.style.display=L0?'block':'none';if(L0){
+  LV.style.opacity=ei((t-C.kaf+.4)/.6)*(1-ei((t-C.espace+.7)/.6));const push=(t-C.kaf)/(C.espace-C.kaf);LT.forEach(([e,a,x],k)=>{const q=eo((t-a+.1)/.9),o=1-ei((t-C.livre+.35)/.4),j=ei((t-C.vivre)/(C.livre-C.vivre));const sw=Math.sin(t*1.5+k*1.3)*(1.6+5*j)+ (1-q)*8;S(e,q*o,`translate3d(${-x*.55*j}px,${(1-q)*-420}px,${push*160+j*70}px) rotate(${sw}deg)`);});
+  FM.forEach(([e,a,b],k)=>{const q=eo((t-a+.12)/.6),o=ei((t-b+.3)/.4);S(e,q*(1-o),`translate3d(0,0,${-260*(1-q)+520*o+20*(t-a)}px)`);});
+  CL.forEach(([e,z,k])=>{const q=ei((t-C.monde-.05-k*.16)/.6),o=ei((t-C.espace+.75)/.55);S(e,q*(1-o)*.95,`translate3d(0,${Math.sin(t*1.1+k)*10}px,${z+(t-C.monde)*85+o*400}px)`);});}
+ PH.forEach(([e,a,b])=>S(e,io(t,a,b,.5,.3)));
+ const mo=io(t,C.mill+.05,C.jour-.35,.5,.35);S(M,mo);$('mil').textContent=Math.round(400*eo((t-C.mill400+1.2)/1.6));
+ const hq=ei((t-C.phrase+.05)/.9);S(H1,hq*(1-ei((t-C.entre-.05)/.35)));H1.style.filter=hq<1?`blur(${(1-hq)*16}px)`:'none';
+ const g=t-C.fin;F.style.display=g>-.05?'block':'none';if(g>-.05){S(fd,ei(g/1.2));[.15,.45,1.0,C.libre-C.fin,1.6,2.0,2.5,2.8,3.0].forEach((a,k)=>{const q=ei((g-a)/.7);S(f[k],q);f[k].style.filter=q<1?`blur(${(1-q)*8}px)`:'none';});}
+ $('fl').style.opacity=t<C.fin?Math.pow(cl((t-C.fin+.4)/.4),2)*.94:.94*Math.pow(1-cl((t-C.fin)/.8),2)*(t<C.fin+.8?1:0);
+ $('fo').style.opacity=Math.max(1-ei(t/.7),ei((t-C.T+.5)/.5));
+}
+window.render=render;window.ready=Promise.all(['400 40px Mar','40px RQ','700 40px AM'].map(f=>document.fonts.load(f,'aاṭ')));
+</script></body></html>

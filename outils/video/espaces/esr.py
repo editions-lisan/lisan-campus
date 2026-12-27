@@ -3,7 +3,7 @@ import torch,cv2,sys,numpy as np
 from spandrel import ModelLoader
 torch.set_num_threads(2); m=ModelLoader().load_from_file('esr2.pth').model.eval().to(torch.bfloat16).to(memory_format=torch.channels_last)
 for q in sys.argv[1:]:
-    n,sd=q.split('_')[:2]; im=cv2.imread(f'img/{q}.png'); h,w=im.shape[:2]; o=np.zeros((h*2,w*2,3),np.float32); st=340; pd=16
+    n=q.split('_')[0]; im=cv2.imread(f'img/{q}.png'); h,w=im.shape[:2]; o=np.zeros((h*2,w*2,3),np.float32); st=340; pd=16
     x=torch.from_numpy(im[...,::-1].copy()).permute(2,0,1)[None].float()/255
     for y in range(0,h,st):
         a,b=max(0,y-pd),min(h,y+st+pd)

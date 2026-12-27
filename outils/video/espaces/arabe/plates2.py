@@ -5,11 +5,8 @@ W,H,FPS,_=1080,1920,30,0
 cv2.setNumThreads(1)
 def ez(x): x=min(1,max(0,x)); return x*x*(3-2*x)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); X=(xx-W/2); Y=(yy-H/2)
-bg=cv2.imread('bg.png')
-import json
+import json,fx2
 C=json.load(open('cues.json')); T=C['T']
-ALIF=[(396,668),(388,720),(380,775),(371,830),(362,885),(352,940),(343,995)]
-ALIF=np.stack([np.interp(np.linspace(0,1,80),np.linspace(0,1,7),np.array(ALIF)[:,k]) for k in (0,1)],1)
 DOOR=(376,470)
 def glow(s,c,r,col):
     gy,gx=np.mgrid[0:s.h//4,0:s.w//4]*4.; g=np.exp(-((gx-c[0])**2+(gy-c[1])**2)/r**2); return np.dstack([g*k for k in col]).clip(0,255).astype(np.uint8)
@@ -24,49 +21,49 @@ class P:
         s.tint=tint
         s.n,s.t0,s.t1,s.z0,s.z1,s.kz,s.dx,s.dy,s.cy,s.fx,s.fin=n,t0,t1,z0,z1,kz,dx,dy,cy,fx,fin; s.blur,s.dark,s.gain=blur,dark,gain; s.im=None
     def load(s):
-        im=cv2.resize(cv2.imread(f'img/s{s.n}.png'),(W*16//15,H*16//15),interpolation=cv2.INTER_AREA) if False else cv2.imread(f'img/s{s.n}.png')
+        im=cv2.resize(cv2.imread(f'img/s{s.n}.png'),(W,H*16//15),interpolation=cv2.INTER_AREA) if False else cv2.imread(f'img/s{s.n}.png')
         s.h,s.w=im.shape[:2]; s.k=s.w/W
         if s.gain!=1: im=cv2.convertScaleAbs(im,alpha=s.gain,beta=4)
         if s.blur: 
             q=cv2.resize(im,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA); im=cv2.resize(cv2.GaussianBlur(q,(0,0),s.blur/4),(s.w,s.h),interpolation=cv2.INTER_CUBIC)
         if s.dark!=1: im=cv2.convertScaleAbs(im,alpha=s.dark)
-        if s.tint: im=cv2.addWeighted(im,1-s.tint,cv2.resize(bg,(s.w,s.h)),s.tint,0)
         s.im=im
         d=cv2.resize(cv2.imread(f'img/d{s.n}.png',0),(W,H)).astype(np.float32)/255
         s.D=d-.45; s.XD=X*s.D; s.YD=Y*s.D
-        if s.fx=='xx':
-            hy=.512*H; v=np.clip((yy-hy)/(H-hy),0,1); s.v=v; s.amp=np.where(yy>hy+4,.35+7*v,0).astype(np.float32); s.ph=(46*np.log(v+.03)+X*.004*(1.2-v)).astype(np.float32); s.ph2=(71*np.log(v+.05)-X*.007).astype(np.float32)
-        u=s.w/768
-        if s.fx=='alif':
-            s.path=(np.float32(ALIF)*u); y=cv2.cvtColor(s.im,cv2.COLOR_BGR2GRAY); s.ink=cv2.GaussianBlur(cv2.dilate((y<105).astype(np.uint8)*255,np.ones((3,3),np.uint8)),(0,0),1.4)[...,None].astype(np.float32)/255; s.lamp=glow(s,(5*u,60*u),260*u,(20,70,130))
+        u=s.w/768; s.F=fx2.FX[s.fx](s,C) if s.fx in fx2.FX else None
         if s.fx=='porte': s.door=doorlight(s,u)
     def frame(s,t):
         if s.im is None: s.load()
         p=(t-s.t0)/(s.t1-s.t0); z=s.z0+(s.z1-s.z0)*p; im=s.im; fx,fy=0,0
-        if s.fx=='porte' and t>C['porte2']-.2:
-            e=max(0,(t-C['porte2']+.2)/(C['fin']-C['porte2']+.2)); e=min(1,e)**2.0; z*=5.0**e; fx=(DOOR[0]/768-.5)*s.w*(1-1/5.0**e)*1.02; fy=(DOOR[1]/1360-.5)*s.h*(1-1/5.0**e)*1.02
-        if s.fx=='alif':
-            f=.55+.18*sin(t*7.3)+.12*sin(t*12.9+1)+.10*sin(t*23.1+2); im=cv2.addWeighted(im,1,cv2.resize(s.lamp,(s.w,s.h)),max(0,f)*.6,0)
-            q=ez((t-C['trait2']-.1)/max(.8,C['lettre']-C['trait2']-.2)); wd=int(40*s.w/768)
-            if q>0:
-                n=max(2,int(len(s.path)*q)); L=np.zeros((s.h//2,s.w//2,3),np.uint8); cv2.polylines(L,[(s.path[:n]*8).astype(np.int32)],0,(60,165,255),wd//2,cv2.LINE_AA,4)
-                g=cv2.GaussianBlur(cv2.resize(L,None,fx=.5,fy=.5),(0,0),12); g2=cv2.GaussianBlur(cv2.resize(L,None,fx=.25,fy=.25),(0,0),20); pul=1+.12*sin(t*3.2)
-                for G,a in ((g,.8*pul),(g2,1.3*pul)): im=cv2.addWeighted(im,1,cv2.resize(G,(s.w,s.h)),a,0)
-                M=np.zeros((s.h,s.w,3),np.uint8); cv2.polylines(M,[(s.path[:n]*16).astype(np.int32)],0,(95,190,250),wd,cv2.LINE_AA,4); w=(M[...,2:]/255.)*s.ink; im=(im*(1-.92*w)+np.float32([88,186,252])*.92*w+im*(w*.35)).clip(0,255).astype(np.uint8)
+        if s.fx=='porte' and t>C['entre']-.2:
+            e=max(0,(t-C['entre']+.2)/(C['fin']-C['entre']+.2)); e=min(1,e)**2.0; z*=5.0**e; fx=(DOOR[0]/768-.5)*s.w*(1-1/5.0**e)*1.02; fy=(DOOR[1]/1360-.5)*s.h*(1-1/5.0**e)*1.02
+        if s.F is not None: im=s.F(im,t)
         if s.fx=='porte':
-            m,room,sp=s.door; a=ez((t-C['maison'])/2); e=ez((t-C['porte2'])/(C['fin']-C['porte2'])); k=.80+.20*a+.03*sin(t*1.7)
+            m,room,sp=s.door; a=ez((t-C['phrase'])/2); e=ez((t-C['entre'])/(C['fin']-C['entre'])); k=.80+.20*a+.03*sin(t*1.7)
             R=np.minimum(255,room*k*(1-e)+np.float32([205,234,255])*e*(.45+.55*room/240)); im=(im*(1-m)+R*m).astype(np.uint8); im=cv2.addWeighted(im,1,sp,.42*k+.40*e,0)
         c=p-.5; k=s.k/z; mx=X*k-s.XD*(k*s.kz*c)+s.D*(s.dx*c)+s.w/2+fx; my=(Y)*k-s.YD*(k*s.kz*c)+s.D*(s.dy*c)+s.h/2+s.cy+fy
         return cv2.remap(im,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-class N:
-    def __init__(s,t0,t1,fin=.5): s.t0,s.t1,s.fin=t0,t1,fin
+class Q:  # les quatre matières côte à côte
+    fin=.01
+    def __init__(s,t0,t1): s.t0,s.t1=t0,t1; s.L=None
     def frame(s,t):
-        z=1.0+.012*(t-s.t0)/2; M=np.float32([[z,0,W/2*(1-z)],[0,z,H/2*(1-z)]]); return cv2.warpAffine(bg,M,(W,H),flags=cv2.INTER_LINEAR)
+        if s.L is None:
+            s.L=[]
+            for n,m,w,c in (('table','msucre',1.0,None),('vapeur',None,1.0,.40),('tissu','mcoton',1.0,None),('boutique','menseigne',1.0,None)):
+                q=[x for x in SC if getattr(x,'n','')==n][0]; f=q.frame(q.t1-.62 if n=='vapeur' else q.t1-.05); q.im=None
+                s.L.append(cv2.resize(f,(548,974),interpolation=cv2.INTER_AREA))
+        o=np.zeros((H,W,3),np.uint8); u=t-s.t0
+        for k,(im,(cx,cy)) in enumerate(zip(s.L,((1,0),(0,0),(1,1),(0,1)))):
+            e=1-(1-min(1,max(0,(u-k*.07)/.5)))**3; z=1+.018*u; h,w=im.shape[:2]; M=np.float32([[z,0,267-w/2*z],[0,z,477-h/2*z]]); c=cv2.warpAffine(im,M,(534,954),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); x=cx*546+int((1-e)*(560 if cx else -560)); y=cy*966; x0,x1=max(0,x),min(W,x+534)
+            if x1>x0: o[y:y+954,x0:x1]=c[:,x0-x:x1-x]
+        return o
 g=C
-SC=[P('cafe',0,g['w1']+.1,1.06,1.18,.12,dx=26,fin=0), P('cafe',g['w1']-.1,g['w3']+.05,1.34,1.42,.12,dx=-20,cy=60,fin=.2), P('coton',g['w3']-.1,g['w4']+.05,1.06,1.16,.16,dx=-30,fin=.2), P('magasin',g['w4']-.1,g['reveal']+.1,1.05,1.17,.14,dx=36,fin=.2),
-    N(g['reveal']-.05,g['trait1']-.1,.1), P('plume',g['trait1']-.55,g['v28']+.2,1.05,1.20,.10,dx=22,fx='alif',fin=.6), N(g['v28']-.4,g['ensuite']+.1,.5),
-    P('eleve',g['ensuite']-.5,g['niveaux']+.2,1.2,1.26,.1,blur=26,dark=.55,fin=.6,tint=.45), P('eleve',g['niveaux']-.45,g['marche']+.05,1.06,1.18,.14,dx=-34,fin=.6), P('marche',g['marche']-.15,g['etudes']+.05,1.06,1.14,.16,dx=34,fin=.25), P('etudes',g['etudes']-.15,g['voyage']+.05,1.06,1.14,.16,dx=-34,fin=.25), P('voyage',g['voyage']-.15,g['mill']+.1,1.06,1.14,.14,dx=30,fin=.25),
-    N(g['mill']-.4,g['accueil']-.1,.5), P('porte',g['accueil']-.6,g['fin']+.1,1.05,1.12,.12,dx=20,fx='porte',fin=.7), N(g['fin']-.05,T+.1,.1)]
+SC=[P('table',0,g['cafe']+.15,1.03,1.14,.05,fx='sucre',fin=0), P('vapeur',g['cafe']-.2,g['coton']+.1,1.04,1.13,.08,dx=14,fx='vapeur',fin=.35), P('tissu',g['coton']-.2,g['magasin']+.1,1.12,1.04,.05,fx='coton',fin=.3), P('boutique',g['magasin']-.2,g['dune']+.1,1.03,1.15,.14,dx=18,fx='enseigne',fin=.3),
+    Q(g['quatre']-.12,g['dune']+.3), P('dune',g['dune']-.6,g['secret']+.1,1.02,1.16,.10,dx=20,fx='sable',fin=.8), P('biblio',g['secret']-.7,g['espace']+.1,1.03,1.62,.16,fin=.9), P('main',g['espace']-.5,g['marche']+.1,1.04,1.12,.10,dx=16,fx='ecran',fin=.6),
+    P('marche',g['marche']-.25,g['voyage']+.05,1.06,1.16,.16,dx=34,fin=.35), P('voyage',g['voyage']-.25,g['mill']+.15,1.06,1.16,.14,dx=30,fin=.35)]
+VIS=['coton','eleve','magasin','etudes','marche']; dv=(g['jour']-.3-g['mill'])/len(VIS)
+SC+=[P(n,g['mill']+k*dv-.02,g['mill']+(k+1)*dv+(.5 if k==len(VIS)-1 else .04),z,z+.07,.16,dx=(-1)**k*22,cy=c,fin=.14) for k,(n,z,c) in enumerate(zip(VIS,(1.42,1.36,1.5,1.3,1.28),(-250,-60,-190,60,-60)))]
+SC+=[P('porte',g['jour']-.6,g['fin']+.12,1.05,1.12,.12,dx=20,fx='porte',fin=.8), P('patio',g['fin']-.05,T+.1,1.02,1.14,.22,dx=10,fin=.12)]
 def frame(t):
     out=None
     for s in SC:
@@ -79,4 +76,5 @@ if __name__=='__main__':
         r=[cv2.resize(frame(float(t)),(540,960),interpolation=cv2.INTER_AREA) for t in sys.argv[2:]]; n=4; r+= [r[0]*0]*((-len(r))%n); cv2.imwrite('chk.jpg',np.vstack([np.hstack(r[i:i+n]) for i in range(0,len(r),n)]))
     else:
         k,m=int(sys.argv[2]),int(sys.argv[3]); n=round(T*FPS); 
-        for i in range(n*k//m,n*(k+1)//m): cv2.imwrite(f'frames/{i:05d}.jpg',frame(i/FPS),[cv2.IMWRITE_JPEG_QUALITY,93])
+        a,b=(int(float(x)*FPS) for x in sys.argv[4:6]) if len(sys.argv)>5 else (0,n)
+        for i in range(a+(b-a)*k//m,a+(b-a)*(k+1)//m): cv2.imwrite(f'frames/{i:05d}.jpg',frame(i/FPS),[cv2.IMWRITE_JPEG_QUALITY,93])
