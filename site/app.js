@@ -8,7 +8,7 @@ const state = {
   done: store.get('done', {}), quiz: store.get('quiz', {}), known: store.get('known', {}),
   words: store.get('words', {}), time: store.get('time', {}), rate: store.get('rate', 1), last: store.get('last', null),
   theme: store.get('theme', 'auto'), size: store.get('size', 'm'),
-  rev: store.get('rev', {}), days: store.get('days', {}), minis: store.get('minis', {}), xpb: store.get('xpb', {}), shadow: store.get('shadow', {}), perso: store.get('perso', {}),
+  rev: store.get('rev', {}), days: store.get('days', {}), minis: store.get('minis', {}), xpb: store.get('xpb', {}), shadow: store.get('shadow', {}), perso: store.get('perso', {}), lues: store.get('lues', {}),
 };
 const save = k => { store.set(k, state[k]); if (window.LisanAuth && window.LisanAuth.onSave) window.LisanAuth.onSave(k, state[k]); };
 
@@ -997,36 +997,69 @@ const PROCEDURES = {
   ordonnance: ['Loi d’habilitation votée par le Parlement', 'Ordonnance adoptée en Conseil des ministres', 'Publication : l’ordonnance s’applique', 'Dépôt du projet de loi de ratification', 'Examen par les deux chambres : commissions, séances plénières', 'Promulgation et publication de la loi de ratification'],
 };
 const actuHref = a => a.id ? '#actu-' + a.id : '#actualites';
+// actualités lues et à lire : state.lues { identifiant: heure } — heure positive : lue ; négative : remise à lire (la marque la plus récente
+// l'emporte d'un appareil à l'autre, voir auth.js). Ouvrir la page d'une actualité la marque comme lue.
+const actuLue = a => !!a.id && (state.lues[a.id] || 0) > 0;
+const actuItems = () => (window.ACTUS || {}).items || [];
+const actuALire = () => actuItems().filter(a => a.id && !actuLue(a));
+const actuNb = () => actuItems().some(actuLue) ? actuALire().length : 0;   // nombre signalé dans les menus, une fois la première actualité lue
+function actuMark(ids, lue) { const t = Date.now(); [].concat(ids).forEach(id => { state.lues[id] = lue ? t : -t; }); save('lues'); }
+if (!Object.keys(state.lues).length) {   // première fois : les actualités des dernières pages ouvertes sont déjà lues
+  const vus = (store.get('recent', []) || []).map(r => String((r && r.h) || '')).filter(h => h.startsWith('actu-')).map(h => h.slice(5));
+  if (vus.length) { vus.forEach(id => { state.lues[id] = Date.now(); }); store.set('lues', state.lues); }
+}
 function actuCard(a, short) {
-  const R = (window.RUBRIQUES || {})[a.cat] || [a.cat, '📰'];
+  const R = (window.RUBRIQUES || {})[a.cat] || [a.cat, '📰'], lue = actuLue(a);
   const more = a.comprendre && a.comprendre.length;
-  return `<article class="actu" data-cat="${esc(a.cat)}"><span class="wm" aria-hidden="true">${R[1]}</span><div class="actu-m"><span class="tag">${R[1]} ${esc(R[0])}</span><time datetime="${esc(a.d)}">${actuDate(a.d)}</time></div>
-    <h3>${a.id ? `<a href="${actuHref(a)}">${esc(a.titre)}</a>` : esc(a.titre)}</h3>${short ? '' : `<p>${esc(a.texte)}</p>`}
-    ${more ? `<a class="actu-go" href="${actuHref(a)}">🎓 Comprendre cette actualité <span aria-hidden="true">→</span></a>` : ''}
-    ${short ? '' : `<div class="actu-f">${a.src ? `<a class="actu-src" href="${esc(a.src[1])}" target="_blank" rel="noopener noreferrer">Source : ${esc(a.src[0])} <span aria-hidden="true">↗</span></a>` : ''}</div>`}</article>`;
+  const etat = a.id ? `<span class="actu-e">${lue ? '✓ Lue' : 'À lire'}</span>` : '';
+  const btn = a.id && !short ? `<button type="button" class="actu-b" data-lue="${esc(a.id)}">${lue ? 'Remettre à lire' : '✓ Marquer comme lue'}</button>` : '';
+  return `<article class="actu${lue ? ' lue' : ''}" data-cat="${esc(a.cat)}"><span class="wm" aria-hidden="true">${R[1]}</span><div class="actu-m"><span class="tag">${R[1]} ${esc(R[0])}</span><time datetime="${esc(a.d)}">${actuDate(a.d)}</time>${etat}</div>
+    <h3>${a.id ? `<a href="${actuHref(a)}">${esc(a.titre)}</a>` : esc(a.titre)}</h3>${short || lue ? '' : `<p>${esc(a.texte)}</p>`}
+    ${more && !(lue && !short) ? `<a class="actu-go" href="${actuHref(a)}">${lue ? 'Relire cette actualité' : '🎓 Comprendre cette actualité'} <span aria-hidden="true">→</span></a>` : ''}
+    ${short ? '' : `<div class="actu-f">${a.src && !lue ? `<a class="actu-src" href="${esc(a.src[1])}" target="_blank" rel="noopener noreferrer">Source : ${esc(a.src[0])} <span aria-hidden="true">↗</span></a>` : ''}${btn}</div>`}</article>`;
 }
 function actusHome() {
   const A = window.ACTUS; if (!A || !A.items || !A.items.length) return '';
-  return `<div class="sec-h"><span class="orn" aria-hidden="true">${ORN}</span><h2>Actualité juridique</h2><p>Les dernières nouvelles du droit et de la justice en Côte d’Ivoire, expliquées pas à pas et reliées aux leçons.</p></div>
-    <section class="actus-home">${A.items.slice(0, 3).map(a => actuCard(a, true)).join('')}
-    <a class="btn ghost small" href="#actualites">Toute l’actualité juridique</a></section>`;
+  const L = actuALire(), some = A.items.some(actuLue);
+  const show = L.concat(A.items.filter(a => !L.includes(a))).slice(0, 3);   // d'abord celles qui restent à lire
+  return `<div class="sec-h"><span class="orn" aria-hidden="true">${ORN}</span><h2>Actualité juridique</h2><p>${some && !L.length ? 'Vous avez tout lu : les prochaines nouvelles apparaîtront ici.' : 'Les dernières nouvelles du droit et de la justice en Côte d’Ivoire, expliquées pas à pas et reliées aux leçons.'}</p></div>
+    <section class="actus-home">${show.map(a => actuCard(a, true)).join('')}
+    <a class="btn ghost small" href="#actualites">Toute l’actualité juridique${some && L.length ? ` · ${L.length} à lire` : ''}</a></section>`;
 }
+let actuCat = '', actuUndo = null;   // rubrique choisie (gardée au retour d'une actualité) ; derniers changements, pour « Annuler »
 function viewActus() {
   const A = window.ACTUS || { items: [] }, R = window.RUBRIQUES || {};
   const cats = Object.keys(R).filter(k => A.items.some(a => a.cat === k));
+  if (actuCat && !cats.includes(actuCat)) actuCat = '';
   return `${crumbs(['Actualité juridique'])}<div class="page actus-page"><h1>Actualité juridique et judiciaire</h1>
     <p class="lead">Lois, justice, institutions, concours : l’actualité du droit en Côte d’Ivoire, lue avec un regard de juriste. Chaque information est accompagnée d’un commentaire qui explique les notions et les mécanismes qu’elle met en jeu (commissions, majorités, navette, promulgation, juridictions…), des textes en vigueur qui s’appliquent et d’un petit test.</p>
     <p class="meta">Mise à jour : ${A.maj ? actuDate(A.maj) : '—'} · ${A.items.length} information${A.items.length > 1 ? 's' : ''}</p>
-    ${cats.length > 1 ? `<div class="chips actu-chips" role="group" aria-label="Rubriques"><button type="button" class="chip" aria-pressed="true" data-acat="">Tout</button>${cats.map(k => `<button type="button" class="chip" aria-pressed="false" data-acat="${k}">${R[k][1]} ${esc(R[k][0])}</button>`).join('')}</div>` : ''}
-    <div class="actus">${A.items.map(a => actuCard(a, false)).join('')}</div>
+    ${cats.length > 1 ? `<div class="chips actu-chips" role="group" aria-label="Rubriques"><button type="button" class="chip" aria-pressed="${!actuCat}" data-acat="">Tout</button>${cats.map(k => `<button type="button" class="chip" aria-pressed="${actuCat === k}" data-acat="${k}">${R[k][1]} ${esc(R[k][0])}</button>`).join('')}</div>` : ''}
+    <div id="actu-list">${actuLists()}</div>
     <p class="meta actu-note">Une information à signaler (nouvelle loi, décision, concours) ? <a href="#contact">Écrivez-nous</a>.</p></div>`;
 }
+// la liste en deux parties : à lire, puis déjà lues (présentées en plus court)
+function actuLists() {
+  const all = actuItems().filter(a => !actuCat || a.cat === actuCat), L = all.filter(a => !actuLue(a)), V = all.filter(actuLue);
+  return `<p class="actu-msg" role="status">${actuUndo ? `${esc(actuUndo.txt)} <button type="button" class="actu-b" data-lue-undo>Annuler</button>` : ''}</p>
+    <div class="actu-h"><h2>À lire <span class="actu-n">${L.length}</span></h2>${L.length > 1 ? '<button type="button" class="actu-b" data-lue-all>✓ Tout marquer comme lu</button>' : ''}</div>
+    ${L.length ? `<div class="actus">${L.map(a => actuCard(a, false)).join('')}</div>` : `<p class="actu-ok">Vous avez tout lu${actuCat ? ' dans cette rubrique' : ''}. Les prochaines actualités apparaîtront ici.</p>`}
+    ${V.length ? `<div class="actu-h"><h2>Déjà lues <span class="actu-n">${V.length}</span></h2></div><div class="actus lues">${V.map(a => actuCard(a, false)).join('')}</div>` : ''}`;
+}
 function bindActus() {
+  const box = document.getElementById('actu-list'); if (!box) return;
+  const draw = () => { box.innerHTML = actuLists(); };
   document.querySelectorAll('[data-acat]').forEach(b => b.onclick = () => {
-    const c = b.dataset.acat;
+    actuCat = b.dataset.acat; actuUndo = null;
     document.querySelectorAll('[data-acat]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    document.querySelectorAll('.actus .actu').forEach(el => { el.hidden = !!c && el.dataset.cat !== c; });
+    draw();
   });
+  box.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.lue) { const a = actuFind(b.dataset.lue), lue = !actuLue(a); actuMark(a.id, lue); actuUndo = { ids: [a.id], lue, txt: lue ? 'Marquée comme lue.' : 'Remise dans « À lire ».' }; draw(); }
+    else if (b.dataset.lueAll !== undefined) { const ids = actuALire().filter(a => !actuCat || a.cat === actuCat).map(a => a.id); actuMark(ids, true); actuUndo = { ids, lue: true, txt: `${ids.length} actualités marquées comme lues.` }; draw(); window.scrollTo({ top: Math.max(0, box.getBoundingClientRect().top + scrollY - 160) }); }
+    else if (b.dataset.lueUndo !== undefined && actuUndo) { actuMark(actuUndo.ids, !actuUndo.lue); actuUndo = null; draw(); }
+  };
 }
 const actuFind = id => ((window.ACTUS || {}).items || []).find(a => a.id === id);
 function actuSteps(e) {
@@ -1050,9 +1083,19 @@ function viewActu(id) {
       <p class="meta">Vérifiés en vigueur le ${actuDate(a.verif || (window.ACTUS || {}).maj)}, dans leur dernière rédaction (Constitution de 2016 révisée en 2020 et en 2023). La <a href="#bibliotheque-droit">Constitution</a> est dans la bibliothèque.</p></section>` : ''}
     ${T.length ? `<section class="actu-sec"><h2>Testez-vous</h2><div class="atest">${T.map(([q, opts, e], i) => `<div class="atq" data-i="${i}"><p class="atq-q">${md(q)}</p><div class="atq-o">${shuffle(opts.map((o, k) => [o, k])).map(([o, k]) => `<button type="button" class="opt" data-ok="${k === 0 ? 1 : 0}">${md(o)}</button>`).join('')}</div><p class="atq-e" hidden>${md(e)}</p></div>`).join('')}</div></section>` : ''}
     ${a.cours && a.cours.length ? `<section class="actu-sec"><h2>Pour aller plus loin dans le cours</h2><div class="actu-cours">${a.cours.map(([t, h]) => `<a class="btn ghost small" href="${esc(h)}">📘 ${esc(t)}</a>`).join('')}</div></section>` : ''}
-    <p class="actu-back"><a href="#actualites">← Toute l’actualité juridique</a></p></div>`;
+    ${actuNext(a)}
+    <p class="actu-back"><a href="#actualites">← Toute l’actualité juridique</a><button type="button" class="actu-b" id="actu-garder">Garder « à lire »</button></p></div>`;
+}
+// à la fin d'une actualité : la prochaine qui reste à lire
+function actuNext(a) {
+  const I = actuItems(), k = I.indexOf(a), L = I.slice(k + 1).concat(I.slice(0, k)).filter(x => x.id && !actuLue(x));
+  if (!L.length) return '<p class="actu-ok">Vous avez lu toute l’actualité juridique. Les prochaines nouvelles vous attendront dans « À lire ».</p>';
+  return `<a class="actu-suite" href="${actuHref(L[0])}"><small>Prochaine actualité à lire · ${L.length} restante${L.length > 1 ? 's' : ''}</small><b>${esc(L[0].titre)}</b><span aria-hidden="true">→</span></a>`;
 }
 function bindActu() {
+  const id = decodeURIComponent(location.hash).slice(6), garder = document.getElementById('actu-garder');
+  actuUndo = null; if (actuFind(id) && !actuLue({ id })) actuMark(id, true);
+  if (garder) garder.onclick = () => { actuMark(id, false); location.hash = '#actualites'; };
   document.querySelectorAll('.atq').forEach(q => q.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     if (q.classList.contains('done')) return; q.classList.add('done');
     q.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.ok === '1') x.classList.add('right'); });
@@ -1115,7 +1158,7 @@ function viewSpace(sp) {
   const S = typeof spaceStatus === 'function' ? spaceStatus(sp) : null;
   // ressources propres à l'espace : Mouss-haf (Coran), vidéo de révision et actualité (Droit), documents, certificat
   const res = [sp.id === 'coran' && typeof mushafCard === 'function' ? mushafCard() : '', sp.id === 'droit' ? droitRevisions() : '', window.lcShadow ? lcShadow.spaceCard(sp.id) : '',
-    sp.id === 'droit' && window.ACTUS ? `<a class="lib-link" href="#actualites"><span aria-hidden="true">📰</span><span><b>L’actualité juridique</b><small>Les nouvelles du droit en Côte d’Ivoire, expliquées pas à pas</small></span></a>` : '',
+    sp.id === 'droit' && window.ACTUS ? `<a class="lib-link" href="#actualites"><span aria-hidden="true">📰</span><span><b>L’actualité juridique${actuNb() ? ` · ${actuNb()} à lire` : ''}</b><small>Les nouvelles du droit en Côte d’Ivoire, expliquées pas à pas</small></span></a>` : '',
     libLink(sp.id), certPanelSpace(sp)].filter(Boolean).join('');
   return `${crumbs([sp.title])}
     <div class="esp-page c-${sp.color}">
@@ -1652,7 +1695,7 @@ const PAGES = {
     { h: '1. Responsable du traitement' },
     { p: 'Éditions Lisân, représentées par Mouhamadou CISSEMA, Abidjan, Côte d’Ivoire. Contact : la page [Contact](#contact) du site.' },
     { h: '2. Les données que nous traitons' },
-    { ul: ['**Votre progression** (leçons terminées, mini-exercices réussis, temps de lecture de chaque leçon, temps d’étude de chaque jour, questions à revoir, scores, cartes sues, compteurs des objectifs du jour ; les distinctions de « Mes progrès » sont calculées à partir de ces données, rien de plus n’est enregistré), **vos réglages** et la liste de **vos dernières pages** (pour les flèches de retour et le menu « Reprendre où j’étais ») sont enregistrés **sur votre appareil**, dans le stockage du navigateur. Sans connexion, ils ne nous sont pas transmis ; si vous vous connectez, votre progression (y compris la dernière leçon ouverte, pour « Reprendre », et l’historique des objectifs du jour) est aussi enregistrée dans votre compte, au fur et à mesure, pour la retrouver sur tous vos appareils. La déconnexion ne l’efface pas : la copie reste sur l’appareil ; si un autre compte se connecte sur le même appareil, elle est mise de côté et rendue à votre compte à votre prochaine connexion.',
+    { ul: ['**Votre progression** (leçons terminées, mini-exercices réussis, temps de lecture de chaque leçon, temps d’étude de chaque jour, questions à revoir, scores, cartes sues, compteurs des objectifs du jour, actualités juridiques déjà lues ; les distinctions de « Mes progrès » sont calculées à partir de ces données, rien de plus n’est enregistré), **vos réglages** et la liste de **vos dernières pages** (pour les flèches de retour et le menu « Reprendre où j’étais ») sont enregistrés **sur votre appareil**, dans le stockage du navigateur. Sans connexion, ils ne nous sont pas transmis ; si vous vous connectez, votre progression (y compris la dernière leçon ouverte, pour « Reprendre », et l’historique des objectifs du jour) est aussi enregistrée dans votre compte, au fur et à mesure, pour la retrouver sur tous vos appareils. La déconnexion ne l’efface pas : la copie reste sur l’appareil ; si un autre compte se connecte sur le même appareil, elle est mise de côté et rendue à votre compte à votre prochaine connexion.',
       '**Si vous vous connectez avec Google** : le nom, l’adresse e-mail et la photo de votre compte Google.',
       '**Si vous vous inscrivez à un espace** : votre fiche d’inscription (civilité, nom, prénoms, date de naissance, téléphone, pays de résidence, situation actuelle et, si vous choisissez de les indiquer, votre ville, votre établissement, votre filière, votre niveau d’études, votre classe, votre formation, votre profession, votre projet d’études et l’année prévue pour le commencer ou le reprendre, ainsi que la manière dont vous avez connu le site ; pour les moins de 18 ans, le nom et le téléphone d’un parent ou tuteur), vos réponses aux questions de l’espace, vos inscriptions et votre progression.',
       '**Si vous demandez un certificat** : votre demande (civilité, prénom et nom, parcours ou espace, date) est enregistrée pour être vérifiée par l’administration de Lisân Campus, qui contrôle votre progression (leçons, temps d’étude, meilleur score de chaque évaluation) puis signe numériquement le certificat ; la demande est alors effacée. Le certificat signé (civilité, prénom et nom, parcours ou espace, nombre de leçons, durée d’écoute des leçons, scores et mention, date, signature et une empreinte chiffrée de votre compte qui ne permet pas de le retrouver) est inscrit au registre des certificats : **toute personne qui connaît le numéro du certificat** (ou scanne son code QR) peut le consulter, afin de vérifier qu’il est authentique. Aucune autre donnée n’y figure. Si vous supprimez votre compte, vos certificats sont retirés du registre.',
@@ -1991,7 +2034,7 @@ function renderDrawer() {
       <div class="dr-sec">Ressources</div>
       ${item('bibliotheque', '📚', 'Bibliothèque')}
       ${typeof viewMushaf === 'function' ? item('mushaf', '📖', 'Le Mouss-haf en couleurs') : ''}
-      ${item('actualites', '📰', 'Actualité juridique')}
+      ${item('actualites', '📰', 'Actualité juridique' + (actuNb() ? ' · ' + actuNb() + ' à lire' : ''))}
       ${item('glossaire', '🔎', 'Glossaire')}
       ${item('recherche', '🔍', 'Rechercher dans les leçons')}
       <div class="dr-sec">Mon compte</div>

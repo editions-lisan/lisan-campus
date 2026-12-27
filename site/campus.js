@@ -153,7 +153,7 @@ function campusShortcuts() {
     ${it('#bibliotheque', 'lib', 'Bibliothèque', '', '#a3501c')}
     ${it('#recherche', 'search', 'Rechercher', '', '#23468f')}
     ${typeof viewBoard === 'function' ? it('#classement', 'trophy', 'Classement', '', '#b8811f') : ''}
-    ${it('#actualites', 'news', 'Actualité', '', '#8b1d3f')}
+    ${it('#actualites', 'news', 'Actualité', typeof actuNb === 'function' ? actuNb() : '', '#8b1d3f')}
     ${it('#glossaire', 'gloss', 'Glossaire', '', '#1f5f7a')}
     ${it('#verifier', 'shield', 'Certificats', '', '#0e6b4f')}
     ${it('#guide', 'film', 'Mode d’emploi', '', '#5a3fc0')}</nav>`;

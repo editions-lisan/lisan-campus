@@ -2497,3 +2497,23 @@ td .nko, .cardface .term .nko { font-size: 2em; line-height: 1.4; }
 @media (max-width: 560px) { .lib-bd .lib-act { padding-left: 76px; } }
 .bd-dl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; } .bd-dl b { font-size: .9rem; } .bd-dl .chip { text-decoration: none; } .bd-mo { opacity: .75; white-space: nowrap; }
 .bd-dl.rayon { margin: 0 0 12px 76px; } @media (max-width: 560px) { .bd-dl.rayon { margin-left: 0; } }
+
+/* ===== Actualité : à lire et déjà lues */
+.actu-e { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ac) 78%, #000); color: #fff; }
+.actu:not(.lue) .actu-e::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ffd98a; }
+.actu.lue { background: var(--surface); border-top-color: var(--line); box-shadow: none; }
+.actu.lue .actu-e { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.actu.lue h3 { font-weight: 600; color: var(--muted); } .actu.lue .tag { opacity: .75; } .actu.lue .wm { opacity: .05; }
+.actu.lue .actu-go { color: var(--muted); }
+.actus.lues { gap: 10px; } .actus.lues .actu { padding: 12px 16px; } .actus.lues .actu h3 { font-size: 16px; } .actus.lues .actu .wm { font-size: 64px; }
+.actu-f { align-items: center; }
+.actu-b { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.actu-b:hover { border-color: var(--accent); }
+.actu-f .actu-b { margin-left: auto; }
+.actu-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 26px 0 0; } .actu-h h2 { margin: 0; font-size: 21px; display: flex; align-items: center; gap: 10px; }
+.actu-n { font-size: 14px; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }
+.actu-msg { margin: 14px 0 -8px; font-size: 14.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .actu-msg:empty { display: none; }
+.actu-ok { margin: 14px 0; padding: 14px 18px; border-radius: 16px; background: color-mix(in srgb, #0f7a58 10%, var(--surface)); border: 1px solid color-mix(in srgb, #0f7a58 26%, var(--line)); }
+.actu-suite { position: relative; display: grid; gap: 4px; margin-top: 28px; padding: 16px 52px 16px 18px; border-radius: 18px; text-decoration: none; color: #fff; background: linear-gradient(135deg, #1f3f86, #14264f); }
+.actu-suite small { color: #ffd98a; font-weight: 700; font-size: 13.5px; } .actu-suite b { line-height: 1.35; font-size: 17px; } .actu-suite > span { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 24px; }
+.actu-back { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }

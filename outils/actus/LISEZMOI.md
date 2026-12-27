@@ -7,7 +7,7 @@ L'objectif n'est pas de transmettre des nouvelles, mais d'**apprendre à les lir
 Chaque information :
 
 ```js
-{ id: 'loi-finances-2027-commission',   // identifiant unique, en minuscules et tirets (adresse #actu-<id>) ; ne plus le changer une fois publié
+{ id: 'loi-finances-2027-commission',   // identifiant unique, en minuscules et tirets (adresse #actu-<id>) ; ne plus le changer une fois publié : il sert aussi à retenir les actualités déjà lues par chaque élève
   d: 'AAAA-MM-JJ',            // date de l'événement (vote, décision, nomination, publication)
   cat: 'lois',                // lois | justice | institutions | carrieres | jurisprudence (voir window.RUBRIQUES)
   verif: 'AAAA-MM-JJ',        // date à laquelle les textes cités ont été vérifiés en vigueur
