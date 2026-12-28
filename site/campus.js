@@ -109,7 +109,7 @@ function campusTop() {
 function campusResume() {
   const last = typeof lastLesson === 'function' ? lastLesson() : null;
   if (!last) {
-    return `<section class="cresume start"><div class="cr-h"><span class="eyebrow">Par où commencer ?</span><h2>La première leçon de chaque espace est libre</h2></div>
+    return `<section class="cresume start"><div class="cr-h"><span class="eyebrow">Par où commencer ?</span><h2>Commencez tout de suite, sans compte : c’est gratuit</h2></div>
       <div class="cr-list">${SPACES.map(sp => { const s = SUBJECTS.find(x => spaceOf(x) === sp.id); if (!s) return '';
         return `<a class="cr-row c-${sp.color}" href="#l-${s.id}.${s.lessons[0].id}"><span class="cr-ic" aria-hidden="true">${sp.icon}</span><span><b>${esc(sp.title)}</b><small>${esc(s.lessons[0].title)}</small></span>${ci('arrow', 'cr-go')}</a>`; }).join('')}</div></section>`;
   }
@@ -179,7 +179,7 @@ function lessonNode(s, i) {
   const l = s.lessons[i], key = s.id + '/' + l.id;
   if (state.done[key]) return { st: 'done', ic: 'check', why: state.minis[key] ? 'Terminée · exercice réussi' : 'Terminée' };
   const a = access(s, i);
-  if (a === 'ok') return { st: i === firstUndone(s) ? 'cur' : 'open', ic: i === firstUndone(s) ? 'play' : 'star', why: state.time[key] ? 'Commencée' : i === 0 && AUTH() && !AUTH().user() ? 'Accès libre' : 'À étudier' };
+  if (a === 'ok') return { st: i === firstUndone(s) ? 'cur' : 'open', ic: i === firstUndone(s) ? 'play' : 'star', why: state.time[key] ? 'Commencée' : i === 0 && AUTH() && !AUTH().user() ? 'Sans compte' : 'À étudier' };
   return { st: 'lock', ic: a === 'login' || a === 'enroll' ? 'key' : 'lock', why: (WHY[a] || WHY.order)(s) };
 }
 function evalNode(s) {
@@ -275,7 +275,7 @@ function viewApprendre() {
     <ol class="org" aria-label="Comment le Campus est rangé"><li><span aria-hidden="true">🧭</span><b>Espace</b><small>une matière, une langue</small></li><li><span aria-hidden="true">📚</span><b>Parcours</b><small>les étapes de l’espace</small></li><li><span aria-hidden="true">📖</span><b>Leçons</b><small>une à une, dans l’ordre</small></li><li><span aria-hidden="true">🎓</span><b>Évaluation</b><small>puis le certificat</small></li></ol>
     ${persoCard ? `<div class="esp-list perso-ap">${persoCard}</div>` : ''}
     ${started.length ? `<h2 class="esp-h">Mes espaces</h2><div class="esp-list">${started.map(row).join('')}</div>` : ''}
-    ${others.length ? `<h2 class="esp-h">${started.length ? 'Les autres espaces' : 'Les sept espaces'}</h2><p class="meta">La première leçon de chaque espace est en accès libre.</p><div class="esp-list">${others.map(row).join('')}</div>` : ''}
+    ${others.length ? `<h2 class="esp-h">${started.length ? 'Les autres espaces' : 'Les sept espaces'}</h2><p class="meta">Ici, apprendre est gratuit. La première leçon de chaque espace s’ouvre sans compte.</p><div class="esp-list">${others.map(row).join('')}</div>` : ''}
   </div>`;
 }
 // les parcours d'un espace, chacun replié (titre, progression, état) ; celui en cours est ouvert, avec ses étapes en étoiles

@@ -916,7 +916,7 @@ function viewHome() {
   // quatre portes d'aide, chacune dans sa couleur, avec son symbole en filigrane
   const hh = (href, cls, ic, t, sub) => `<a class="hh ${cls}" href="${href}"><span class="hh-ic" aria-hidden="true">${ic}</span><b>${t}</b><small>${sub}</small><span class="wm" aria-hidden="true">${ic}</span></a>`;
   const help = `<section class="home-help" aria-label="Aide et ressources">${hh('#apprendre', 'h-esp', '🧭', 'Tous les espaces', 'Arabe, anglais, N’ko, Coran, islam, droit, IA')}${hh('#guide', 'h-vid', '🎬', 'Mode d’emploi en vidéo', `${GUIDE_DUR} pour tout comprendre`)}${hh('#bibliotheque', 'h-lib', '📚', 'Bibliothèque', 'Livres, cours, textes officiels')}${hh('#apropos', 'h-dec', '✨', 'Découvrir Lisân Campus', 'Les espaces, les outils, les certificats')}</section>`;
-  const spaces = `<div class="sec-h" id="espaces"><span class="orn" aria-hidden="true">${ORN}</span><h2>Les sept espaces</h2><p>Choisissez votre espace : la première leçon de chaque espace est en accès libre.</p></div>
+  const spaces = `<div class="sec-h" id="espaces"><span class="orn" aria-hidden="true">${ORN}</span><h2>Les sept espaces</h2><p>Choisissez votre espace et commencez : ici, apprendre est gratuit. La première leçon s’ouvre même sans compte.</p></div>
     <section class="spaces">${SPACES.map(sp => { const p = spaceProgress(sp);
       const ins = A && A.user() ? (A.enrolled(sp.id) ? '<span class="tag ok">Inscrit</span>' : '<span class="tag">Non inscrit</span>') : '';
       return `<a class="spacecard c-${sp.color}" href="#espace-${sp.id}"><span class="sp-icon" aria-hidden="true">${sp.icon}</span>
@@ -925,7 +925,7 @@ function viewHome() {
         <span class="go">Entrer <span aria-hidden="true">→</span></span></a>`; }).join('')}
     </section>`;
   const steps = `<div class="sec-h"><span class="orn" aria-hidden="true">${ORN}</span><h2>Comment ça marche ?</h2></div>
-    <section class="steps">${step('🧭', 'Choisissez un espace', 'L’arabe, le Coran, le droit ou l’intelligence artificielle : commencez par la première leçon, en accès libre, puis suivez les étapes dans l’ordre.')}
+    <section class="steps">${step('🧭', 'Choisissez un espace', 'L’arabe, le Coran, le droit ou l’intelligence artificielle : commencez par la première leçon, sans compte, puis suivez les étapes dans l’ordre. C’est gratuit.')}
       ${step('🎧', 'Apprenez et écoutez', 'Des leçons courtes, lues à voix haute, sur téléphone ou sur ordinateur, même sans connexion.')}
       ${step('✅', 'Vérifiez vos acquis', 'Un mini-exercice corrigé après chaque leçon ; vos erreurs reviennent dans « Mes révisions » jusqu’à ce qu’elles soient acquises.')}
       ${step('🎓', 'Recevez votre certificat', 'Toutes les leçons terminées et l’évaluation finale réussie à 80 % : votre certificat, vérifiable en ligne.')}</section>`;
@@ -950,7 +950,7 @@ function inAppNotice(el) {
 }
 // ---------- mode d'emploi en vidéo (format téléphone, outils/video/guide) : accueil et page #guide ; lecture seulement au toucher
 const GUIDE_DUR = '2 min 13';                            // durée de media/guide-720.mp4 (à changer quand la vidéo est refaite)
-const GUIDE_STEPS = ['Ouvrez lisan-campus.pages.dev sur téléphone ou sur ordinateur (sur téléphone, ajoutez-le à l’écran d’accueil)', 'Choisissez votre espace', 'Essayez la première leçon, en accès libre',
+const GUIDE_STEPS = ['Ouvrez lisan-campus.pages.dev sur téléphone ou sur ordinateur (sur téléphone, ajoutez-le à l’écran d’accueil)', 'Choisissez votre espace', 'Essayez la première leçon, sans compte',
   'Connectez-vous avec votre compte Google', 'Remplissez votre fiche d’inscription', 'Recevez votre numéro d’inscription', 'Lisez ou écoutez chaque leçon',
   'Validez la leçon avec le mini-exercice', 'Révisez avec les cartes', 'Passez l’évaluation, donnez votre avis et demandez votre certificat, signé après vérification', 'Suivez l’actualité juridique, expliquée pas à pas', 'Suivez votre campus : objectifs du jour, série, XP, progrès et distinctions ; comparez-vous chaque semaine et programmez un rappel', 'Naviguez avec la barre du bas (Accueil, Apprendre : les espaces, leurs parcours et leurs leçons, Réviser, Bibliothèque, Progrès), le fil « Vous êtes ici » et les flèches ← → de l’en-tête ; tout le reste est dans le menu, rangé par groupes, avec vos dernières pages'];
 const NB_FR = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze'];
@@ -1148,7 +1148,7 @@ function viewSpace(sp) {
       <span class="meta">${q.d} / ${q.n} leçons${best !== undefined ? ` · évaluation ${best} %` : ''}</span></a>`; };
   let reg = '';
   if (A) {
-    if (!A.user()) reg = `<div class="notice">La première leçon de l’espace est en accès libre. Pour la suite, <button type="button" class="linkbtn" data-auth="signin">connectez-vous avec Google</button> puis inscrivez-vous à cet espace.</div>`;
+    if (!A.user()) reg = `<div class="notice">Cet espace est gratuit. La première leçon s’ouvre sans compte ; pour la suite, <button type="button" class="linkbtn" data-auth="signin">connectez-vous avec Google</button> puis inscrivez-vous à cet espace.</div>`;
     else if (!A.enrolled(sp.id)) reg = `<div class="notice reg-n"><span>Vous n’êtes pas encore inscrit à cet espace. L’inscription est gratuite et ouvre toutes les leçons.</span> <a class="btn small" href="#inscription-${sp.id}">M’inscrire à « ${esc(sp.title)} »</a></div>`;
     else reg = `<div class="notice ok">Vous êtes inscrit à cet espace (n° <b>${esc(A.enrollment(sp.id).num)}</b>) : les leçons s’ouvrent au fil de votre progression. <a href="#inscription-${sp.id}">Ma fiche d’inscription</a></div>`;
   }
@@ -1331,7 +1331,7 @@ function viewGate(s, why, i) {
       <p>Prochaine étape : <b>leçon ${f + 1} · ${esc(fl.title)}</b></p>
       <div class="actions"><a class="btn" href="#l-${s.id}.${fl.id}">Reprendre à la leçon ${f + 1}</a><a class="btn ghost" href="#m-${s.id}">Voir le parcours</a></div>`; })()
     : why === 'login' ? `<h1>Connectez-vous pour continuer</h1>
-      <p class="lead">La première leçon de chaque espace est en accès libre. Pour la suite, connectez-vous avec votre compte Google, puis inscrivez-vous à l’espace « ${esc(sp.title)} ». C’est gratuit.</p>
+      <p class="lead">Ici, apprendre est gratuit. La première leçon s’ouvre sans compte ; pour la suite, connectez-vous avec votre compte Google, puis inscrivez-vous à l’espace « ${esc(sp.title)} ».</p>
       <div class="actions"><button type="button" class="btn" data-auth="signin">Se connecter avec Google</button></div>
       <p class="meta">En vous connectant, vous acceptez les <a href="#conditions">conditions d’utilisation</a> et la <a href="#confidentialite">politique de confidentialité</a>.</p>`
     : `<h1>Inscription à l’espace « ${esc(sp.title)} »</h1>
@@ -1729,7 +1729,7 @@ const PAGES = {
     { h: '1. Objet' },
     { p: 'Lisân Campus est un site d’apprentissage gratuit édité par les Éditions Lisân. En l’utilisant, vous acceptez les présentes conditions.' },
     { h: '2. Accès' },
-    { p: 'La page d’accueil, la présentation des espaces et la première leçon de chaque espace sont en accès libre. Les leçons et les parcours se suivent dans l’ordre : chaque leçon s’ouvre quand la précédente est terminée, chaque parcours quand le précédent est réussi. Dans l’espace « Droit · Licence 1 », dont les matières sont enseignées en parallèle à l’université, toutes les matières sont ouvertes dès l’inscription ; à l’intérieur de chacune, les leçons se suivent dans l’ordre. L’accès au reste des contenus demande une connexion avec un compte Google et une inscription gratuite à chaque espace, avec une fiche d’inscription dont vous certifiez l’exactitude. Le site peut être interrompu pour maintenance ou évoluer sans préavis.' },
+    { p: 'La page d’accueil, la présentation des espaces et la première leçon de chaque espace s’ouvrent sans compte. Les leçons et les parcours se suivent dans l’ordre : chaque leçon s’ouvre quand la précédente est terminée, chaque parcours quand le précédent est réussi. Dans l’espace « Droit · Licence 1 », dont les matières sont enseignées en parallèle à l’université, toutes les matières sont ouvertes dès l’inscription ; à l’intérieur de chacune, les leçons se suivent dans l’ordre. L’accès au reste des contenus demande une connexion avec un compte Google et une inscription gratuite à chaque espace, avec une fiche d’inscription dont vous certifiez l’exactitude. Le site peut être interrompu pour maintenance ou évoluer sans préavis.' },
     { h: '3. Les contenus' },
     { p: 'Les contenus sont proposés à des fins d’apprentissage. Les leçons de droit ne constituent pas des consultations juridiques ; pour une situation personnelle, adressez-vous à un professionnel. La lecture du Coran s’apprend auprès d’un maître ; le Campus sert à réviser.' },
     { h: '4. Les certificats' },
