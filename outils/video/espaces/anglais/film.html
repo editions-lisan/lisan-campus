@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Parler anglais</title><style>
+@font-face{font-family:Li;src:url(npmf/fontsource-lilita-one/files/lilita-one-latin-400-normal.woff2)}
+@font-face{font-family:Li;src:url(npmf/fontsource-lilita-one/files/lilita-one-latin-ext-400-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Co;font-weight:700;src:url(npmf/fontsource-comic-neue/files/comic-neue-latin-700-normal.woff2)}
+@font-face{font-family:Ba;font-weight:700;src:url(npmf/fontsource-baloo-2/files/baloo-2-latin-700-normal.woff2)}
+@font-face{font-family:Ba;font-weight:700;src:url(npmf/fontsource-baloo-2/files/baloo-2-latin-ext-700-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#000;position:relative;color:#10202c;-webkit-font-smoothing:antialiased}
+.a{position:absolute}.bu{position:absolute}.bu svg{position:absolute;left:0;top:0;overflow:visible}.bt{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.en{font:700 70px/80px Co;letter-spacing:-.01em}.fr{font:700 40px/50px Ba;color:#1f5f7a;margin-top:12px}
+.en span{display:inline-block;white-space:pre}
+.ca{position:absolute;font:400 66px/80px Li;background:#ffd23e;color:#10202c;border:6px solid #10202c;padding:20px 38px 24px;box-shadow:10px 12px 0 rgba(10,18,26,.42);text-align:center;white-space:pre}
+.ca b{font-weight:400;color:#c4201c}
+#page{position:absolute;left:0;top:0;width:1080px;height:1920px;background:#fffdf6;transform-origin:0 0}#page img{position:absolute;border:7px solid #10202c}
+.no{font:400 210px/200px Li;color:#c4201c;-webkit-text-stroke:0}.nl{font:400 74px/84px Li}
+</style><script src="cues.js"></script></head><body><img id="bg" class="a" style="left:0;top:0;width:1080px;height:1920px"><div id="dim" class="a" style="inset:0;background:#0b2434;opacity:0"></div><canvas id="ink" class="a" width="1080" height="1920" style="left:0;top:0"></canvas>
+<div id="bd" class="a" style="inset:0;overflow:hidden;display:none"></div><div id="T"></div><div id="fin"></div><div id="fl" class="a" style="inset:0;background:#fff;opacity:0"></div><div id="fo" class="a" style="inset:0;background:#000;opacity:0"></div><script>
+const C=CUES;window.T=C.T;const $=i=>document.getElementById(i),cl=x=>Math.min(1,Math.max(0,x)),eo=x=>1-Math.pow(1-cl(x),3),ei=x=>{x=cl(x);return x*x*(3-2*x)},pop=x=>{x=cl(x);return x>=1?1:1+Math.pow(2,-9*x)*Math.sin((x*9-.75)*2.0944)*-1*(x>0?1:0)-(x<=0?1:0)};
+const mk=(p,c,h,s)=>{const e=document.createElement('div');e.className=c;e.innerHTML=h||'';e.style.cssText+=s||'';p.appendChild(e);return e;};
+let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+// contour de bulle encré à la main : superellipse + queue, trois tracés légèrement différents (le trait « vit »)
+function outline(w,h,tail,k,EX,BF,TW){sd=101+k*977;const P=[],n=260,cx=w/2,cy=h/2,ex=EX||2.9,ph=rn()*6,ph2=rn()*6;
+ for(let i=0;i<n;i++){const a=i/n*2*Math.PI,c=Math.cos(a),s=Math.sin(a);const r=1+.006*Math.sin(3*a+ph)+.005*Math.sin(5*a+ph2);P.push([cx+Math.sign(c)*Math.pow(Math.abs(c),2/ex)*cx*r,cy+Math.sign(s)*Math.pow(Math.abs(s),2/ex)*cy*r]);}
+ const F=p=>p.map(v=>v.toFixed(1)).join(' ');if(!tail)return 'M'+P.map(F).join('L')+'Z';
+ const bx=cx+(tail[0]-cx)*(BF||.6),tw=TW||58;let bi=0,bd=9e9;P.forEach((p,i)=>{const d=Math.hypot(bx-p[0],(tail[1]-p[1])*.35);if(d<bd){bd=d;bi=i;}});
+ let l=1,m=1;while(l<n/3&&Math.hypot(P[(bi-l+n)%n][0]-P[bi][0],P[(bi-l+n)%n][1]-P[bi][1])<tw)l++;while(m<n/3&&Math.hypot(P[(bi+m)%n][0]-P[bi][0],P[(bi+m)%n][1]-P[bi][1])<tw)m++;
+ const Q=[];for(let i=m;i<=n-l;i++)Q.push(P[(bi+i)%n]);const A=Q[Q.length-1],Z=Q[0],t=[tail[0]+rn()*4,tail[1]+rn()*4],M=P[bi];const c1=[A[0]*.55+t[0]*.2+M[0]*.25,A[1]*.45+t[1]*.55],c2=[Z[0]*.55+t[0]*.2+M[0]*.25,Z[1]*.45+t[1]*.55];
+ return 'M'+Q.map(F).join('L')+`Q${F(c1)} ${F(t)}Q${F(c2)} ${F(Z)}Z`;}
+function bubble(o){const e=mk(o.p||$('T'),'bu','',`left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px`);const t=o.tail,ds=[0,1,2].map(k=>outline(o.w,o.h,t,k,o.ex,o.bf,o.tw));
+ e.innerHTML=`<svg width="${o.w}" height="${o.h}"><path class="s" transform="translate(11 14)" fill="rgba(8,18,28,.38)"/><path class="f" fill="${o.fill||'#fff'}" stroke="#10202c" stroke-width="${o.sw||8}" stroke-linejoin="round"/></svg><div class="bt" style="left:${o.pad||40}px;right:${o.pad||40}px;top:${o.pt||20}px;bottom:${o.pb||20}px">${o.html||''}</div>`;
+ e.style.transformOrigin=t?`${t[0]}px ${t[1]}px`:'50% 50%';e.ds=ds;e.sh=e.querySelector('.s');e.pf=e.querySelector('.f');e.o=o;e.wd=[];
+ if(o.en){const b=e.querySelector('.bt');const d=mk(b,'en','',o.fs?`font-size:${o.fs}px;line-height:${Math.round(o.fs*1.14)}px`:'');o.en.split('|').forEach((ln,q)=>{if(q)d.appendChild(document.createElement('br'));ln.split(' ').forEach((w,i,A)=>{const s=document.createElement('span');s.textContent=w+(i<A.length-1?' ':'');d.appendChild(s);e.wd.push(s);});});if(o.fr)e.frl=mk(b,'fr',o.fr);}
+ return e;}
+function drawB(e,t,a,b,W){const o=e.o,on=t>=a-.02&&t<b;e.style.display=on?'block':'none';if(!on)return;const k=Math.floor(t*7)%3;e.sh.setAttribute('d',e.ds[k]);e.pf.setAttribute('d',e.ds[k]);const s=pop((t-a)/.62),q=ei((t-b+.2)/.2);const br=1+.006*Math.sin(t*2.4);e.style.transform=`scale(${Math.max(.001,s*br*(1-.25*q))}) rotate(${(1-cl((t-a)/.4))*-5+(o.rot||0)}deg)`;e.style.opacity=1-q;
+ if(W)e.wd.forEach((w,i)=>{const z=eo((t-(W[i]??a)+.05)/.16);w.style.opacity=z;w.style.transform=`translateY(${(1-z)*16}px) scale(${1+.12*(z>0&&z<1?1:0)})`;});if(e.frl)e.frl.style.opacity=ei((t-a-.45)/.35);}
+const W=C.W;
+// ----- bulles
+const B={
+ q1:bubble({x:60,y:130,w:860,h:370,tail:[190,520,3],en:'Excuse me!|I’m looking for|the post office.',fr:'Je cherche la poste.',fs:72}),
+ pense:bubble({x:150,y:80,w:780,h:310,tail:[470,410,3],en:'It’s … straight on …|turn … euh …',fs:66}),
+ vide:bubble({x:150,y:80,w:780,h:310,tail:[470,410,3],html:'<div class="en" style="font-size:150px;line-height:90px;letter-spacing:.12em;padding-bottom:50px">…</div>'}),
+ never:bubble({x:36,y:1270,w:640,h:230,tail:[-60,300,2],en:'Uh… never mind.|Thank you.',fs:58,rot:-2}),
+ app:bubble({x:60,y:46,w:930,h:930,tail:[372,1225,2],ex:7,bf:1.75,tw:62,fill:'#fffef8',sw:9,pad:60,html:'<div id="ap" style="position:relative;width:760px;height:777px"></div>'}),
+ marche:bubble({x:60,y:290,w:820,h:320,tail:[740,390,3],en:'How much is it|all together?',fr:'Ça fait combien en tout ?',fs:74}),
+ resto:bubble({x:60,y:620,w:850,h:350,tail:[880,540,3],en:'Excuse me! Could we|have the bill, please?',fr:'On peut avoir l’addition, s’il vous plaît ?',fs:66}),
+ travail:bubble({x:150,y:250,w:780,h:280,tail:[420,360,3],en:'Nice to meet you!',fr:'Enchantée !',fs:74}),
+ yao:bubble({x:120,y:1130,w:820,h:330,tail:[500,-335,3],en:'Welcome to Abidjan,|my daughter!',fr:'Bienvenue à Abidjan, ma fille !',fs:68}),
+ q2:bubble({x:50,y:130,w:820,h:350,tail:[190,540,3],en:'Excuse me!|I’m looking for|the post office.',fs:66}),
+ rep2:bubble({x:60,y:90,w:960,h:560,tail:[650,690,3],sw:11,ex:3.8,tw:80,en:'Of course!|Go straight on,|and turn left|at the traffic lights.',fs:92,fill:'#fff'}),
+ rep3:bubble({x:60,y:90,w:960,h:560,tail:[510,850,3],sw:11,ex:3.8,tw:80,en:'Of course!|Go straight on,|and turn left|at the traffic lights.',fs:92,fill:'#fff'}),
+ merci:bubble({x:20,y:790,w:560,h:210,tail:[180,320,3],en:'Oh, thank you|so much!',fs:62,rot:-2}),
+};
+// écrans réels de la leçon « Asking the way »
+const ap=$('ap'),AP=[['r0',C.ecoutez-.1],['r1',C.repetez-.05],['l1',W.rep1[0]+.3],['l2',W.rep1[2]+.35],['l3',W.rep1[5]+.35],['l4',W.rep1[7]+.4],['r2',C.tel+.35]].map(([n,t])=>{const i=document.createElement('img');i.src='cap/'+n+'.png';i.style.cssText='position:absolute;left:0;top:0;width:760px;border-radius:20px';ap.appendChild(i);return[i,t];});
+// cartouches du récit
+const CT=[
+ [C.compris,C.connais-.08,'Vous avez <b>compris</b>\nla question.',-1.2],[C.connais,C.reste-.08,'Vous connaissez\nmême <b>la réponse</b>.',1],[C.reste,C.never-.15,'Mais elle reste… <b>coincée</b>.',-1],
+ [C.ecole,C.jour-.08,'Des années d’anglais\nà l’école…',1],[C.jour,C.rien-.12,'Et le jour où\nil faut <b>parler</b>…',-1.2],[C.rien,C.autre-.35,'… <b>plus rien</b>.',1],
+ [C.autre,C.apprendre-.08,'Alors on va faire <b>autrement</b>.',-1,1560],[C.apprendre,C.ecoutez-.4,'On va apprendre…\n<b>en parlant</b> !',1,1500],
+ [C.ecoutez,C.repetez-.15,'Vous <b>écoutez</b>.',-1,1610],[C.repetez,C.tel-.15,'Vous <b>répétez</b>.',1,1610],[C.tel,C.reussi-.08,'Et votre téléphone vous montre,\n<b>mot par mot</b>…',-1,1590],[C.reussi,C.marcheN-.25,'… ce que vous avez\n<b>réussi à dire</b>.',1,1590],
+ [C.marcheN,C.restoN-.15,'Au <b>marché</b>',-2,90],[C.restoN,C.travailN-.15,'Au <b>restaurant</b>',1.6,90],[C.travailN,C.hist-.25,'Au <b>travail</b>',-1.6,90],
+ [C.hist,C.hist2-.06,'Et quand le niveau\nest terminé…',-1],[C.hist2,C.yao-.12,'… une <b>histoire</b>\nvous attend.',1],[C.roman,C.bande-.1,'Un <b>mini-roman</b>.\nÀ lire, à écouter.',1],[C.bande,C.trois-.35,'Et le premier devient déjà…\nune <b>bande dessinée</b> !',-1],
+ [C.matin,C.q2-.05,'Puis, un matin,\n<b>la même question</b>.',-1],[C.pleine,C.fin-.15,'Cette fois,\nla bulle est <b>pleine</b> !',1],
+].map(([a,b,h,r,y])=>[mk($('T'),'ca',h,`left:50%;top:${y||1590}px`),a,b,r]);
+// la page de BD : la case du chauffeur puis ses voisines (vraies cases de l'épisode 1)
+const BD=$('bd'),pg=mk(BD,'','');pg.id='page';const CW=500,GX=25,GY=26,PN=[['r1c1-09',0,0,750],['r1c1-10',1,0,750],['r1c1-11',0,1,667],['r1c1-12',1,1,667],['r1c1-14',0,2,750],['r1c2-01',1,2,750]];const RY=[30,30+750+GY,30+750+667+2*GY];
+PN.forEach(([n,c,r,h])=>{const i=document.createElement('img');i.src='/home/claude/lisan-campus/site/img/bd/'+n+'.webp';i.style.cssText=`left:${GX+c*(CW+30)}px;top:${RY[r]}px;width:${CW}px;height:${h}px`;pg.appendChild(i);});
+const PX=GX,PY=RY[1],PH=667;const ph=document.createElement('img');ph.src='img/taxi_photo.jpg';ph.style.cssText=`left:${PX}px;top:${PY}px;width:${CW}px;height:${PH}px`;pg.appendChild(ph);
+const nib=mk(pg,'a','','width:10px;height:760px;background:#10202c;border-radius:6px;box-shadow:0 0 18px rgba(255,255,255,.9)');
+const NB=[['3','niveaux',C.trois,60,150,430,400,[330,470,3]],['32','leçons',C.lecons,560,520,470,420,[90,500,3]],['3','mini-romans',C.romans,90,950,600,430,[430,510,3]]].map(([n,l,t,x,y,w,h,tl])=>[bubble({x,y,w,h,tail:tl,html:`<div class="no">${n}</div><div class="nl">${l}</div>`}),t]);
+// fin : une bulle au-dessus de la ville
+const F=$('fin'),FB=bubble({p:F,x:50,y:60,w:980,h:1230,tail:[640,1385,3],sw:11,ex:5.5,tw:85,pad:50,html:`<img src="icon-512.png" width="118" height="118" style="border-radius:28px"><div style="font:400 116px/120px Li;margin-top:20px;color:#1f5f7a">Parler anglais</div><div style="font:400 58px/70px Li;margin-top:10px">À vous de <span style="color:#c4201c">parler</span> !</div><div id="lib" style="font:700 43px/54px Ba;margin-top:18px;background:#ffd23e;border:5px solid #10202c;padding:6px 30px 4px;transform:rotate(-1deg)">Première leçon en accès libre</div><img src="qr_en.png" width="300" height="300" style="margin-top:30px"><div style="font:700 34px/44px Ba;color:#476070">Scannez pour entrer dans l’espace</div><div style="font:700 47px/58px Ba;margin-top:22px">lisan-campus.pages.dev/#espace-anglais</div><div style="font:700 36px/50px Ba;color:#476070;margin-top:12px">Toute l’application : lisan-campus.pages.dev</div><div style="font:700 28px/40px Ba;color:#476070;margin-top:16px;letter-spacing:.14em">ÉDITIONS LISÂN</div>`});
+const cx=$('ink').getContext('2d');const NF=Math.round(C.T*30);let last='';
+const mR=new Image();mR.src='img/m_reponse.png';
+function drop(x,y,s,a){cx.save();cx.translate(x,y);cx.rotate(.35);cx.scale(s,s);cx.beginPath();cx.moveTo(0,-34);cx.bezierCurveTo(16,-8,22,4,22,16);cx.arc(0,16,22,0,Math.PI);cx.bezierCurveTo(-22,4,-16,-8,0,-34);cx.fillStyle=`rgba(190,232,255,${a})`;cx.fill();cx.lineWidth=5;cx.strokeStyle=`rgba(16,32,44,${a})`;cx.stroke();cx.beginPath();cx.arc(-7,18,6,0,7);cx.fillStyle=`rgba(255,255,255,${a})`;cx.fill();cx.restore();}
+async function render(t){
+ const n=String(Math.min(NF-1,Math.round(t*30))).padStart(5,'0');if(n!==last){$('bg').src='frames/'+n+'.jpg';await $('bg').decode().catch(()=>{});last=n;}
+ cx.clearRect(0,0,1080,1920);const k=Math.floor(t*7)%3;
+ drawB(B.q1,t,C.q1-.12,C.compris-.05,W.q1);
+ drawB(B.pense,t,C.connais+.1,C.reste+.55,null);if(t>C.connais&&t<C.reste+.6){const z=cl((t-C.reste)/.55);B.pense.wd.forEach((w,i)=>{const q=eo((t-C.connais-.2-i*.14)/.2);const f=Math.pow(cl(z*1.5-i*.06),2);w.style.opacity=q*(1-f);w.style.transform=`translateY(${f*260}px) rotate(${f*(i%2?35:-30)}deg)`;});}
+ // la bulle vide : elle attend, puis se dégonfle
+ {const e=B.vide,a=C.reste+.5,b=C.autre-.45;const on=t>=a&&t<b;e.style.display=on?'block':'none';if(on){e.sh.setAttribute('d',e.ds[k]);e.pf.setAttribute('d',e.ds[k]);const z=ei((t-C.rien+.1)/1.1);const tr=(1-z)*Math.sin(t*22)*1.2;e.style.transform=`translate(${tr}px,${z*70}px) scale(${1-z*.62},${1-z*.8}) rotate(${z*-9}deg)`;e.style.opacity=1-ei((t-b+.25)/.25);}}
+ drawB(B.never,t,C.never-.08,C.ecole-.1,W.never);
+ // sueur et silence, à l'encre
+ if(t>C.reste+.4&&t<C.autre-.4){const a=ei((t-C.reste-.4)/.3)*(1-ei((t-C.autre+.7)/.3));for(let i=0;i<3;i++){const p=((t*.55+i*.37)%1);drop([350,322,905][i]-(i<2?p*26:-p*26),[620,790,610][i]+p*46,[1.25,.9,1][i],a*Math.sin(Math.PI*p));}}
+ {const a=ei((t-C.rien+.15)/.35)*(1-ei((t-C.autre+.55)/.3));$('dim').style.opacity=a*.42;if(a>.01){sd=31+k*7;for(let i=0;i<54;i++){const x=i*20.4+rn()*14,l=420+rn()*640;const g=cx.createLinearGradient(0,0,0,l);g.addColorStop(0,`rgba(8,20,34,${.85*a})`);g.addColorStop(1,'rgba(8,20,34,0)');cx.strokeStyle=g;cx.lineWidth=2+rn()*4;cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,l);cx.stroke();}}}
+ drawB(B.app,t,C.ecoutez-.35,C.marcheN-.12,null);{let k=0;AP.forEach(([i,a],j)=>{if(t>=a||!j)k=j;});AP.forEach(([i],j)=>{i.style.visibility=j===k?'visible':'hidden';});}
+ drawB(B.marche,t,C.marche-.12,C.restoN-.12,W.marche);drawB(B.resto,t,C.resto-.12,C.travailN-.12,W.resto);drawB(B.travail,t,C.travail-.12,C.hist-.12,W.travail);
+ // page de BD
+ const L0=t>=C.hist-.15&&t<C.matin-.12;BD.style.display=L0?'block':'none';if(L0){
+  const d=ei((t-C.dessin)/1.35);ph.style.clipPath=`inset(0 0 0 ${d*100}%)`;nib.style.display=d>0&&d<1?'block':'none';nib.style.left=PX+7+d*(CW-14)-5+'px';nib.style.top=PY-40+'px';
+  const u=ei((t-C.bande+.15)/1.5),z0=1920/PH*(1.045+.05*cl((t-C.hist)/(C.bande-C.hist))),z1=1.0;const z=Math.exp(Math.log(z0)*(1-u)+Math.log(z1)*u);const fx=PX+CW*.5,fy=PY+PH*.5;const u2=(z-z1)/(z0-z1);const sx=540*u2+fx*(1-u2),sy=960*u2+fy*(1-u2);pg.style.transform=`translate(${sx-fx*z}px,${sy-fy*z}px) scale(${z})`;pg.style.filter=t>C.trois-.3?`brightness(${1-.42*ei((t-C.trois+.3)/.4)}) blur(${4*ei((t-C.trois+.3)/.4)}px)`:'none';}
+ drawB(B.yao,t,C.yao-.12,C.bande-.2,W.yao);
+ NB.forEach(([e,a])=>drawB(e,t,a-.1,C.matin-.12,null));
+ // la même question… et la bulle pleine
+ drawB(B.q2,t,C.q2-.12,C.rep2-.3,W.q2);
+ if(t>C.rep2-.2&&t<C.merci-.25&&mR.complete&&mR.naturalWidth){const a=ei((t-C.rep2+.2)/.3)*.9;sd=57+k*13;cx.save();cx.translate(718,900);for(let i=0;i<70;i++){const g=(i+rn()*.6)/70*2*Math.PI,r0=430+rn()*170,w=.006+rn()*.016;cx.beginPath();cx.moveTo(Math.cos(g)*r0,Math.sin(g)*r0);cx.lineTo(Math.cos(g-w)*1700,Math.sin(g-w)*1700);cx.lineTo(Math.cos(g+w)*1700,Math.sin(g+w)*1700);cx.fillStyle=i%3?`rgba(255,255,255,${.8*a})`:`rgba(255,210,62,${.95*a})`;cx.fill();}cx.restore();cx.globalCompositeOperation='destination-out';const z=C.zm(t);cx.drawImage(mR,540-540*z,960-960*z,1080*z,1920*z);cx.globalCompositeOperation='source-over';}
+ drawB(B.rep2,t,C.rep2-.12,C.merci-.25,W.rep2);drawB(B.rep3,t<C.merci-.25?-1:Math.max(t,C.merci+.6),C.merci-.25,C.fin-.02,null);if(t>C.merci-.3){const f=ei((t-C.pleine+.05)/.35);B.rep3.pf.setAttribute('fill',f>0?`rgb(255,${Math.round(255-45*f)},${Math.round(255-193*f)})`:'#fff');}
+ drawB(B.merci,t,C.merci-.1,C.pleine-.1,W.merci);
+ CT.forEach(([e,a,b,r])=>{const on=t>=a-.12&&t<b;e.style.display=on?'block':'none';if(!on)return;const q=eo((t-a+.12)/.28),o=ei((t-b+.14)/.14);e.style.transform=`translateX(-50%) translateY(${(1-q)*60}px) rotate(${r}deg)`;e.style.opacity=q*(1-o);});
+ const g=t-C.fin;F.style.display=g>-.02?'block':'none';if(g>-.02){drawB(FB,t,C.fin+.12,C.T+1,null);{const q=eo((t-C.fin-.12)/.5);FB.style.transform=`scale(${Math.max(.001,q*(1+.004*Math.sin(t*2.4)))}) rotate(${(1-q)*-4}deg)`;}const z=pop((t-C.libre+.1)/.6);$('lib').style.transform=`rotate(-1deg) scale(${Math.max(0,z)})`;}
+ $('fl').style.opacity=Math.max(...[C.autre-.4,C.matin-.12,C.fin].map(x=>t<x?0:.9*Math.pow(1-cl((t-x)/.22),2)*(t<x+.22?1:0)));
+ $('fo').style.opacity=Math.max(1-ei(t/.35),ei((t-C.T+.45)/.45));
+}
+C.zm=t=>{const s=C.SC.find(s=>s[0]=='reponse'),p=(t-s[1])/(s[2]-s[1]);return s[3]+(s[4]-s[3])*p;};
+window.render=render;window.ready=Promise.all(['400 40px Li','700 40px Co','700 40px Ba'].map(f=>document.fonts.load(f,'aâ'))).then(()=>Promise.all([...document.images].filter(i=>i.id!='bg').map(i=>i.decode().catch(()=>console.log('img',i.src)))));
+</script></body></html>
