@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lisan-campus.netlify.app/sitemap.xml
+Sitemap: https://lisan-campus.pages.dev/sitemap.xml
