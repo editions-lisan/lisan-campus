@@ -5,8 +5,98 @@
 // petit test (bonne réponse en premier, l'ordre est mélangé à l'affichage) et leçons du site. La plus récente en premier ;
 // 60 informations au plus. Règles de rédaction : outils/actus/LISEZMOI.md.
 window.ACTUS = {
-  maj: '2026-12-24',
+  maj: '2026-12-28',
   items: [
+    {
+      "id": "pdci-refere-suspension-direction",
+      "d": "2026-12-24",
+      "cat": "justice",
+      "verif": "2026-12-28",
+      "titre": "Le juge des référés d’Abidjan suspend provisoirement les activités politiques de la direction du PDCI-RDA ; appel annoncé",
+      "texte": "Le 24 décembre 2026, une semaine après le jugement du tribunal de première instance d’Abidjan-Plateau annulant les résolutions du 9e congrès extraordinaire du PDCI-RDA, le juge des référés du même tribunal, saisi par les deux militants à l’origine de ce premier procès, a rendu une ordonnance qui suspend provisoirement les activités politiques menées par la direction actuelle du parti, présidée par Tidjane Thiam. Selon les comptes rendus de presse, l’ordonnance a rejeté les exceptions soulevées par la défense (incompétence, nullité de l’assignation) ; sa durée est présentée tantôt comme courant jusqu’à l’arrêt de la cour d’appel, tantôt jusqu’à la décision définitive sur le congrès. L’avocat du parti a annoncé un appel et estime que les requérants obtiennent ainsi, par une autre voie, l’exécution provisoire que le jugement du 17 décembre n’avait pas ordonnée ; l’avocat des requérants n’a pas souhaité s’exprimer. Le parti lui-même n’est pas dissous.",
+      "src": [
+        "Ouestaf.com",
+        "https://www.ouestaf.com/politique-la-direction-du-pdci-rda-interdite-dactivites-en-cote-divoire/"
+      ],
+      "comprendre": [
+        [
+          "Qu’est-ce qu’un « référé » ?",
+          "Le **référé** est une **procédure d’urgence** : quand attendre un jugement au fond (plusieurs mois, parfois des années) causerait un dommage, on demande à un juge de prendre **rapidement** une **mesure provisoire**. Dans le Code de procédure civile, commerciale et administrative (loi n° 72-833 du 21 décembre 1972), les cas urgents sont portés devant le **président du tribunal** ou le magistrat qu’il délègue (**article 221**). Quand l’urgence l’exige, le juge peut autoriser à assigner l’adversaire **à une heure fixée**, même un jour férié : c’est le référé dit « **d’heure à heure** », évoqué par la presse. Le juge des référés ne dit pas qui a raison sur le fond : il **protège** une situation en attendant."
+        ],
+        [
+          "Pourquoi parle-t-on d’une « ordonnance » et non d’un « jugement » ?",
+          "Le vocabulaire suit la juridiction et la formation qui décident. Le tribunal statuant au fond rend un **jugement**, la cour d’appel et la Cour de cassation des **arrêts** ; le juge des référés, qui siège **seul**, rend une **ordonnance**. Le référé est l’une des grandes **exceptions à la collégialité** : un juge unique, parce qu’il faut aller vite (voir [Égalité, collégialité et double degré de juridiction](#l-oj.egalite)). Le TPI comprend d’ailleurs une **chambre des référés** (voir [Le tribunal de première instance](#l-oj.tpi))."
+        ],
+        [
+          "Le juge des référés a-t-il décidé qui dirige le PDCI-RDA ?",
+          "Non. Sa décision « ne peut en aucun cas porter **préjudice au principal** » (**article 226** du même Code) : elle ne tranche pas le **fond** du litige, ici la validité du congrès du 14 mai 2025. Ce fond a été jugé en **première instance** le 17 décembre (voir [l’information du 17 décembre](#actu-pdci-congres-annule-tpi-plateau)) et sera rejugé par la **cour d’appel** si l’appel annoncé est formé. L’ordonnance de référé n’a donc qu’une autorité **provisoire** : elle peut être modifiée si les circonstances changent, et elle tombe d’elle-même quand la décision au fond devient définitive. Le juge n’a pas non plus **dissous** le parti : il a suspendu certaines **activités** de sa direction."
+        ],
+        [
+          "Pourquoi l’ordonnance s’applique-t-elle tout de suite, alors que le jugement du 17 décembre ne s’appliquait pas pendant l’appel ?",
+          "C’est la différence essentielle entre le fond et le référé. Un **jugement au fond** frappé d’appel est en principe **suspendu** (effet **suspensif** de l’appel), sauf si le juge a ordonné l’**exécution provisoire** — ce que, selon l’avocat du parti, le tribunal n’avait pas fait le 17 décembre. Au contraire, « l’ordonnance de référé est **exécutoire par provision** » (**article 227**) : elle s’applique **immédiatement**, même si elle est frappée d’appel. C’est pourquoi l’avocat du parti y voit un moyen d’obtenir « de façon détournée » ce que le jugement ne permettait pas ; les requérants, eux, ont demandé une mesure d’urgence que la loi met à la disposition de tout plaideur. Il appartiendra à la cour d’appel de dire si les conditions du référé étaient réunies."
+        ],
+        [
+          "Quel recours contre l’ordonnance ?",
+          "L’ordonnance de référé ne peut pas être attaquée par l’**opposition** (le recours de la partie qui ne s’est pas présentée) ; elle peut l’être par l’**appel**, dans un délai **réduit à huit jours** (**article 228**), devant la **cour d’appel d’Abidjan**, qui doit fixer l’audience à bref délai. Ce délai court, comme toujours, à partir de la **signification** de la décision : les dates exactes dépendent donc de ce qui n’est pas encore publié. L’appel met en œuvre le **double degré de juridiction** (voir [La cour d’appel et la cour d’appel de commerce](#l-oj.appel)) ; un **pourvoi en cassation** restera ensuite possible sur les seules questions de droit."
+        ],
+        [
+          "Comment lire cette information en juriste ?",
+          "D’abord, distinguer ce qui est **établi** (une ordonnance de référé du 24 décembre, une suspension provisoire des activités de la direction, un appel annoncé) de ce qui est **incertain** : la presse ne s’accorde ni sur la durée exacte de la mesure, ni sur sa signification, et le texte de l’ordonnance n’est pas publié. Ensuite, situer la mesure dans le droit : les partis sont libres, « sous la condition de respecter les lois de la République » (**article 25** de la Constitution), et un parti, **personne morale de droit privé**, est soumis au juge comme toute association (voir [Les personnes morales : classification](#l-dc.pmclass)). Enfin, rappeler que chaque partie a droit à un **procès équitable** (**article 6**) et à faire valoir ses arguments : c’est le **contradictoire** (voir [Contradictoire, indépendance et impartialité](#l-oj.contradictoire)). Aucune de ces décisions n’est encore définitive."
+        ]
+      ],
+      "retenir": "Le référé est une procédure d’urgence devant un juge unique, qui rend une ordonnance provisoire : elle ne préjudicie pas au fond (article 226 du Code de procédure civile), elle est exécutoire par provision même en cas d’appel (article 227) et l’appel doit être formé dans les huit jours (article 228).",
+      "textes": [
+        "Constitution, articles 6 et 25",
+        "Loi n° 72-833 du 21 décembre 1972 portant Code de procédure civile, commerciale et administrative, articles 221, 226, 227 et 228"
+      ],
+      "test": [
+        [
+          "Comment s’appelle la décision rendue par le juge des référés ?",
+          [
+            "une ordonnance",
+            "un arrêt",
+            "un jugement"
+          ],
+          "Le juge des référés, juge unique, rend une ordonnance ; le tribunal rend un jugement, la cour un arrêt."
+        ],
+        [
+          "Une ordonnance de référé frappée d’appel…",
+          [
+            "s’applique quand même, car elle est exécutoire par provision",
+            "est suspendue jusqu’à l’arrêt de la cour d’appel",
+            "devient sans effet"
+          ],
+          "Article 227 : l’ordonnance de référé est exécutoire par provision."
+        ],
+        [
+          "Le juge des référés tranche-t-il le fond du litige ?",
+          [
+            "non, sa décision est provisoire et ne préjudicie pas au principal",
+            "oui, définitivement",
+            "oui, mais seulement si personne ne fait appel"
+          ],
+          "Article 226 : l’ordonnance ne peut en aucun cas porter préjudice au principal."
+        ]
+      ],
+      "cours": [
+        [
+          "Égalité, collégialité et double degré de juridiction",
+          "#l-oj.egalite"
+        ],
+        [
+          "Le tribunal de première instance (TPI)",
+          "#l-oj.tpi"
+        ],
+        [
+          "La cour d’appel et la cour d’appel de commerce",
+          "#l-oj.appel"
+        ],
+        [
+          "Contradictoire, indépendance et impartialité",
+          "#l-oj.contradictoire"
+        ]
+      ]
+    },
     {
       "id": "senat-cloture-deuxieme-session-2026",
       "d": "2026-12-21",
