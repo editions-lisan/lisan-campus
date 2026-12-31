@@ -5,8 +5,90 @@
 // petit test (bonne réponse en premier, l'ordre est mélangé à l'affichage) et leçons du site. La plus récente en premier ;
 // 60 informations au plus. Règles de rédaction : outils/actus/LISEZMOI.md.
 window.ACTUS = {
-  maj: '2026-12-28',
+  maj: '2026-12-31',
   items: [
+    {
+      "id": "pdci-refere-appel-annonce",
+      "d": "2026-12-28",
+      "cat": "justice",
+      "verif": "2026-12-31",
+      "titre": "PDCI-RDA : l’ordonnance de référé est signifiée au parti, ses avocats annoncent l’appel",
+      "texte": "Le 28 décembre 2026, au cours d’une conférence de presse à Abidjan, les avocats du PDCI-RDA (Me Luc Adjé, Me Béatrice Nemin et Me Siméon Brou) ont indiqué que l’ordonnance de référé du 24 décembre, qui suspend provisoirement les activités politiques des organes dirigeants du parti et de son président, leur avait été signifiée le jour même, et ont annoncé un acte d’appel pour le 29 décembre. Ils soutiennent que le juge des référés ne pouvait pas contredire le juge du fond, saisi du même litige, alors que le jugement du 17 décembre n’était pas assorti de l’exécution provisoire et, selon eux, ne leur avait pas encore été signifié ; ils précisent que les organes que l’ordonnance ne vise pas, comme les délégués, peuvent poursuivre leurs activités. Au 31 décembre, aucune source consultée ne confirme le dépôt de l’appel, et la date d’une audience devant la cour d’appel n’est pas connue.",
+      "src": [
+        "AIP",
+        "https://www.aip.ci/cote-divoire-aip-les-avocats-du-pdci-rda-annoncent-un-appel-contre-lordonnance-suspendant-les-activites-du-parti-et-de-son-president/"
+      ],
+      "comprendre": [
+        [
+          "Qu’est-ce que la « signification » d’une décision, et pourquoi compte-t-elle tant ?",
+          "Une décision de justice ne produit pas tous ses effets du seul fait d’être rendue : il faut la **porter officiellement à la connaissance** de la partie à qui on veut l’opposer. Cette remise officielle par acte d’un **commissaire de justice** s’appelle la **signification**. Elle a deux conséquences pratiques : elle permet l’**exécution** de la décision contre cette partie, et elle fait **courir les délais de recours**. Voilà pourquoi les deux camps s’attachent aux dates : selon les avocats du parti, l’ordonnance du 24 décembre leur a été signifiée le 28, alors que le jugement du 17 décembre ne l’avait pas encore été. Sur la manière dont se déroule une instance, voir [L’instance et le jugement](#l-intro.instance)."
+        ],
+        [
+          "Dans quel délai faut-il faire appel d’une ordonnance de référé ?",
+          "Le délai ordinaire est raccourci : pour une ordonnance de référé, « le délai d’appel est **réduit à huit jours** » (**article 228** du Code de procédure civile, commerciale et administrative, loi n° 72-833 du 21 décembre 1972). Il court à partir de la **signification** ; l’appel annoncé pour le 29 décembre, au lendemain de la signification du 28, s’inscrit donc dans ce délai. L’appel est porté devant la **cour d’appel** dans les formes ordinaires, et le même article impose ensuite aux parties de déposer leurs conclusions et pièces au greffe dans les huit jours de la signification de l’appel, sous peine de **forclusion** (perte du droit d’agir faute de l’avoir exercé à temps). L’appel met en œuvre le **double degré de juridiction** (voir [La cour d’appel et la cour d’appel de commerce](#l-oj.appel))."
+        ],
+        [
+          "L’appel va-t-il suspendre la mesure ?",
+          "Non, en principe. « L’ordonnance de référé est **exécutoire par provision** » (**article 227**) : elle s’applique **dès sa signification**, même si un appel est formé, et sans que le bénéficiaire ait à fournir une garantie, sauf décision contraire du juge. C’est l’inverse de la règle applicable au **jugement au fond** : là, l’appel est en principe **suspensif**, sauf si le juge a ordonné l’**exécution provisoire**. Les avocats du parti font précisément valoir que le tribunal ne l’avait pas ordonnée le 17 décembre. Jusqu’à l’arrêt de la cour d’appel, la suspension décidée le 24 décembre continue donc de produire ses effets, dans les limites fixées par l’ordonnance elle-même."
+        ],
+        [
+          "Que veut dire « le juge des référés ne peut pas contredire le juge du fond » ?",
+          "L’argument repose sur deux règles du cours. D’abord, l’ordonnance de référé « ne peut en aucun cas porter **préjudice au principal** » (**article 226** du Code ; la presse rapporte que l’avocat a cité un « article 266 », mais c’est l’article 226 qui pose cette règle dans le chapitre des référés) : le juge de l’urgence prend une mesure **provisoire**, il ne tranche pas le fond. Ensuite, ce qui a été jugé au fond a l’**autorité de la chose jugée** : le même litige ne peut pas être rejugé, à condition qu’il y ait **mêmes parties, même objet, même cause** (**article 1351** du Code civil ; voir [L’instance et le jugement](#l-intro.instance)). Les requérants, eux, ont demandé non pas de rejuger le congrès, mais une **mesure d’urgence** en attendant que ce jugement devienne définitif. Savoir si la mesure prise respecte ces limites, c’est exactement la question que la cour d’appel aura à trancher."
+        ],
+        [
+          "Que retenir d’une conférence de presse d’avocats ?",
+          "Elle fait connaître les **arguments d’une partie**, pas une décision de justice. Le procès est **contradictoire** : les requérants pourront répondre devant la cour d’appel, et seule la juridiction tranchera (voir [Contradictoire, indépendance et impartialité](#l-oj.contradictoire)). Pour lire l’information en juriste, on distingue ce qui est **établi** (une ordonnance du 24 décembre, signifiée le 28 selon les avocats du parti) de ce qui est **annoncé** (un appel le 29 décembre, non confirmé au 31) et de ce qui est **soutenu** par une partie (l’atteinte au jugement du fond). Aucune des décisions rendues dans cette affaire n’est encore définitive. Voir aussi [l’ordonnance du 24 décembre](#actu-pdci-refere-suspension-direction) et [le jugement du 17 décembre](#actu-pdci-congres-annule-tpi-plateau)."
+        ]
+      ],
+      "retenir": "La signification d’une décision permet de l’exécuter et fait courir les délais de recours : contre une ordonnance de référé, l’appel doit être formé dans les huit jours (article 228 du Code de procédure civile) et ne suspend pas la mesure, exécutoire par provision (article 227).",
+      "textes": [
+        "Loi n° 72-833 du 21 décembre 1972 portant Code de procédure civile, commerciale et administrative, articles 226, 227 et 228",
+        "Code civil, article 1351"
+      ],
+      "test": [
+        [
+          "À partir de quand court le délai d’appel contre une ordonnance de référé ?",
+          [
+            "à partir de sa signification",
+            "à partir de l’audience de plaidoirie",
+            "à partir de la publication au Journal officiel"
+          ],
+          "C’est la signification, remise officielle de la décision par commissaire de justice, qui fait courir le délai de huit jours (article 228)."
+        ],
+        [
+          "Un appel contre une ordonnance de référé suspend-il son exécution ?",
+          [
+            "non, elle est exécutoire par provision",
+            "oui, comme tout appel",
+            "oui, si l’appel est formé dans les huit jours"
+          ],
+          "L’article 227 rend l’ordonnance de référé exécutoire par provision : elle s’applique malgré l’appel."
+        ],
+        [
+          "Quelles sont les trois conditions de l’autorité de la chose jugée ?",
+          [
+            "mêmes parties, même objet, même cause",
+            "même juge, même jour, même tribunal",
+            "même avocat, même demande, même ville"
+          ],
+          "C’est la triple identité de l’article 1351 du Code civil."
+        ]
+      ],
+      "cours": [
+        [
+          "L’instance et le jugement",
+          "#l-intro.instance"
+        ],
+        [
+          "La cour d’appel et la cour d’appel de commerce",
+          "#l-oj.appel"
+        ],
+        [
+          "Contradictoire, indépendance et impartialité",
+          "#l-oj.contradictoire"
+        ]
+      ]
+    },
     {
       "id": "pdci-refere-suspension-direction",
       "d": "2026-12-24",
