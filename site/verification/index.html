@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14213D">
+<title>Vérification d'une distinction · Lisân Campus</title>
+<link rel="icon" href="../favicon-32.png">
+<link rel="stylesheet" href="verification.css">
+</head>
+<body>
+<main>
+  <img class="logo" src="../logo.png" alt="Lisân Campus" width="64" height="64">
+  <p class="eyebrow">Lisân Campus</p>
+  <h1>Vérification d’une distinction</h1>
+  <p class="lead">Distinction Darajât <span class="ar" lang="ar" dir="rtl">وسام الدرجات</span></p>
+
+  <form id="f" autocomplete="off">
+    <label>Numéro<input id="n" name="n" placeholder="3T-S26-00" spellcheck="false" autocapitalize="characters"></label>
+    <label>Code de contrôle<input id="c" name="c" placeholder="4 caractères" maxlength="8" spellcheck="false" autocapitalize="characters"></label>
+    <button type="submit">Vérifier</button>
+  </form>
+
+  <section id="res" aria-live="polite"></section>
+  <p class="foot">Cette page confirme l’authenticité d’une distinction décernée à titre personnel par l’Oustaz de la session 3T. Elle n’affiche que le numéro, le nom, la distinction et la date de remise.</p>
+</main>
+<script src="data.js"></script>
+<script src="verification.js"></script>
+</body>
+</html>

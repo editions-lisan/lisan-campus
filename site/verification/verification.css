@@ -1,0 +1,29 @@
+@font-face{font-family:Aref;font-weight:700;src:url(../fonts/ArefRuqaa-Bold.woff2)}
+@font-face{font-family:Amiri;src:url(../fonts/Amiri-Regular.woff2)}
+@font-face{font-family:Lit;font-weight:600;src:url(../fonts/literata-600.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#FBF6E9;color:#14213D;font-family:Lit,Georgia,serif;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:520px;padding:28px 20px 40px;text-align:center}
+.logo{display:block;margin:0 auto 8px}
+.eyebrow{margin:0;letter-spacing:.2em;text-transform:uppercase;font-size:.72rem;color:#9C7220}
+h1{font-size:1.45rem;margin:.3em 0 .1em}
+.lead{margin:0 0 1.2em;color:#3a4560}
+.ar{font-family:Aref,Amiri,serif;font-size:1.25em;color:#14213D}
+form{display:grid;gap:12px;text-align:left;margin:0 0 18px}
+label{font-size:.85rem;color:#3a4560;display:grid;gap:4px}
+input{font:inherit;font-size:1.1rem;padding:12px 14px;border:1.5px solid #c9b27a;border-radius:10px;background:#fff;color:#14213D;letter-spacing:.08em;text-transform:uppercase}
+input:focus{outline:3px solid #B8892B55;border-color:#B8892B}
+button{font:inherit;font-weight:700;padding:13px;border:0;border-radius:10px;background:#14213D;color:#FBF6E9;font-size:1.05rem;cursor:pointer}
+#res{min-height:10px}
+.card{border-radius:16px;padding:20px 18px;margin:6px 0 18px;text-align:center}
+.ok{background:#fff;border:2px solid #B8892B;box-shadow:0 6px 24px #14213d14}
+.ko{background:#fff4f0;border:2px solid #b5483a}
+.badge{display:inline-block;font-weight:700;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;padding:5px 12px;border-radius:99px}
+.ok .badge{background:#e6f3ea;color:#16663a}
+.ko .badge{background:#fbe3dd;color:#9a2d1f}
+.nm{font-size:1.5rem;font-weight:600;margin:.5em 0 .15em;text-transform:uppercase;letter-spacing:.04em}
+.ds{font-size:1.15rem;font-style:italic;margin:0 0 .5em}
+.ds.or{color:#9C7220}.ds.argent{color:#5C6675}.ds.bronze{color:#8A4A22}.ds.parcours{color:#9C7220}
+dl{margin:.8em 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;text-align:left;font-size:.95rem}
+dt{color:#6a7388}dd{margin:0;font-weight:600}
+.foot{font-size:.78rem;color:#6a7388;line-height:1.5}

@@ -1,6 +1,6 @@
 // Lisân Campus : lecture hors connexion.
 // Changez VERSION à chaque mise à jour du site pour renouveler le cache.
-const VERSION = 'lisan-campus-2026-12-31a';
+const VERSION = 'lisan-campus-2026-12-31b';
 const CORE = ['./', 'styles.css', 'app.js', 'oral.js', 'classement.js', 'campus.js', 'mushaf.js', 'shadow.js', 'prononce.js', 'perso.js', 'studio.js', 'bd-art.js', 'bd-decor.js', 'bd.js', 'config.js', 'auth.js', 'inscription.js', 'admin.js', 'signature.js', 'certificats.js', 'boot.js', 'ptr.js', 'emoji.js', 'vendor/qrcode.min.js', 'logo.png',
   'data/droit.js', 'data/romans.js', 'data/ia.js', 'data/arabe.js', 'data/coran.js', 'data/coran2.js', 'data/islam.js', 'data/nko.js', 'nko-atelier.js', 'data/anglais.js', 'data/mini.js', 'data/livres.js', 'data/actus.js', 'lecteur.js', 'data/audio.js', 'fonts/LisanNaskh-R.woff2', 'fonts/LisanNaskh-B.woff2', 'fonts/AmiriQuran.woff2',
   'fonts/literata-600.woff2', 'fonts/literata-800.woff2', 'fonts/literata-600-ext.woff2', 'fonts/literata-800-ext.woff2', 'fonts/atkinson-400.woff2', 'fonts/lisan-tons-400.woff2', 'fonts/lisan-tons-700.woff2', 'fonts/atkinson-700.woff2', 'fonts/atkinson-400i.woff2',
@@ -19,6 +19,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Page de vérification des distinctions : jamais interceptée (elle ne doit pas remplacer l'accueil du cache).
+  if (url.origin === location.origin && url.pathname.startsWith('/verification')) return;
   // Vidéos : laissées au navigateur (lecture par morceaux), jamais mises en cache.
   if (/\.(mp4|webm|mp3|pdf)$/.test(url.pathname)) return;   // vidéos, son de veille et livres PDF : jamais en cache
   // Pages : le réseau d'abord (pour recevoir les mises à jour) ; le cache si l'on est hors connexion
