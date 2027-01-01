@@ -117,19 +117,19 @@ function adminToast(t) {
 }
 function loadAdmin() {
   adminRun.loading = true; adminRun.err = ''; drawAdmin(); adminStop();
-  AUTH().adminList().then(async list => { adminRun.list = list; adminRun.rulesOk = await AUTH().certRulesOk(); adminLive();
+  AUTH().adminList().then(async list => { adminRun.list = list; adminRun.rulesOk = await AUTH().certRulesOk(); try { adminRun.admins = await AUTH().adminAdmins(); adminRun.adminsErr = false; } catch (e) { adminRun.adminsErr = true; } adminLive();
     adminRun.registry = null; try { adminRun.registry = await AUTH().adminRegistry(); } catch (e) {}
     adminRun.msgs = []; if (AUTH().adminMessages) { try { adminRun.msgs = await AUTH().adminMessages(); } catch (e) {} }
     adminRun.prons = []; if (AUTH().adminPron) { try { adminRun.prons = await AUTH().adminPron(); } catch (e) {} } adminRun.lex = {}; if (AUTH().adminLexGet) { try { adminRun.lex = await AUTH().adminLexGet(); } catch (e) {} } await svAutoMark(); adminRun.dem = []; adminRun.regDocs = []; if (AUTH().adminDemandes) { try { adminRun.dem = await AUTH().adminDemandes(); } catch (e) {} try { adminRun.regDocs = await AUTH().adminCertDocs(); } catch (e) {} } await cgAuto(); await felicLoad(); adminRun.acces = {}; adminRun.accesOk = false; if (AUTH().adminAcces) { try { adminRun.acces = await AUTH().adminAcces(); adminRun.accesOk = true; } catch (e) {} } adminRun.loading = false; setAdminCached(true); drawAdmin(); if (typeof renderDrawer === 'function') renderDrawer(); })
-    .catch(e => { adminRun.loading = false; adminRun.list = null;
+    .catch(e => { adminRun.loading = false; adminRun.list = null; adminRun.admins = []; adminRun.adminsErr = false;
       adminRun.err = e && /permission/.test(e.code || e.message || '') ? 'denied' : 'network'; if (adminRun.err === 'denied') setAdminCached(false); drawAdmin(); });
 }
-function rulesFor(uid) {
+function rulesFor(uids) {                                // uids : tous les administrateurs (au moins le compte connecté)
   return `rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
-      return request.auth != null && request.auth.uid in ['${uid}'];
+      return request.auth != null && request.auth.uid in [${uids.map(u => `'${u}'`).join(', ')}];
     }
     function isOwner(uid) {
       return request.auth != null && request.auth.uid == uid;
@@ -263,20 +263,54 @@ service cloud.firestore {
   }
 }`;
 }
-const rulesBox = (A, intro) => `<details class="panel"${intro.open ? ' open' : ''}><summary><b>${intro.title}</b></summary>
-    <ol><li>Copiez les règles ci-dessous : elles contiennent l’identifiant de votre compte (<code>${esc(A.uid())}</code>).</li>
+const UID_OK = v => /^[A-Za-z0-9]{20,40}$/.test(v);
+const adminUids = A => [...new Set([A.uid()].concat(adminRun.admins || []))].filter(UID_OK);
+const rulesBox = (A, intro) => `<details class="panel"${intro.open ? ' open' : ''}><summary><b>${intro.title}</b></summary>${intro.warn || ''}
+    ${adminRun.adminsErr ? `<p class="notice bad-n">La liste des administrateurs n’a pas pu être lue : les règles ne sont pas proposées, pour n’écarter personne. Touchez « Réessayer ».</p><div class="actions"><button type="button" class="btn ghost small" data-admin="reload">Réessayer</button></div>` : `
+    <ol><li>Copiez les règles ci-dessous : elles contiennent l’identifiant de ${adminUids(A).length > 1 ? `vos ${adminUids(A).length} comptes administrateurs` : 'votre compte'} (${adminUids(A).map(u => `<code>${esc(u)}</code>`).join(', ')}).</li>
       <li>Dans la console Firebase : <b>Firestore Database → Règles</b>, remplacez tout le texte par celui-ci, puis <b>Publier</b>.</li>
       <li>Revenez ici et touchez <b>Réessayer</b>.</li></ol>
-    <pre class="rules" id="admin-rules">${esc(rulesFor(A.uid()))}</pre>
+    <pre class="rules" id="admin-rules">${esc(rulesFor(adminUids(A)))}</pre>
     <div class="actions"><button type="button" class="btn small" data-admin="copy">Copier les règles</button><button type="button" class="btn ghost small" data-admin="reload">Réessayer</button></div>
-    <p class="meta" id="admin-copy" aria-live="polite"></p></details>`;
+    <p class="meta" id="admin-copy" aria-live="polite"></p>`}</details>`;
+// administrateurs : un second compte (celui des Éditions Lisân, par exemple) s'ajoute avec son identifiant, copié depuis #admin ouvert avec ce compte
+function adminsPanel(A) {
+  const ids = adminUids(A), who = u => { const x = (adminRun.list || []).find(v => v.uid === u); return x ? `${esc(x.name || 'Sans nom')} <small>${esc(x.email || '')}</small>` : 'Compte inconnu'; };
+  return `<details class="panel"${adminRun.admOpen ? ' open' : ''} id="adm-admins"><summary><b>👑 Administrateurs (${ids.length})</b></summary>
+    ${adminRun.adminsErr ? '<p class="notice bad-n">La liste n’a pas pu être lue. Touchez « Actualiser ».</p>' : `<ul>${ids.map(u => `<li>${who(u)}${u === A.uid() ? ' · <b>vous</b>' : ` · <button type="button" class="linkbtn" data-adm-del="${esc(u)}">retirer</button>`}<br><code>${esc(u)}</code></li>`).join('')}</ul>
+    <form class="cg-f" data-adm-add="1"><h3>Ajouter un administrateur</h3><p class="meta">Avec l’autre compte, connectez-vous au site, ouvrez la page <code>#admin</code> et touchez « Copier l’identifiant de ce compte ». Collez-le ici.</p>
+      <label>Identifiant du compte<input type="text" name="uid" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><button type="submit" class="btn small">Ajouter</button></form>
+    <p class="${adminRun.admMsg ? 'notice' : 'meta'}" aria-live="polite">${esc(adminRun.admMsg || 'Un ajout ou un retrait ne prend effet qu’une fois les règles copiées ci-dessous et publiées dans Firebase.')}</p>`}</details>`;
+}
+document.addEventListener('toggle', e => { if (e.target && e.target.id === 'adm-admins') adminRun.admOpen = e.target.open; }, true);
+async function adminsSave(ids, msg) {
+  await AUTH().adminSetAdmins(ids); adminRun.admins = ids; adminRun.admOpen = true; adminRun.admMsg = msg; adminRun.rulesOpen = true; drawAdmin();
+  const p = document.getElementById('adm-admins'); if (p) p.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-adm-add]'); if (!f) return; e.preventDefault();
+  const A = AUTH(), uid = f.uid.value.trim(), m = f.nextElementSibling, b = f.querySelector('button');
+  const acc = (adminRun.list || []).find(v => v.uid === uid);
+  if (!UID_OK(uid) || !acc) { m.className = 'notice bad-n'; m.textContent = 'Identifiant inconnu : connectez-vous d’abord au site avec ce compte, puis copiez son identifiant depuis la page #admin.'; return; }
+  b.disabled = true;
+  try { await adminsSave([...new Set(adminUids(A).concat(uid))], `${acc.name || acc.email} est ajouté à la liste. Il reste à copier les règles ci-dessous et à les publier dans Firebase.`); }
+  catch (er) { b.disabled = false; m.className = 'notice bad-n'; m.textContent = 'L’ajout n’a pas pu être enregistré : vérifiez votre connexion et réessayez.'; }
+});
+document.addEventListener('click', async e => {
+  const d = e.target.closest('[data-adm-del]'), c = e.target.closest('[data-adm-uid]');
+  if (c) { const t = AUTH().uid(); let ok = true; try { await navigator.clipboard.writeText(t); } catch (er) { ok = false; } c.textContent = ok ? 'Identifiant copié ✓' : t; return; }
+  if (!d) return; d.disabled = true;
+  try { await adminsSave(adminUids(AUTH()).filter(u => u !== d.dataset.admDel), 'Compte retiré de la liste. Son accès ne s’arrête qu’une fois les règles ci-dessous publiées dans Firebase.'); } catch (er) { d.disabled = false; }
+});
 function drawAdmin() {
   const box = document.getElementById('admin'); if (!box) return;
   const A = AUTH(), R = adminRun; R.stale = false;
   if (R.loading) { box.innerHTML = '<h1>Administration</h1><p class="lead">Chargement des inscrits…</p>'; return; }
   if (R.err === 'denied') {
-    box.innerHTML = `<h1>Administration</h1><div class="notice">Cette page est réservée à l’administrateur de Lisân Campus.</div>
-      ${rulesBox(A, { title: 'Vous êtes l’administrateur ? Activer l’accès' })}`;
+    box.innerHTML = `<h1>Administration</h1><div class="notice">Cette page est réservée à l’administration de Lisân Campus.</div>
+      <section class="panel"><h2>Ce compte doit devenir administrateur ?</h2><ol><li>Copiez son identifiant.</li><li>Avec le compte administrateur actuel, ouvrez cette même page, puis <b>👑 Administrateurs</b>, et collez-le.</li><li>Publiez dans Firebase les règles proposées, puis touchez « Réessayer » ici.</li></ol>
+        <p class="meta">Compte connecté : ${esc((A.user() || {}).email || '')}</p><div class="actions"><button type="button" class="btn small" data-adm-uid="1">Copier l’identifiant de ce compte</button><button type="button" class="btn ghost small" data-admin="reload">Réessayer</button></div></section>
+      ${rulesBox(A, { title: 'Nouveau site, sans aucun administrateur', warn: '<p class="notice bad-n">Ne publiez ces règles que si le site n’a encore aucun administrateur : elles ne contiennent que ce compte et retireraient l’accès à l’administrateur actuel.</p>' })}`;
     return;
   }
   if (R.err === 'network') { box.innerHTML = `<h1>Administration</h1><p class="notice bad-n">Impossible de charger la liste. Vérifiez votre connexion internet.</p><div class="actions"><button type="button" class="btn" data-admin="reload">Réessayer</button></div>`; return; }
@@ -308,7 +342,7 @@ function drawAdmin() {
     <p class="meta adm-live" id="adm-live" aria-live="polite">${adminLiveLine()}</p>
     <div class="actions"><button type="button" class="btn small" data-admin="xlsx">⬇ Télécharger en Excel</button>${R.tab === 'sugg' ? '<button type="button" class="btn ghost small" data-admin="sugdoc">⬇ Document des suggestions</button>' : ''}${R.tab === 'ins' ? '<button type="button" class="btn ghost small" data-admin="csv">⬇ CSV</button>' : ''}
       <button type="button" class="btn ghost small" data-admin="reload">↻ Actualiser</button></div>
-    ${R.rulesOk === true ? rulesBox(A, { title: '🔐 Règles Firebase : à jour (version v11) — les copier pour les republier' }) : ''}`;
+    ${adminsPanel(A)}${R.rulesOk === true ? rulesBox(A, { title: R.rulesOpen ? '🔐 Règles Firebase : à copier et à publier pour appliquer la nouvelle liste' : '🔐 Règles Firebase : à jour (version v11) — les copier pour les republier', open: !!R.rulesOpen }) : ''}`;
   if (R.tab === 'cert') { box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite"></p>${cgKeyPanel()}${cgDemPanel()}${cgOldPanel()}<h2>Certificats délivrés</h2><div class="adm-list">${certCards(certs)}</div>`; cgKeyStatus(); return; }
   if (R.tab === 'pron') { const ps = svSort(R.prons || []), nv = ps.filter(x => x.etat === 'valide').length;
     box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite">${ps.length} suggestion${ps.length > 1 ? 's' : ''} vocale${ps.length > 1 ? 's' : ''} : d’abord celles à écouter, puis celles validées, puis les corrigées.</p>

@@ -141,6 +141,10 @@
       const snap = await fb.firestore().collection('certificats').doc(num).get({ source: 'server' });
       if (!snap.exists) return null; const o = snap.data(); return Object.assign({}, o, { date: iso(o.date) });
     },
+    // administrateurs du site (identifiants de compte), rangés dans maitre/administrateurs (administration seule) : liste reprise par
+    // rulesFor() pour que des règles republiées n'écartent jamais l'autre administrateur ; l'accès réel vient des règles publiées
+    async adminAdmins() { const d = await fb.firestore().collection('maitre').doc('administrateurs').get({ source: 'server' }); const x = d.exists ? d.data() : {}; return Array.isArray(x.uids) ? x.uids.filter(v => typeof v === 'string') : []; },
+    async adminSetAdmins(uids) { await fb.firestore().collection('maitre').doc('administrateurs').set({ uids, maj: fb.firestore.FieldValue.serverTimestamp() }); },
     async adminProbe() {                                 // ce compte est-il l'administrateur ? (seul isAdmin() peut lister les comptes)
       if (!user) return false;
       try { await fb.firestore().collection('users').limit(1).get({ source: 'server' }); return true; }
