@@ -1873,7 +1873,7 @@ function route() {
   else if (h === 'profil' && AUTH() && AUTH().user()) { html = viewProfil(); after = bindProfil; }
   else if (h === 'admin' && AUTH()) { html = viewAdmin(); after = bindAdmin; }
   else if (h.startsWith('certificat-') && AUTH()) { const n = h.slice(11); html = viewCert(n); after = () => bindCert(n); }
-  else if (h === 'verifier' || h.startsWith('verifier-')) { const n = h.slice(9); html = viewVerify(n); after = () => bindVerify(n); }
+  else if (h === 'verifier' || h.startsWith('verifier-')) { const n = h.slice(9).toUpperCase(); html = viewVerify(n); after = () => bindVerify(n); }
   else if (h === 'suggestion') { html = viewSuggest(); after = bindSuggest; }
   else if (h.startsWith('avis-')) { const k = h.slice(5).replace('~', ':'); html = viewAvis(k); after = () => bindAvis(k); }
   else if (h === 'contact') { html = viewContact(); after = bindContact; }

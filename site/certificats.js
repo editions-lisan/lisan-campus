@@ -277,12 +277,36 @@ function bindCert(num) {
   }).catch(() => { box.innerHTML = '<p class="notice bad-n">Le certificat n’a pas pu être chargé. Vérifiez votre connexion internet.</p>'; });
 }
 
+// ---------- distinctions Darajât (session 3T) : registre chiffré dans /verification/data.js, déchiffré dans le navigateur avec le code de contrôle
+// (le dépôt étant public, aucun nom n'y figure en clair : sans le bon code, rien ne sort du registre). Numéro 3T-S26-NN + code de 4 caractères.
+let darajatData = null;
+const darajatLoad = () => darajatData || (darajatData = new Promise((ok, ko) => { if (window.DARAJAT) return ok(window.DARAJAT);
+  const sc = document.createElement('script'); sc.src = '/verification/data.js'; sc.onload = () => window.DARAJAT ? ok(window.DARAJAT) : ko(); sc.onerror = () => { darajatData = null; ko(); }; document.head.appendChild(sc); }));
+async function darajatCheck(n, code, out) {
+  const bad = m => { out.innerHTML = `<p class="notice bad-n"><b>✗ Non reconnu.</b> ${m}</p>`; };
+  code = String(code || '').trim().toUpperCase();
+  if (!code) { out.innerHTML = '<p class="notice">Pour une distinction Darajât, saisissez aussi le code de contrôle de 4 caractères imprimé sur le certificat (à côté du code QR).</p>'; return; }
+  if (!window.crypto || !crypto.subtle) return bad('Ce navigateur ne permet pas la vérification.');
+  out.innerHTML = '<p class="meta">Vérification…</p>';
+  let D; try { D = await darajatLoad(); } catch (e) { return out.innerHTML = '<p class="notice bad-n">Le registre n’a pas pu être chargé. Vérifiez votre connexion internet et réessayez.</p>'; }
+  const it = D.items && D.items[n]; if (!it) return bad('Ce numéro ou ce code ne correspond à aucune distinction du registre.');
+  const enc = new TextEncoder(), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  try {
+    const km = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: un(it.s), iterations: D.iter, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const r = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un(it.i), additionalData: enc.encode(n) }, key, un(it.c))));
+    out.innerHTML = `<p class="notice ok verify-ok"><b>✓ Distinction authentique.</b> Distinction Darajât de la session 3T (2026), décernée à titre personnel par l’Oustaz de la session :</p>
+      <section class="panel"><h2>${esc(r.nom)}</h2><p><b>${esc(r.dist)}</b></p><p class="meta">Numéro ${esc(n)}${r.date ? ' · remise le ' + esc(r.date) : ''}. Le document présenté doit porter ce même numéro et ce même nom.</p></section>`;
+  } catch (e) { bad('Ce numéro ou ce code ne correspond à aucune distinction du registre.'); }
+}
+
 // ---------- vérification publique
 function viewVerify(num) {
   const A = AUTH();
   return `${crumbs(['Vérifier un certificat'])}<div class="cert-page"><h1>Vérifier un certificat</h1>
-    <p class="lead">Chaque certificat de Lisân Campus porte un numéro, un code de contrôle et un code QR. Saisissez le numéro : la page lit le registre des Éditions Lisân et vérifie la signature numérique du certificat.</p>
-    <form class="form verify-form" id="verify-form"><label>Numéro du certificat<input name="num" value="${esc(num || '')}" placeholder="LCC-2026-XXXXXXXX" autocomplete="off" autocapitalize="characters" required></label>
+    <p class="lead">Chaque certificat de Lisân Campus porte un numéro, un code de contrôle et un code QR. Saisissez le numéro : la page lit le registre des Éditions Lisân et vérifie la signature numérique du certificat. Les distinctions Darajât de la session 3T se vérifient ici aussi, avec leur numéro et leur code de contrôle.</p>
+    <form class="form verify-form" id="verify-form"><label>Numéro du certificat ou de la distinction<input name="num" value="${esc(String(num || '').split('~')[0])}" placeholder="LCC-2026-XXXXXXXX ou 3T-S26-00" autocomplete="off" autocapitalize="characters" required></label>
+      <label>Code de contrôle <span class="meta">(distinction Darajât seulement)</span><input name="code" value="${esc(String(num || '').split('~')[1] || '')}" placeholder="4 caractères" maxlength="8" autocomplete="off" autocapitalize="characters"></label>
       <div class="actions"><button type="submit" class="btn">Vérifier</button></div></form>
     <div id="verify-out" aria-live="polite">${A ? '' : '<p class="notice">La vérification n’est pas disponible sur cet aperçu : ouvrez lisan-campus.pages.dev.</p>'}</div>
     <section class="panel"><h2>Comment le certificat est protégé</h2><ul>
@@ -292,14 +316,15 @@ function viewVerify(num) {
 }
 function bindVerify(num) {
   const f = document.getElementById('verify-form'), out = document.getElementById('verify-out'), A = AUTH();
-  const check = n => { n = String(n || '').trim().toUpperCase().replace(/\s+/g, '');
+  const check = (n, code) => { n = String(n || '').trim().toUpperCase().replace(/\s+/g, '');
+    if (/^3T-S26-\d\d$/.test(n)) { darajatCheck(n, code, out); return; }
     if (!A) return; if (!/^LCC-\d{4}-[A-Z0-9]{8}$/.test(n)) { out.innerHTML = '<p class="notice bad-n">Ce numéro n’a pas le bon format : il ressemble à LCC-2026-AB12CD34.</p>'; return; }
     out.innerHTML = '<p class="meta">Vérification de la signature…</p>';
     A.getCert(n).then(async c => { if (!c) { out.innerHTML = `<p class="notice bad-n"><b>✗ Aucun certificat ne porte le numéro ${esc(n)}.</b> Vérifiez le numéro, ou écrivez-nous depuis la page Contact.</p>`; return; }
       const vs = await certVerify(c); out.innerHTML = vsBanner(vs, c) + (vs.st === 'faux' ? '' : certHTML(c, vs)); })
       .catch(() => { out.innerHTML = '<p class="notice bad-n">La vérification n’a pas abouti. Vérifiez votre connexion internet et réessayez.</p>'; }); };
-  f.addEventListener('submit', e => { e.preventDefault(); const n = f.elements.num.value.trim().toUpperCase(); history.replaceState(null, '', '#verifier-' + n); check(n); });
-  if (num) check(num);
+  f.addEventListener('submit', e => { e.preventDefault(); const n = f.elements.num.value.trim().toUpperCase(), c = f.elements.code.value.trim().toUpperCase(); history.replaceState(null, '', '#verifier-' + n + (c ? '~' + c : '')); check(n, c); });
+  if (num) { const [n, c] = String(num).toUpperCase().split('~'); check(n, c); }
 }
 
 // ---------- avis des élèves : à la fin de chaque parcours (clé « p:<parcours> ») et de chaque espace (clé « e:<espace> »)
