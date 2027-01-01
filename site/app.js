@@ -945,12 +945,12 @@ function inAppNotice(el) {
   const box = el.closest('.actions') || el.parentElement; if (!box || (box.nextElementSibling && box.nextElementSibling.classList.contains('inapp'))) return;
   box.insertAdjacentHTML('afterend', `<div class="notice inapp" role="alert"><b>Ouvrez Lisân Campus dans votre navigateur pour vous connecter.</b> Vous êtes dans le navigateur de ${esc(app)}, où Google n’autorise pas la connexion. Touchez le menu (⋮ ou ···) puis « Ouvrir dans le navigateur » (Chrome ou Safari), ou copiez l’adresse :
     <div class="actions"><button type="button" class="btn small" data-copy-url="1">Copier l’adresse du site</button></div></div>`);
-  const c = box.parentElement.querySelector('[data-copy-url]'); if (c) c.onclick = () => { const u = 'https://lisan-campus.pages.dev/' + location.hash;
+  const c = box.parentElement.querySelector('[data-copy-url]'); if (c) c.onclick = () => { const u = 'https://lisancampus.com/' + location.hash;
     try { navigator.clipboard.writeText(u).then(() => { c.textContent = 'Adresse copiée : collez-la dans Chrome ou Safari'; }); } catch (e) { c.textContent = u; } };
 }
 // ---------- mode d'emploi en vidéo (format téléphone, outils/video/guide) : accueil et page #guide ; lecture seulement au toucher
 const GUIDE_DUR = '2 min 13';                            // durée de media/guide-720.mp4 (à changer quand la vidéo est refaite)
-const GUIDE_STEPS = ['Ouvrez lisan-campus.pages.dev sur téléphone ou sur ordinateur (sur téléphone, ajoutez-le à l’écran d’accueil)', 'Choisissez votre espace', 'Essayez la première leçon, sans compte',
+const GUIDE_STEPS = ['Ouvrez lisancampus.com sur téléphone ou sur ordinateur (sur téléphone, ajoutez-le à l’écran d’accueil)', 'Choisissez votre espace', 'Essayez la première leçon, sans compte',
   'Connectez-vous avec votre compte Google', 'Remplissez votre fiche d’inscription', 'Recevez votre numéro d’inscription', 'Lisez ou écoutez chaque leçon',
   'Validez la leçon avec le mini-exercice', 'Révisez avec les cartes', 'Passez l’évaluation, donnez votre avis et demandez votre certificat, signé après vérification', 'Suivez l’actualité juridique, expliquée pas à pas', 'Suivez votre campus : objectifs du jour, série, XP, progrès et distinctions ; comparez-vous chaque semaine et programmez un rappel', 'Naviguez avec la barre du bas (Accueil, Apprendre : les espaces, leurs parcours et leurs leçons, Réviser, Bibliothèque, Progrès), le fil « Vous êtes ici » et les flèches ← → de l’en-tête ; tout le reste est dans le menu, rangé par groupes, avec vos dernières pages'];
 const NB_FR = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze'];

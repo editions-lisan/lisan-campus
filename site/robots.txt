@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /verification/
 
-Sitemap: https://lisan-campus.pages.dev/sitemap.xml
+Sitemap: https://lisancampus.com/sitemap.xml

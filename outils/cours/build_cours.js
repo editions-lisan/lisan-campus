@@ -30,7 +30,7 @@ const angDoc = (n, lvl, nov, sub, cn) => { const L = ANG['ang' + n], R = ANG['an
   return { id: 'ang' + n, m: { lessons: [...L.lessons, ...R.lessons], cards: [...L.cards, ...R.cards] }, dir: 'livres/anglais', file: `parler-anglais-niveau-${n}.pdf`,
     title: 'Parler anglais · Niveau ' + n, sub,  year: "Édition 2026-2027", lvl: 'Parler anglais · ' + lvl, foot: 'Lisân Campus · Parler anglais', cn, lexT: 'Les mots du niveau et du mini-roman, par ordre alphabétique.',
     parts: [[L.title, L.lessons.map(l => l.id)], [R.title, R.lessons.map(l => l.id)]],
-    note: `Ce livre accompagne le niveau ${n} de l'espace « Parler anglais » de Lisân Campus : chaque leçon avec ses mots, son dialogue traduit, sa grammaire, sa prononciation, les phrases à dire à voix haute, la dictée et l'exercice corrigé, puis le mini-roman du niveau, précédé de son champ lexical, avec le texte anglais et sa traduction. Sur lisan-campus.pages.dev, chaque mot, chaque réplique et chaque chapitre s'écoutent, et le micro aide à répéter et à jouer les dialogues.` }; };
+    note: `Ce livre accompagne le niveau ${n} de l'espace « Parler anglais » de Lisân Campus : chaque leçon avec ses mots, son dialogue traduit, sa grammaire, sa prononciation, les phrases à dire à voix haute, la dictée et l'exercice corrigé, puis le mini-roman du niveau, précédé de son champ lexical, avec le texte anglais et sa traduction. Sur lisancampus.com, chaque mot, chaque réplique et chaque chapitre s'écoutent, et le micro aide à répéter et à jouer les dialogues.` }; };
 
 // ---------- plan de chaque document
 const ANNEE = 'Année universitaire 2026-2027';
@@ -55,13 +55,13 @@ const DOCS = [
     annexes: [['Annexe 1 · Le polycopié du cours (texte intégral)', 'cours-droit-civil-personnes.pdf'], ['Annexe 2 · Les fiches de travaux dirigés (énoncés)', 'td-droit-civil-personnes-2026-2027.pdf']] },
   { id: 'annales', m: ANNALES, file: 'sujets-examen-corriges-l1.pdf', title: "Sujets d'examen corrigés", sub: 'Droit des personnes · Droit constitutionnel', parts: ANNALES.parts,
     cn: 'Méthode, sept cas pratiques et trois exercices corrigés, sujets de dissertation avec plans',
-    note: "Ce recueil prépare aux examens de première année : des cas pratiques et des exercices écrits pour Lisân Campus, sur les problèmes de droit les plus souvent posés, avec un corrigé rédigé selon le droit ivoirien en vigueur, et une sélection de sujets de dissertation reliés aux leçons du site à revoir. Il se travaille avec les leçons, les mini-exercices et les évaluations de lisan-campus.pages.dev." },
+    note: "Ce recueil prépare aux examens de première année : des cas pratiques et des exercices écrits pour Lisân Campus, sur les problèmes de droit les plus souvent posés, avec un corrigé rédigé selon le droit ivoirien en vigueur, et une sélection de sujets de dissertation reliés aux leçons du site à revoir. Il se travaille avec les leçons, les mini-exercices et les évaluations de lisancampus.com." },
   { id: 'examens', m: EXAMENS, file: 'annales-examens-l1-corrigees.pdf', title: 'Annales des examens de Licence 1', sub: 'Vingt et un sujets classés par matière et leur corrigé général', parts: EXAMENS.parts,
     cn: 'Quatorze matières · sujets de 2021-2022 à 2026-2027 · notions qui reviennent · corrigé complet',
-    note: "Ces annales réunissent les sujets réellement posés en première année de droit, classés par matière, avec l'analyse des notions qui reviennent et un corrigé général rédigé selon le droit ivoirien en vigueur. Elles se travaillent avec les leçons, les mini-exercices et les évaluations de lisan-campus.pages.dev." },
+    note: "Ces annales réunissent les sujets réellement posés en première année de droit, classés par matière, avec l'analyse des notions qui reviennent et un corrigé général rédigé selon le droit ivoirien en vigueur. Elles se travaillent avec les leçons, les mini-exercices et les évaluations de lisancampus.com." },
   { id: 'en', m: EN, file: 'cours-anglais-juridique.pdf', title: 'Anglais juridique', sub: 'Legal English : se présenter, le cours en onze unités et le sujet d\'examen corrigé', parts: EN.parts,
     cn: 'La présentation de soi en sept étapes · onze unités illustrées · le Final English test corrigé · lexique',
-    note: "Ce support prépare à la composition d'anglais juridique : la présentation de soi sur le modèle du cours, les onze unités de Lisân Campus avec leur vocabulaire, leurs dialogues traduits et leurs exercices corrigés, puis le sujet d'examen et ses réponses modèles. Chaque mot et chaque dialogue s'écoutent sur lisan-campus.pages.dev, dans le parcours « Anglais juridique » de l'espace Droit." },
+    note: "Ce support prépare à la composition d'anglais juridique : la présentation de soi sur le modèle du cours, les onze unités de Lisân Campus avec leur vocabulaire, leurs dialogues traduits et leurs exercices corrigés, puis le sujet d'examen et ses réponses modèles. Chaque mot et chaque dialogue s'écoutent sur lisancampus.com, dans le parcours « Anglais juridique » de l'espace Droit." },
   { id: 'dm', m: S.M_DM, file: 'cours-droit-musulman.pdf', title: 'Droit musulman', sub: 'La Charia et les sources du droit musulman',
     parts: [
       ['Chapitre 1 · Définitions et compréhension de la Charia', ['charia']],
@@ -228,7 +228,7 @@ function build(d) {
 <p class="cn">${d.cn ? esc(d.cn) : `Cours complet · ${nb} leçons, exercices corrigés et lexique`}</p>
 <div class="brand"><img src="file://${path.join(SITE, 'logo.png')}" alt=""><div><b>Lisân Campus</b><span>Éditions Lisân</span></div></div></div></section>
 <section class="front"><h2 class="fh">Sommaire</h2><ol class="toc">${tocHTML}</ol>
-<p class="note">${d.note ? esc(d.note) : "Ce document rassemble le cours de la matière tel qu'il est enseigné sur Lisân Campus : chaque leçon, ses encadrés et ses exercices avec leur corrigé. Il se lit en complément des leçons à écouter, des mini-exercices, des cartes de révision et de l'évaluation du parcours, sur lisan-campus.pages.dev."}</p></section>
+<p class="note">${d.note ? esc(d.note) : "Ce document rassemble le cours de la matière tel qu'il est enseigné sur Lisân Campus : chaque leçon, ses encadrés et ses exercices avec leur corrigé. Il se lit en complément des leçons à écouter, des mini-exercices, des cartes de révision et de l'évaluation du parcours, sur lisancampus.com."}</p></section>
 ${body}</body></html>`;
 }
 

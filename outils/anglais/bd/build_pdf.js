@@ -41,7 +41,7 @@ html, body { margin: 0; padding: 0; background: #fff; } * { -webkit-print-color-
 .fi p { margin: 0 0 3mm; font-size: ${k === 'a4' ? 16 : 11.5}pt; line-height: 1.4; max-width: 88%; } .fi .code { width: ${k === 'a4' ? 62 : 42}mm; background: #fff; padding: 2mm; border: .8mm solid #1d1a26; border-radius: 3mm; margin: 2mm 0 3mm; }
 .fi a { color: #1f3f97; font-weight: 700; text-decoration: none; } .fi .c { margin-top: 5mm; font-size: ${k === 'a4' ? 11 : 8.5}pt; }`;
 function html(id, ep, k) {
-  const g = G[k], S = SERIES[id.slice(0, 2)], url = `lisan-campus.pages.dev/#bd-${id}`, P = ep.panels; let n = 1; const pg = [];
+  const g = G[k], S = SERIES[id.slice(0, 2)], url = `lisancampus.com/#bd-${id}`, P = ep.panels; let n = 1; const pg = [];
   const [ck, cy] = COUV[id] || [P.length, 22], cov = P[ck - 1];
   pg.push(`<section class="pg co"><img class="im" style="object-position:50% ${cy}%" src="${jpg(cov.img)}" alt=""><div class="ba"></div><div class="tx"><div class="t1">${esc(S.titre[0])}</div><div class="t2">${esc(S.titre[1])}</div><div class="ep">${esc(ep.no)} · ${esc(ep.title)}</div><div class="su">${esc(S.sub)} · Lisân Campus</div></div></section>`);
   for (let i = 0; i < P.length; i += g.per) pg.push(`<section class="pg bd-strip cases">${P.slice(i, i + g.per).map(panel).join('')}<div class="num">${esc(S.titre.join(' '))} · ${esc(ep.no)} · ${++n}</div></section>`);

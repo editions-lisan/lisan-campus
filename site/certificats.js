@@ -7,7 +7,7 @@ const CERT_QUIZ = 80;                                    // score minimal à l'�
 const LEGACY_QUIZ = 70, EVAL_KEY = id => id + '@eval';
 const quizBest = s => { const e = state.quiz[EVAL_KEY(s.id)], o = state.quiz[s.id]; return e === undefined ? o : (o !== undefined && o >= LEGACY_QUIZ && o > e ? o : e); };
 const quizOk = s => (state.quiz[EVAL_KEY(s.id)] || 0) >= CERT_QUIZ || (state.quiz[s.id] || 0) >= LEGACY_QUIZ;
-const SITE_URL = 'https://lisan-campus.pages.dev/';
+const SITE_URL = 'https://lisancampus.com/';
 const verifUrl = num => `${SITE_URL}#verifier-${num}`;
 
 // ---------- conditions
@@ -224,7 +224,7 @@ function certHTML(c, vs) {
         <div class="cert-sign"><b>Mouhamadou CISSEMA</b><span>Fondateur des Éditions Lisân</span>${signed ? '<i>Signé numériquement</i>' : ''}</div>
         <div class="cert-qr">${qrSvg(verifUrl(c.num))}<span>Scannez pour vérifier</span></div>
       </footer>
-      <p class="cert-check">Vérification : lisan-campus.pages.dev/#verifier — le numéro, le nom, les résultats et le code de contrôle doivent correspondre exactement.</p>
+      <p class="cert-check">Vérification : lisancampus.com/#verifier — le numéro, le nom, les résultats et le code de contrôle doivent correspondre exactement.</p>
     </div></article>`;
   const rows = grand ? (c.notes || []).map(n => `<tr><td>${esc(n[0])}</td><td>${n[1] === null || n[1] === undefined ? '—' : Number(n[1]) + ' %'}</td><td>${esc(mentionFor(n[1]))}</td></tr>`).join('') : '';
   const verso = `<article class="cert cert-verso${grand ? ' grand' : ''}${pending ? ' pending' : ''}" aria-label="Relevé de formation ${esc(c.num)}">
@@ -245,7 +245,7 @@ function certHTML(c, vs) {
         <section class="cv-sec"><h3>Authenticité</h3>
           <div class="cv-auth">${certPrint(ctrl)}<div><b class="cv-st ${VS_LABEL[vs.st] ? VS_LABEL[vs.st][0] : 'old'}">${esc((VS_LABEL[vs.st] || VS_LABEL.cle)[1])}</b>
             <small>${signed ? `Ce certificat est signé par la clé des Éditions Lisân (ECDSA P-256, empreinte de la clé ${esc(c.kid || '')}). Le moindre changement d’une lettre, d’un chiffre ou d’une date rend la signature invalide.` : pending ? 'Ce certificat sera signé numériquement par les Éditions Lisân après vérification de la progression.' : 'Inscrit au registre public de Lisân Campus.'}</small></div></div>
-          <dl><dt>Code de contrôle</dt><dd class="cert-code">${esc(ctrl)}</dd><dt>Registre</dt><dd>lisan-campus.pages.dev/#verifier-${esc(c.num)}</dd></dl>
+          <dl><dt>Code de contrôle</dt><dd class="cert-code">${esc(ctrl)}</dd><dt>Registre</dt><dd>lisancampus.com/#verifier-${esc(c.num)}</dd></dl>
           <div class="cv-qr">${qrSvg(verifUrl(c.num))}<span>Vérifier en ligne</span></div>
           <p class="cv-legal">Certificat délivré par les Éditions Lisân (Lisân Campus), organisme privé de formation en ligne. Il atteste le suivi et la réussite d’un parcours de formation ; il ne constitue pas un diplôme d’État. Toute modification de ce document le rend invalide.</p></section>
       </div></div></article>`;
@@ -308,7 +308,7 @@ function viewVerify(num) {
     <form class="form verify-form" id="verify-form"><label>Numéro du certificat ou de la distinction<input name="num" value="${esc(String(num || '').split('~')[0])}" placeholder="LCC-2026-XXXXXXXX ou 3T-S26-00" autocomplete="off" autocapitalize="characters" required></label>
       <label>Code de contrôle <span class="meta">(distinction Darajât seulement)</span><input name="code" value="${esc(String(num || '').split('~')[1] || '')}" placeholder="4 caractères" maxlength="8" autocomplete="off" autocapitalize="characters"></label>
       <div class="actions"><button type="submit" class="btn">Vérifier</button></div></form>
-    <div id="verify-out" aria-live="polite">${A ? '' : '<p class="notice">La vérification n’est pas disponible sur cet aperçu : ouvrez lisan-campus.pages.dev.</p>'}</div>
+    <div id="verify-out" aria-live="polite">${A ? '' : '<p class="notice">La vérification n’est pas disponible sur cet aperçu : ouvrez lisancampus.com.</p>'}</div>
     <section class="panel"><h2>Comment le certificat est protégé</h2><ul>
       <li><b>Signature numérique</b> : chaque certificat est signé par la clé des Éditions Lisân (ECDSA P-256). Cette page recalcule la signature à partir du nom, du parcours, des résultats et de la date : le moindre changement est détecté.</li>
       <li><b>Registre</b> : seul un certificat vérifié et signé par l’administration entre au registre ; aucun élève ne peut y écrire.</li>

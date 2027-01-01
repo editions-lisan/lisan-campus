@@ -172,8 +172,8 @@ function icsFile(h) {
   const d = new Date(); if (d.getHours() >= h) d.setDate(d.getDate() + 1);
   const p2 = n => String(n).padStart(2, '0'), day = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`, now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Editions Lisan//Lisan Campus//FR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
-    `UID:rappel-${Date.now().toString(36)}@lisan-campus.pages.dev`, `DTSTAMP:${now}`, `DTSTART:${day}T${p2(h)}0000`, 'DURATION:PT15M', 'RRULE:FREQ=DAILY',
-    'SUMMARY:Lisân Campus : ma séance du jour', 'DESCRIPTION:Dix minutes pour garder ma série et avancer dans mes cours.\\nhttps://lisan-campus.pages.dev/', 'URL:https://lisan-campus.pages.dev/',
+    `UID:rappel-${Date.now().toString(36)}@lisancampus.com`, `DTSTAMP:${now}`, `DTSTART:${day}T${p2(h)}0000`, 'DURATION:PT15M', 'RRULE:FREQ=DAILY',
+    'SUMMARY:Lisân Campus : ma séance du jour', 'DESCRIPTION:Dix minutes pour garder ma série et avancer dans mes cours.\\nhttps://lisancampus.com/', 'URL:https://lisancampus.com/',
     'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Lisân Campus : ma séance du jour', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
 }
 document.addEventListener('change', e => { if (e.target.id !== 'rem-h') return; const p = remindPrefs(); p.hour = +e.target.value; store.set('remind', p); remindStore();

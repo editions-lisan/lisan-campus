@@ -8,7 +8,7 @@ from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 from openpyxl.utils import get_column_letter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SITE_URL = 'https://lisan-campus.pages.dev/'
+SITE_URL = 'https://lisancampus.com/'
 man = json.load(open(os.path.join(HERE, 'mots_audio.json'), encoding='utf8'))
 SRC = 'Existant recoupé : récitation d’al-Ḥouṣarî (al-Muṣḥaf al-mu‘allim), extrait calé lettre par lettre'
 

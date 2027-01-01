@@ -10,7 +10,7 @@
   {
    "step": 1,
    "title": "Ouvrez le site",
-   "caption": "Ouvrez lisan-campus.pages.dev sur téléphone ou sur ordinateur : même compte, même progression. Sur téléphone, ajoutez-le à l’écran d’accueil.",
+   "caption": "Ouvrez lisancampus.com sur téléphone ou sur ordinateur : même compte, même progression. Sur téléphone, ajoutez-le à l’écran d’accueil.",
    "say": "Ouvrez lissâne campus, point pages, point dève, sur votre téléphone ou sur votre ordinateur : c'est le même compte, et la même progression. Sur téléphone, ajoutez le site à l'écran d'accueil : il s'ouvre comme une application.",
    "shots": [
     {
@@ -299,7 +299,7 @@
   },
   {
    "kind": "outro",
-   "caption": "lisan-campus.pages.dev · Bonne étude !",
+   "caption": "lisancampus.com · Bonne étude !",
    "say": "Lissâne Campus. Bonne étude !"
   }
  ]

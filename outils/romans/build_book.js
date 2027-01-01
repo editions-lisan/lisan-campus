@@ -191,7 +191,7 @@ const htmlFront = B2 ? (`<!doctype html><html lang="en"><head><meta charset="utf
 <p>© 2026 Éditions Lisân. All rights reserved.</p>
 <p>This is a work of fiction. The characters, the law firm Kouassi &amp; Traoré, the cases and the court decisions in this book are invented; any resemblance to real persons is coincidental. The legal rules mentioned in the story are explained simply for learners and do not replace the advice of a lawyer.</p>
 <p>Cover and illustrations: Éditions Lisân.</p>
-<p>Read and listen online, with a French translation of every paragraph: Lisân Campus, lisan-campus.pages.dev.</p>
+<p>Read and listen online, with a French translation of every paragraph: Lisân Campus, lisancampus.com.</p>
 <p>First edition: November 2026.</p></section>
 <section class="front dedic"><p>To every student<br>who asks the right question<br>on the very first day.</p></section>
 <section class="front contents"><h3 class="sec">Contents</h3><ul class="toc">${toc}</ul></section>

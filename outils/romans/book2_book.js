@@ -29,7 +29,7 @@ module.exports = {
 <p>© 2026 Éditions Lisân. All rights reserved.</p>
 <p>This is a work of fiction. The characters, the law firm Kouassi &amp; Traoré, the building and the case in this book are invented; any resemblance to real persons is coincidental. The legal rules mentioned in the story are those of Côte d’Ivoire, explained simply for learners; they do not replace the advice of a lawyer.</p>
 <p>Cover and illustrations: Éditions Lisân.</p>
-<p>Read and listen online, with a French translation of every paragraph: Lisân Campus, lisan-campus.pages.dev.</p>
+<p>Read and listen online, with a French translation of every paragraph: Lisân Campus, lisancampus.com.</p>
 <p>First edition: December 2026.</p>`,
   dedic: 'To every tenant who keeps the receipts,<br>and every landlord<br>who answers the phone.',
   reader: [

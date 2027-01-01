@@ -139,7 +139,7 @@ def qr_for(s, a):
 from suras import SURAS
 def ref(s, a): return f'{SURAS[s]}, {a}'
 
-SITE_URL = 'https://lisan-campus.pages.dev/'
+SITE_URL = 'https://lisancampus.com/'
 
 def qr_url(u, name):
     """code QR d'une adresse quelconque (fichier imglc2_qr_<name>.png)"""

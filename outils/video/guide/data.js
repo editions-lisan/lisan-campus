@@ -12,7 +12,7 @@ window.SCENES = [
  {
   "step": 1,
   "title": "Ouvrez le site",
-  "caption": "Ouvrez lisan-campus.pages.dev sur téléphone ou sur ordinateur : même compte, même progression. Sur téléphone, ajoutez-le à l’écran d’accueil.",
+  "caption": "Ouvrez lisancampus.com sur téléphone ou sur ordinateur : même compte, même progression. Sur téléphone, ajoutez-le à l’écran d’accueil.",
   "shots": [
    {
     "img": "home",
@@ -329,7 +329,7 @@ window.SCENES = [
  },
  {
   "kind": "outro",
-  "caption": "lisan-campus.pages.dev · Bonne étude !",
+  "caption": "lisancampus.com · Bonne étude !",
   "t0": 129.281,
   "d": 4.125,
   "speech": 2.125

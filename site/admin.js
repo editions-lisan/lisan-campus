@@ -465,7 +465,7 @@ const MAJ = { id: '2026-11-27', titre: 'Mise à jour de Lisân Campus', texte: `
 • En droit : des sujets d’examen corrigés, la Charte des Nations Unies et le Statut de la Cour internationale de Justice.
 • Le mode d’emploi en vidéo, refait pour tout montrer.
 
-Ouvrez le site : https://lisan-campus.pages.dev
+Ouvrez le site : https://lisancampus.com
 Si l’application est installée, touchez le logo en haut de l’écran pour recevoir la dernière version.` };
 const MAJ_DRAFT = 'lc.maj.draft';
 const majDraft = () => { try { const d = JSON.parse(localStorage.getItem(MAJ_DRAFT) || 'null'); if (d && d.id === MAJ.id) return d.t; } catch (e) {} return MAJ.texte; };
@@ -558,6 +558,10 @@ async function cgAuto() {                                 // signature automatiq
   adminRun.cgAutoN = n;
 }
 function cgKeyPanel() { return `<section class="panel cg-key" id="cg-key"><h2>🔐 Signature numérique</h2><p class="meta">Chargement…</p></section>`; }
+const cgCreateForm = () => `<form class="cg-f" data-cg-create="1"><h3>Créer la clé</h3><label>Phrase secrète (12 caractères au moins)<input type="password" name="p1" autocomplete="new-password" minlength="12" required></label>
+      <label>La même, encore une fois<input type="password" name="p2" autocomplete="new-password" minlength="12" required></label>
+      <p class="meta">Un fichier de sauvegarde chiffré est téléchargé : gardez-le en lieu sûr (clé USB, Drive) avec la phrase secrète, à part. Sans eux, une clé perdue ne se retrouve pas.</p>
+      <button type="submit" class="btn small">Créer la clé et la sauvegarde</button><p class="cg-msg meta" aria-live="polite"></p></form>`;
 async function cgKeyStatus() {
   const box = document.getElementById('cg-key'); if (!box) return;
   if (!(window.lcSign && lcSign.ready)) { box.innerHTML = '<h2>🔐 Signature numérique</h2><p class="notice bad-n">Ce navigateur ne sait pas signer (WebCrypto absent). Utilisez Chrome ou Safari à jour.</p>'; return; }
@@ -572,12 +576,11 @@ async function cgKeyStatus() {
     box._k = k; return; }
   box.innerHTML = `<h2>🔐 Signature numérique</h2>
     <p>Les certificats sont désormais signés par la clé des Éditions Lisân. Elle est créée ici, sur cet appareil, et n’en sort jamais en clair.${pub ? ` Une clé est déjà publiée (empreinte <code>${esc(pub.kid)}</code>) : installez-la depuis son fichier de sauvegarde.` : ''}</p>
-    <div class="cg-forms"><form class="cg-f" data-cg-create="1"><h3>Créer la clé</h3><label>Phrase secrète (12 caractères au moins)<input type="password" name="p1" autocomplete="new-password" minlength="12" required></label>
-      <label>La même, encore une fois<input type="password" name="p2" autocomplete="new-password" minlength="12" required></label>
-      <p class="meta">Un fichier de sauvegarde chiffré est téléchargé : gardez-le en lieu sûr (clé USB, Drive) avec la phrase secrète, à part. Sans eux, une clé perdue ne se retrouve pas.</p>
-      <button type="submit" class="btn small">Créer la clé et la sauvegarde</button><p class="cg-msg meta" aria-live="polite"></p></form>
+    <div class="cg-forms">${pub ? '' : cgCreateForm()}
     <form class="cg-f" data-cg-restore="1"><h3>Installer depuis une sauvegarde</h3><label>Fichier de sauvegarde<input type="file" name="f" accept="application/json,.json" required></label>
-      <label>Phrase secrète<input type="password" name="p" autocomplete="current-password" required></label><button type="submit" class="btn small ghost">Installer la clé</button><p class="cg-msg meta" aria-live="polite"></p></form></div>`;
+      <label>Phrase secrète<input type="password" name="p" autocomplete="current-password" required></label><button type="submit" class="btn small ghost">Installer la clé</button><p class="cg-msg meta" aria-live="polite"></p></form></div>
+    ${pub ? `<p class="meta">La clé est gardée par le navigateur pour chaque adresse : celle installée sur lisan-campus.pages.dev ne se voit pas ici. Installez-la avec son fichier de sauvegarde, ou continuez à signer depuis l’ancienne adresse.</p>
+    <details class="panel"><summary>La clé et sa sauvegarde sont perdues toutes les deux</summary><p class="notice bad-n">N’en créez une nouvelle qu’en dernier recours : ses signatures seront refusées par la page de vérification tant qu’elle n’est pas ajoutée au code du site.</p>${cgCreateForm()}</details>` : ''}`;
 }
 // sauvegarde chiffrée de la clé : gardée sur l'appareil, à télécharger, à partager (Google Drive, e-mail) ou à copier, d'un geste
 const cgBkDone = k => store.get('cgbk', '') === k.kid;
