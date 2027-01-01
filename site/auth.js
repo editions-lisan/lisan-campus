@@ -4,7 +4,7 @@
   const CFG = window.LISAN_FIREBASE;
   if (!CFG || !CFG.apiKey) return;                       // pas de configuration : le site reste en accès libre
   const V = '10.12.2', BASE = `https://www.gstatic.com/firebasejs/${V}/`;
-  const load = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+  const load = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
   const cache = { get(k, d) { try { const v = localStorage.getItem('lc.auth.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
                   set(k, v) { try { localStorage.setItem('lc.auth.' + k, JSON.stringify(v)); } catch (e) {} } };
   let fb = null, user = null, profile = cache.get('profile', null), timer = null, pending = true;
@@ -45,6 +45,7 @@
     unlocked: id => !!(me() && acces && acces.uid === (me() || {}).uid && acces.parcours && acces.parcours[id]),
     signIn() {
       if (!fb) return Promise.reject(new Error('Connexion indisponible'));
+      warmNet();
       const p = new fb.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
       return fb.auth().signInWithPopup(p).catch(e => {
         if (e && /popup-blocked|operation-not-supported/.test(e.code || '')) return fb.auth().signInWithRedirect(p);
@@ -58,13 +59,13 @@
       if (!fb) return;
       if (user && synced === user.uid) {
         clearTimeout(timer); timer = null; dueAt = 0;
-        await Promise.race([doc().set({ progress: progressData() }, { merge: true }).catch(() => {}), new Promise(r => setTimeout(r, 10000))]);
+        await Promise.race([doc().set({ progress: progressData() }, { merge: true }).catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
       }
       if (unsub) { unsub(); unsub = null; }
       await fb.auth().signOut();
     },
     // vrai tant que la progression du compte n'a pas encore été lue sur le serveur (accueil : « Récupération de votre progression… »)
-    syncing: () => !!(user && synced !== user.uid),
+    syncing: () => { const u = me(); return !!(u && synced !== u.uid); },
     enroll(id, info, reponses) {                         // fiche personnelle + inscription à un espace
       if (!user) return Promise.reject(new Error('non connecté'));
       const num = numero(id), date = new Date().toISOString();
@@ -365,13 +366,39 @@
   // Lecture du compte sur le serveur : le site attend la réponse du serveur aussi longtemps qu'il le faut (réseau lent : écoute Firestore,
   // sans délai coupé), en affichant entre-temps la copie gardée par l'appareil ; à la première réponse du serveur : fiche, inscriptions,
   // certificats, avis, puis progression réunie (compte + appareil + copie mise de côté) et renvoyée au compte. Rien n'est envoyé avant.
+  // Lecture directe (une seule requête, API REST de Firestore) lancée en même temps que l'écoute : l'écoute doit d'abord ouvrir un canal
+  // continu, ce qui peut prendre plusieurs secondes sur un réseau mobile ; la première réponse du serveur gagne, l'autre est ignorée.
+  const ORIGINS = ['https://firestore.googleapis.com', 'https://identitytoolkit.googleapis.com', 'https://securetoken.googleapis.com'];
+  let warmed = false;
+  function warmNet() { if (warmed) return; warmed = true; ORIGINS.forEach(h => { const l = document.createElement('link'); l.rel = 'preconnect'; l.href = h; l.crossOrigin = 'anonymous'; document.head.appendChild(l); }); }
+  function restVal(v) {                                  // valeur au format REST → valeur ordinaire (dates en texte ISO, comprises par iso())
+    if (!v) return null;
+    if ('mapValue' in v) return restMap(v.mapValue.fields);
+    if ('arrayValue' in v) return (v.arrayValue.values || []).map(restVal);
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return Number(v.doubleValue);
+    for (const k of ['stringValue', 'booleanValue', 'timestampValue', 'referenceValue', 'bytesValue', 'geoPointValue']) if (k in v) return v[k];
+    return null;
+  }
+  function restMap(f) { const o = {}; Object.entries(f || {}).forEach(([k, v]) => { o[k] = restVal(v); }); return o; }
+  async function quickRead(u) {
+    const t = await u.getIdToken();
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents/users/${encodeURIComponent(u.uid)}`, { headers: { Authorization: 'Bearer ' + t }, cache: 'no-store' });
+    if (!r.ok && r.status !== 404) return;               // refus ou panne : l'écoute Firestore répondra
+    const j = r.ok ? await r.json() : { fields: {} };    // 404 : compte tout neuf, rien à récupérer
+    if (!j || !j.fields || !user || user.uid !== u.uid || synced === u.uid) return;
+    if (unsub) { unsub(); unsub = null; }
+    retryN = 0; accountRead(u, restMap(j.fields));
+  }
   function syncAccount(u) {
     if (unsub) { unsub(); unsub = null; }
     let shown = false;
+    quickRead(u).catch(() => {});
     unsub = doc().onSnapshot({ includeMetadataChanges: true }, snap => {
       if (!user || user.uid !== u.uid) { if (unsub) { unsub(); unsub = null; } return; }
       if (snap.metadata.fromCache) {                    // copie de l'appareil : affichage seulement, en attendant le serveur
-        if (!shown && snap.exists) { shown = true; const d = snap.data() || {}; readProfile(d); if (mergeProgress(d.progress)) rerender(); }
+        const d = snap.exists ? (snap.data() || {}) : {};
+        if (!shown && (d.progress || d.spaces || d.profile)) { shown = true; readProfile(d); if (mergeProgress(d.progress)) rerender(); }
         return;
       }
       if (unsub) { unsub(); unsub = null; }
@@ -420,9 +447,8 @@
   }
   window.LisanAuth = LisanAuth;
   LisanAuth.ready = (async () => {
-    await load(BASE + 'firebase-app-compat.js');
-    await load(BASE + 'firebase-auth-compat.js');
-    await load(BASE + 'firebase-firestore-compat.js');
+    if (lastUser) warmNet();
+    await Promise.all(['app', 'auth', 'firestore'].map(n => load(`${BASE}firebase-${n}-compat.js`)));   // téléchargées ensemble, exécutées dans l'ordre
     fb = window.firebase; fb.initializeApp(CFG);
     try { fb.firestore().settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
     try { fb.firestore().enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) {}

@@ -89,25 +89,35 @@ function divInfo() {
   return { tot, name: d[0], color: d[2], next: n ? n[0] : '', left: n ? n[1] - tot : 0, pct: n ? Math.round((tot - d[1]) / (n[1] - d[1]) * 100) : 100 };
 }
 
+// progression du compte pas encore reçue et rien à montrer sur cet appareil : des points d'attente, jamais des zéros
+let cwSince = 0;                                       // au bout de 15 s sans réponse, l'accueil ordinaire revient (la récupération continue)
+function campusWaiting() {
+  const A = AUTH();
+  if (!(A && A.user() && A.syncing && A.syncing() && navigator.onLine !== false && !lessonsDone() && !studyMin())) { cwSince = 0; return false; }
+  if (!cwSince) { cwSince = Date.now(); setTimeout(() => { if (cwSince && /^#?(accueil)?$/.test(location.hash)) route(); }, 15200); }
+  return Date.now() - cwSince < 15000;
+}
 // ---------- zone du haut : l'élève, sa division, sa série, ses XP de la semaine, son objectif du jour
 function campusTop() {
-  const L = learner(), st = streak(), t = state.days[dayKey()] || 0, pct = Math.min(100, Math.round(t / DAY_GOAL * 100)), due = revDue().length, D = divInfo();
+  const L = learner(), st = streak(), t = state.days[dayKey()] || 0, pct = Math.min(100, Math.round(t / DAY_GOAL * 100)), due = revDue().length, W = campusWaiting(), D = W ? null : divInfo(), w = x => W ? '…' : x;
   const h = new Date().getHours(), hello = h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour';
   return `<section class="ctop" aria-label="Mon tableau de bord">
     <div class="ct-id">${avatar(L, 'ct-av')}<div class="ct-name"><small>${L.first ? hello : 'Bienvenue sur Lisân Campus'}</small><b>${L.first ? esc(L.first) : 'Votre campus'}</b>
       ${D ? `<a class="ct-div" href="#progression" style="--dc:${D.color}">${KHATAM_SVG('ct-div-k')}Division ${esc(D.name)} · ${nf(D.tot)} XP</a>` : ''}</div>
       ${L.A && !L.u ? '<button type="button" class="btn small ct-login" data-auth="signin">Se connecter</button>' : ''}</div>
     <div class="ct-stats">
-      <a class="ct-st${st ? ' on' : ''}" href="#progression" style="--k:#e3762b">${ci('flame')}<b>${st}</b><small>${st > 1 ? 'jours de suite' : 'jour de suite'}</small></a>
-      ${typeof xpWeek === 'function' ? `<a class="ct-st" href="#classement" style="--k:#7c4dde">${ci('bolt')}<b>${nf(xpWeek())}</b><small>XP cette semaine</small></a>` : ''}
-      <a class="ct-st${due ? ' on' : ''}" href="#revisions" style="--k:#1f7a5c">${ci('rev')}<b>${due}</b><small>${due > 1 ? 'questions à revoir' : 'question à revoir'}</small></a>
-      <a class="ct-st ct-goal" href="#progression" style="--k:var(--gold);--p:${pct}"><span class="ct-ring"><i>${pct >= 100 ? ci('check') : ''}</i></span><b>${pct >= 100 ? Math.floor(t / 60) : Math.floor(t / 60) + '/' + DAY_GOAL / 60}</b><small>${pct >= 100 ? 'min · objectif atteint' : 'min aujourd’hui'}</small></a>
+      <a class="ct-st${st ? ' on' : ''}" href="#progression" style="--k:#e3762b">${ci('flame')}<b>${w(st)}</b><small>${st > 1 ? 'jours de suite' : 'jour de suite'}</small></a>
+      ${typeof xpWeek === 'function' ? `<a class="ct-st" href="#classement" style="--k:#7c4dde">${ci('bolt')}<b>${w(nf(xpWeek()))}</b><small>XP cette semaine</small></a>` : ''}
+      <a class="ct-st${due ? ' on' : ''}" href="#revisions" style="--k:#1f7a5c">${ci('rev')}<b>${w(due)}</b><small>${due > 1 ? 'questions à revoir' : 'question à revoir'}</small></a>
+      <a class="ct-st ct-goal" href="#progression" style="--k:var(--gold);--p:${pct}"><span class="ct-ring"><i>${pct >= 100 ? ci('check') : ''}</i></span><b>${w(pct >= 100 ? Math.floor(t / 60) : Math.floor(t / 60) + '/' + DAY_GOAL / 60)}</b><small>${pct >= 100 ? 'min · objectif atteint' : 'min aujourd’hui'}</small></a>
     </div>${L.A && L.u && L.A.syncing && L.A.syncing() ? '<p class="ct-sync" role="status"><span class="ct-sync-dot" aria-hidden="true"></span>Récupération de votre progression depuis votre compte…</p>' : ''}</section>`;
 }
 
 // ---------- reprendre : la dernière leçon ouverte, sinon la prochaine étape de son espace ; les autres espaces en cours
 function campusResume() {
   const last = typeof lastLesson === 'function' ? lastLesson() : null;
+  if (!last && campusWaiting()) return `<section class="cresume start" role="status"><div class="cr-h"><span class="eyebrow">Un instant</span><h2>Nous retrouvons votre progression</h2></div>
+      <p class="meta">Vos leçons, vos scores et vos certificats sont gardés dans votre compte : ils s’affichent dès que la réponse arrive.</p></section>`;
   if (!last) {
     return `<section class="cresume start"><div class="cr-h"><span class="eyebrow">Par où commencer ?</span><h2>Commencez tout de suite, sans compte : c’est gratuit</h2></div>
       <div class="cr-list">${SPACES.map(sp => { const s = SUBJECTS.find(x => spaceOf(x) === sp.id); if (!s) return '';
