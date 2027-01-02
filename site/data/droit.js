@@ -5620,3 +5620,58 @@ M_TEE.quiz.push(
   { q: "Futur de « acquérir » à la première personne :", a: ["j'acquerrai", "j'acquérirai", "j'acquérerai", "j'acquièrerai"], c: 0, e: "Deux r et pas d'accent." },
   { q: "Subjonctif présent de « crier », avec nous :", a: ["que nous criions", "que nous crions", "que nous crierions", "que nous criyons"], c: 0, e: "Radical cri- + terminaison -ions." },
 );
+
+// Compléments demandés par les élèves (janvier 2027) : la conjugaison dans la leçon du fascicule sur les modes et les temps ;
+// les juridictions, les étapes d'une affaire et les expressions dans l'unité 4 de l'anglais juridique.
+(() => {
+  M_TEE.lessons.find(l => l.id === 'n1-modes').body.push(
+    { h: "La conjugaison : trouver la bonne terminaison" },
+    { p: "Pour bien conjuguer, on cherche d'abord le **groupe** du verbe, puis la **terminaison** qui correspond au sujet." },
+    { table: { h: ["Verbes au présent", "Terminaisons", "Exemple"], r: [
+      ["**Verbes en -er** (sauf *aller*)", "-e, -es, -e, -ons, -ez, -ent", "je juge, tu juges, il juge, nous jugeons, vous jugez, ils jugent"],
+      ["**Verbes en -ir** du type *saisir*", "-is, -is, -it, -issons, -issez, -issent", "je saisis, il saisit, nous saisissons, ils saisissent"],
+      ["**Autres verbes**, le plus souvent", "-s, -s, -t, -ons, -ez, -ent", "je conclus, il conclut, nous concluons, ils concluent"],
+      ["**Verbes en -dre** du type *rendre*", "-ds, -ds, -d, -dons, -dez, -dent", "je rends, il rend, nous rendons, ils rendent"],
+      ["**Pouvoir, vouloir, valoir**", "-x, -x, -t au singulier", "je peux, tu veux, il vaut"]] } },
+    { h: "Les verbes que le juriste emploie souvent" },
+    { table: { h: ["Infinitif", "Présent", "Passé composé", "Futur", "Subjonctif présent"], r: [
+      ["**conclure**", "il conclut", "il a conclu", "il conclura", "qu'il conclue"],
+      ["**résoudre**", "il résout", "il a résolu", "il résoudra", "qu'il résolve"],
+      ["**acquérir**", "il acquiert", "il a acquis", "il acquerra", "qu'il acquière"],
+      ["**enfreindre**", "il enfreint", "il a enfreint", "il enfreindra", "qu'il enfreigne"],
+      ["**rejeter**", "il rejette", "il a rejeté", "il rejettera", "qu'il rejette"],
+      ["**interdire**", "il interdit", "il a interdit", "il interdira", "qu'il interdise"],
+      ["**faire**", "il fait", "il a fait", "il fera", "qu'il fasse"],
+      ["**pouvoir**", "il peut", "il a pu", "il pourra", "qu'il puisse"]] } },
+    { h: "Le passé simple, dans les récits et les décisions" },
+    { table: { h: ["Verbe", "Il ou elle", "Ils ou elles"], r: [
+      ["**être**", "il fut", "ils furent"], ["**avoir**", "il eut", "ils eurent"], ["**juger**", "il jugea", "ils jugèrent"],
+      ["**rendre**", "il rendit", "ils rendirent"], ["**conclure**", "il conclut", "ils conclurent"], ["**venir**", "il vint", "ils vinrent"]] } },
+    { box: "**Futur ou conditionnel ?** Remplacez *je* par *nous* : *je viendrai* (nous viendrons : futur), *je viendrais* (nous viendrions : conditionnel). **Finale en « er » ou en « é » ?** Remplacez par *vendre* : *il faut juger* (vendre), *il a jugé* (vendu).", title: "Deux vérifications rapides", kind: "cle" },
+    { h: "Exercice de conjugaison" },
+    { p: "Conjuguez le verbe entre parenthèses : (1) Demain, le tribunal (*rejeter*) la demande. (2) Il faut que les parties (*conclure*) un accord. (3) Chaque année, la société (*acquérir*) un terrain. (4) Hier, les juges (*résoudre*, passé composé) le litige. (5) Vous (*interdire*, présent) l'accès à la salle." },
+    { corrige: [{ ol: ["Le tribunal **rejettera** la demande (futur, deux *t*).", "Il faut que les parties **concluent** un accord (subjonctif).", "La société **acquiert** un terrain (présent).", "Les juges **ont résolu** le litige.", "Vous **interdisez** l'accès à la salle (on dit *vous dites*, mais *vous interdisez*)."] }] });
+  const C = M_EN.lessons.find(l => l.id === 'courts').body, at = C.findIndex(b => b.h && /voix passive/.test(b.h));
+  C.splice(at, 0,
+    { h: "Which court hears the case?" },
+    { p: "Le même plan que dans le cours d'Organisation judiciaire : à chaque affaire, sa juridiction." },
+    { table: { h: ["The case", "The court", "En français"], r: [
+      ["A divorce, a theft", "the **court of first instance**", "le tribunal de première instance"],
+      ["A dispute between two traders", "the **commercial court**", "le tribunal de commerce"],
+      ["An employee challenges his dismissal", "the **labour court**", "le tribunal du travail"],
+      ["A murder, an armed robbery", "the **criminal court**", "le tribunal criminel"],
+      ["An offence committed by a minor", "the **juvenile court**", "le tribunal pour enfants"],
+      ["Doubt about whether a bill respects the Constitution", "the **Constitutional Council**", "le Conseil constitutionnel"],
+      ["A final appeal on OHADA business law", "the **Common Court of Justice and Arbitration**, in Abidjan", "la Cour commune de justice et d'arbitrage (CCJA)"]] } },
+    { h: "Follow a case, step by step" },
+    { table: { h: ["Step", "English", "Français"], r: [
+      ["1", "Two traders first **try to settle** the dispute amicably.", "Deux commerçants essaient d'abord de régler le litige à l'amiable."],
+      ["2", "There is no agreement, so one of them **brings the case before** the commercial court.", "Faute d'accord, l'un d'eux saisit le tribunal de commerce."],
+      ["3", "The court **hears** both parties.", "Le tribunal entend les deux parties."],
+      ["4", "The court **delivers its judgment**.", "Le tribunal rend son jugement."],
+      ["5", "If the law allows it, the losing party **lodges an appeal**.", "Si la loi le permet, la partie perdante fait appel."],
+      ["6", "The court of appeal **upholds** or **overturns** the judgment.", "La cour d'appel confirme ou infirme le jugement."]] } },
+    { box: "**To hear a case** : examiner une affaire. **To deliver a judgment** : rendre un jugement. **To lodge an appeal** : faire appel. **To uphold** : confirmer. **To overturn** : infirmer.", title: "Words that go together", kind: "cle" });
+  C.push({ p: "Complète avec le bon mot (*hears, lodged, upheld, labour*) : (1) The employee went to the … court. (2) The commercial court … disputes between traders. (3) The losing party … an appeal. (4) The court of appeal … the judgment: nothing changes." },
+    { corrige: [{ ol: ["The employee went to the **labour** court.", "The commercial court **hears** disputes between traders.", "The losing party **lodged** an appeal.", "The court of appeal **upheld** the judgment."] }] });
+})();

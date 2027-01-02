@@ -143,6 +143,9 @@
     },
     // administrateurs du site (identifiants de compte), rangés dans maitre/administrateurs (administration seule) : liste reprise par
     // rulesFor() pour que des règles republiées n'écartent jamais l'autre administrateur ; l'accès réel vient des règles publiées
+    // suggestions marquées traitées ou à traiter par l'administrateur (maitre/suggestions, aucune règle à republier)
+    async adminSuggGet() { const d = await fb.firestore().collection('maitre').doc('suggestions').get({ source: 'server' }); return (d.exists && d.data().m) || {}; },
+    adminSuggSet(k, v) { return within(fb.firestore().collection('maitre').doc('suggestions').set({ m: { [k]: +v || 0 }, maj: fb.firestore.FieldValue.serverTimestamp() }, { merge: true }), 15000); },
     async adminAdmins() { const d = await fb.firestore().collection('maitre').doc('administrateurs').get({ source: 'server' }); const x = d.exists ? d.data() : {}; return Array.isArray(x.uids) ? x.uids.filter(v => typeof v === 'string') : []; },
     async adminSetAdmins(uids) { await fb.firestore().collection('maitre').doc('administrateurs').set({ uids, maj: fb.firestore.FieldValue.serverTimestamp() }); },
     async adminProbe() {                                 // ce compte est-il l'administrateur ? (seul isAdmin() peut lister les comptes)

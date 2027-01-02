@@ -120,7 +120,7 @@ function loadAdmin() {
   AUTH().adminList().then(async list => { adminRun.list = list; adminRun.rulesOk = await AUTH().certRulesOk(); try { adminRun.admins = await AUTH().adminAdmins(); adminRun.adminsErr = false; } catch (e) { adminRun.adminsErr = true; } adminLive();
     adminRun.registry = null; try { adminRun.registry = await AUTH().adminRegistry(); } catch (e) {}
     adminRun.msgs = []; if (AUTH().adminMessages) { try { adminRun.msgs = await AUTH().adminMessages(); } catch (e) {} }
-    adminRun.prons = []; if (AUTH().adminPron) { try { adminRun.prons = await AUTH().adminPron(); } catch (e) {} } adminRun.lex = {}; if (AUTH().adminLexGet) { try { adminRun.lex = await AUTH().adminLexGet(); } catch (e) {} } await svAutoMark(); adminRun.dem = []; adminRun.regDocs = []; if (AUTH().adminDemandes) { try { adminRun.dem = await AUTH().adminDemandes(); } catch (e) {} try { adminRun.regDocs = await AUTH().adminCertDocs(); } catch (e) {} } await cgAuto(); await felicLoad(); adminRun.acces = {}; adminRun.accesOk = false; if (AUTH().adminAcces) { try { adminRun.acces = await AUTH().adminAcces(); adminRun.accesOk = true; } catch (e) {} } adminRun.loading = false; setAdminCached(true); drawAdmin(); if (typeof renderDrawer === 'function') renderDrawer(); })
+    adminRun.prons = []; if (AUTH().adminPron) { try { adminRun.prons = await AUTH().adminPron(); } catch (e) {} } adminRun.lex = {}; if (AUTH().adminLexGet) { try { adminRun.lex = await AUTH().adminLexGet(); } catch (e) {} } await svAutoMark(); adminRun.dem = []; adminRun.regDocs = []; if (AUTH().adminDemandes) { try { adminRun.dem = await AUTH().adminDemandes(); } catch (e) {} try { adminRun.regDocs = await AUTH().adminCertDocs(); } catch (e) {} } await cgAuto(); await felicLoad(); await suggLoad(); adminRun.acces = {}; adminRun.accesOk = false; if (AUTH().adminAcces) { try { adminRun.acces = await AUTH().adminAcces(); adminRun.accesOk = true; } catch (e) {} } adminRun.loading = false; setAdminCached(true); drawAdmin(); if (typeof renderDrawer === 'function') renderDrawer(); })
     .catch(e => { adminRun.loading = false; adminRun.list = null; adminRun.admins = []; adminRun.adminsErr = false;
       adminRun.err = e && /permission/.test(e.code || e.message || '') ? 'denied' : 'network'; if (adminRun.err === 'denied') setAdminCached(false); drawAdmin(); });
 }
@@ -331,7 +331,7 @@ function drawAdmin() {
     <button type="button" class="chip" data-admin-tab="felic" aria-pressed="${R.tab === 'felic'}">🎉 Félicitations${felic.filter(r => !r.sent).length ? ` (${felic.filter(r => !r.sent).length} à envoyer)` : ''}</button>
     <button type="button" class="chip" data-admin-tab="maj" aria-pressed="${R.tab === 'maj'}">📬 Mises à jour${majTodo ? ` (${majTodo} à envoyer)` : ''}</button>
     <button type="button" class="chip" data-admin-tab="avis" aria-pressed="${R.tab === 'avis'}">⭐ Avis (${avis.length})</button>
-    <button type="button" class="chip" data-admin-tab="sugg" aria-pressed="${R.tab === 'sugg'}">💡 Suggestions (${suggs.length})</button>
+    <button type="button" class="chip" data-admin-tab="sugg" aria-pressed="${R.tab === 'sugg'}">💡 Suggestions (${suggs.filter(r => !suggDone(r.x)).length})</button>
     <button type="button" class="chip" data-admin-tab="msg" aria-pressed="${R.tab === 'msg'}">✉️ Messages (${(R.msgs || []).length})</button>
     <button type="button" class="chip" data-admin-tab="pron" aria-pressed="${R.tab === 'pron'}">🎙️ Suggestions vocales${svTodo(R.prons).length ? ` (${svTodo(R.prons).length} à écouter)` : ''}</button></div>`;
   const head = `<span class="eyebrow">Éditions Lisân</span><h1>Administration</h1>
@@ -372,7 +372,9 @@ function drawAdmin() {
   if (R.tab === 'felic') { const todo = felic.filter(r => !r.sent).length;
     box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite">${felic.length} réussite${felic.length > 1 ? 's' : ''} (parcours et espaces), dont ${todo} à féliciter. Le message est prêt et modifiable : envoyez-le sur WhatsApp ou par e-mail. Une fois envoyé, il est grisé pour cette personne et cette réussite seulement, sur tous vos appareils${adminRun.felicOk ? '' : ' (pour l’instant sur cet appareil : republiez les règles Firestore pour l’enregistrer en ligne)'} ; chaque nouvelle réussite reste à féliciter.</p><div class="adm-list">${felicCards(felic)}</div>`; return; }
   if (R.tab === 'avis') { box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite">${avis.length} avis donné${avis.length > 1 ? 's' : ''} à la fin d’un parcours ou d’un espace.</p>${avisSummary(avis)}<div class="adm-list">${avisCards(avis)}</div>`; return; }
-  if (R.tab === 'sugg') { box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite">${suggs.length} suggestion${suggs.length > 1 ? 's' : ''}, de la plus récente à la plus ancienne.</p><div class="adm-list">${suggCards(suggs)}</div>`; return; }
+  if (R.tab === 'sugg') { const todo = suggs.filter(r => !suggDone(r.x)), fait = suggs.filter(r => suggDone(r.x));
+    box.innerHTML = `${head}<p class="meta" id="admin-msg" aria-live="polite">${todo.length} suggestion${todo.length > 1 ? 's' : ''} à traiter, ${fait.length} déjà traitée${fait.length > 1 ? 's' : ''}. Le document à télécharger ne contient que celles à traiter.</p><div class="adm-list">${todo.length ? suggCards(todo) : '<p class="meta">Tout est traité.</p>'}</div>
+      ${fait.length ? `<details class="panel"><summary><b>Déjà traitées (${fait.length})</b></summary><div class="adm-list">${suggCards(fait)}</div></details>` : ''}`; return; }
   box.innerHTML = `${head}
     <div class="chips" role="group" aria-label="Filtrer par espace"><button type="button" class="chip" data-admin-sp="all" aria-pressed="${R.sp === 'all'}">Tous (${all.length})</button>
       ${SPACES.map(sp => `<button type="button" class="chip" data-admin-sp="${sp.id}" aria-pressed="${R.sp === sp.id}">${sp.icon} ${esc(sp.title)} (${count(sp.id)})</button>`).join('')}</div>
@@ -757,12 +759,26 @@ function msgCards(ms) {
     <div class="actions"><a class="btn small" href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Re : ' + (m.sujet || 'votre message') + ' — Lisân Campus')}">Répondre par e-mail</a>
       <button type="button" class="linkbtn small-l" data-msg-del="${esc(m.id)}">Supprimer</button></div></article>`).join('');
 }
+// suggestions de la boîte à idées : traitées dans une version du site (data/suggestions.js, window.LC_SUGG : empreinte du texte → ce qui a été fait)
+// ou marquées ici par l'administrateur (Firestore maitre/suggestions, administration seule : { m: { <empreinte>: date, 0 = à traiter } })
+const suggKey = x => audioHash(String(x.texte || '').trim());
+function suggDone(x) { const k = suggKey(x), m = (adminRun.suggM || {})[k]; return m !== undefined ? m > 0 : !!(window.LC_SUGG && k in window.LC_SUGG); }
+async function suggLoad() {
+  await new Promise(res => { const o = document.getElementById('lc-sugg'); if (o) o.remove(); const t = document.createElement('script'); t.id = 'lc-sugg'; t.src = 'data/suggestions.js?t=' + Date.now(); t.onload = t.onerror = () => res(); document.head.appendChild(t); });
+  adminRun.suggM = {}; if (AUTH() && AUTH().adminSuggGet) { try { adminRun.suggM = await AUTH().adminSuggGet(); } catch (e) {} }
+}
+async function suggMark(k, on) {
+  const msg = document.getElementById('admin-msg');
+  try { const v = on ? Date.now() : 0; await AUTH().adminSuggSet(k, v); (adminRun.suggM = adminRun.suggM || {})[k] = v; drawAdmin(); }
+  catch (e) { if (msg) msg.textContent = 'La marque n’a pas pu être enregistrée : vérifiez la connexion, puis réessayez.'; }
+}
 function suggCards(rows) {
   if (!rows.length) return '<p class="meta">Aucune suggestion pour le moment.</p>';
-  return rows.map(({ u, x }) => `<article class="adm-card c-a"><div class="adm-top"><b>${esc(x.type || 'Suggestion')}</b><small>${dateFr(x.date)}</small></div>
-    ${x.contexte ? `<small>À propos de : ${esc(x.contexte)}</small>` : ''}<p class="sugg-text">${esc(x.texte)}</p>
+  return rows.map(({ u, x }) => { const k = suggKey(x), ok = suggDone(x), fait = ok && window.LC_SUGG && window.LC_SUGG[k]; return `<article class="adm-card c-a"><div class="adm-top"><b>${esc(x.type || 'Suggestion')}</b><small>${dateFr(x.date)}</small></div>
+    ${x.contexte ? `<small>À propos de : ${esc(x.contexte)}</small>` : ''}<p class="sugg-text">${esc(x.texte)}</p>${fait ? `<p class="meta">✔ ${esc(fait)}</p>` : ''}
     <small>De ${esc(who(u))}${u.email ? ' · ' + esc(u.email) : ''}</small>
-    <div class="actions">${waLink(u.info) ? `<a class="btn small" href="${waLink(u.info)}" target="_blank" rel="noopener">Répondre sur WhatsApp</a>` : ''}${u.email ? `<a class="btn ghost small" href="mailto:${esc(u.email)}?subject=${encodeURIComponent('Votre suggestion sur Lisân Campus')}">Répondre par e-mail</a>` : ''}</div></article>`).join('');
+    <div class="actions">${waLink(u.info) ? `<a class="btn small" href="${waLink(u.info)}" target="_blank" rel="noopener">Répondre sur WhatsApp</a>` : ''}${u.email ? `<a class="btn ghost small" href="mailto:${esc(u.email)}?subject=${encodeURIComponent('Votre suggestion sur Lisân Campus')}">Répondre par e-mail</a>` : ''}
+      <button type="button" class="${ok ? 'linkbtn small-l' : 'btn ghost small'}" data-sugg-k="${k}" data-sugg-on="${ok ? '' : '1'}">${ok ? 'Remettre à traiter' : '✔ Marquer comme traitée'}</button></div></article>`; }).join('');
 }
 function progRows() {
   return adminRows().filter(r => adminRun.sp === 'all' || r.id === adminRun.sp)
@@ -873,8 +889,8 @@ function sheetsData() {
   out.push({ name: 'Avis', head: ['Date', 'Parcours ou espace', 'Espace', 'Note (sur 5)', 'Impressions', 'Suggestions d’amélioration', 'De', 'Téléphone', 'E-mail'], widths: [12, 30, 22, 10, 60, 60, 26, 18, 28],
     data: av.map(({ u, x }) => [x.date ? new Date(x.date).toLocaleDateString('fr-FR') : '', x.titre || x.cle, x.espace || '', x.note, x.impressions || '', x.ameliorations || '', who(u), telFr((u.info || {}).ind, (u.info || {}).tel), u.email]) });
   const sg = adminSuggs();
-  out.push({ name: 'Suggestions', head: ['Date', 'Type', 'À propos de', 'Suggestion', 'De', 'Téléphone', 'E-mail'], widths: [12, 26, 30, 70, 26, 18, 28],
-    data: sg.map(({ u, x }) => [x.date ? new Date(x.date).toLocaleDateString('fr-FR') : '', x.type || '', x.contexte || '', x.texte || '', who(u), telFr((u.info || {}).ind, (u.info || {}).tel), u.email]) });
+  out.push({ name: 'Suggestions', head: ['État', 'Date', 'Type', 'À propos de', 'Suggestion', 'De', 'Téléphone', 'E-mail'], widths: [12, 12, 26, 30, 70, 26, 18, 28],
+    data: sg.map(({ u, x }) => [suggDone(x) ? 'Traitée' : 'À traiter', x.date ? new Date(x.date).toLocaleDateString('fr-FR') : '', x.type || '', x.contexte || '', x.texte || '', who(u), telFr((u.info || {}).ind, (u.info || {}).tel), u.email]) });
   return out;
 }
 const stamp = () => new Date().toISOString().slice(0, 10);
@@ -891,15 +907,15 @@ function exportXlsx() {
   s.onerror = () => { msg.textContent = 'Le fichier Excel n’a pas pu être préparé : utilisez l’export CSV.'; }; document.head.appendChild(s);
 }
 function exportSuggDoc() {                               // document des suggestions (HTML imprimable, s'ouvre partout ; à joindre pour l'analyse)
-  const sg = adminSuggs(), d = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const tous = adminSuggs(), sg = tous.filter(r => !suggDone(r.x)), d = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const types = [...new Set(sg.map(r => r.x.type || 'Suggestion'))];
   const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lisân Campus · suggestions des élèves</title>
 <style>body{font:15px/1.55 system-ui,sans-serif;color:#1d2433;max-width:820px;margin:24px auto;padding:0 16px}h1{font-size:24px;margin:0}h2{font-size:18px;margin:28px 0 8px;color:#0f3d5e;border-bottom:2px solid #c8a24a;padding-bottom:4px}
 .s{border:1px solid #d9dee6;border-radius:10px;padding:10px 14px;margin:10px 0;page-break-inside:avoid}.m{color:#5b6475;font-size:13px}.t{white-space:pre-wrap;margin:6px 0}</style></head><body>
-<h1>Lisân Campus · suggestions des élèves</h1><p class="m">Éditions Lisân · document établi le ${esc(d)} · ${sg.length} suggestion${sg.length > 1 ? 's' : ''}</p>
+<h1>Lisân Campus · suggestions des élèves</h1><p class="m">Éditions Lisân · document établi le ${esc(d)} · ${sg.length} suggestion${sg.length > 1 ? 's' : ''} à traiter · ${tous.length - sg.length} déjà traitée${tous.length - sg.length > 1 ? 's' : ''}, non reprise${tous.length - sg.length > 1 ? 's' : ''} ici</p>
 ${types.map(t => `<h2>${esc(t)} (${sg.filter(r => (r.x.type || 'Suggestion') === t).length})</h2>` + sg.filter(r => (r.x.type || 'Suggestion') === t).map(({ u, x }, k) =>
   `<div class="s"><div class="m">${k + 1}. ${x.date ? esc(dateFr(x.date)) : ''}${x.contexte ? ' · à propos de : ' + esc(x.contexte) : ''}</div><p class="t">${esc(x.texte || '')}</p><div class="m">De ${esc(who(u))}</div></div>`).join('')).join('')}
-${sg.length ? '' : '<p>Aucune suggestion pour le moment.</p>'}</body></html>`;
+${sg.length ? '' : '<p>Aucune suggestion à traiter.</p>'}</body></html>`;
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
   a.download = `Lisan-Campus-suggestions-${stamp()}.html`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   document.getElementById('admin-msg').textContent = 'Le document des suggestions a été téléchargé : il s’ouvre dans le navigateur et s’imprime en PDF.';
@@ -951,6 +967,8 @@ document.addEventListener('click', e => {
   const mj_ = e.target.closest('[data-maj]'); if (mj_) { majAction(mj_); return; }
   const fb_ = e.target.closest('[data-felic]');
   if (fb_) { felicAction(fb_); return; }
+  const sk = e.target.closest('[data-sugg-k]');
+  if (sk) { sk.disabled = true; suggMark(sk.dataset.suggK, !!sk.dataset.suggOn).then(() => { sk.disabled = false; }); return; }
   const tb = e.target.closest('[data-admin-tab]');
   if (tb) { adminRun.tab = tb.dataset.adminTab; drawAdmin(); return; }
   if (!b) return;

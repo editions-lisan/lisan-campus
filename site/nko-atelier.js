@@ -227,7 +227,8 @@
     else if (a === 'opt' && !run.ans) { const ok = k === run.order[run.i]; if (ok) run.ok++; run.ans = { ok, pick: k, html: (ok ? '✓ Juste ! ' : '✗ Pas tout à fait. ') + solved(x) }; }
     else if (a === 'tile' && !run.ans) run.used.push(k);
     else if (a === 'back') run.used.pop();
-    else if (a === 'check' && !run.ans) { const built = run.used.map(j => run.tiles[j]).join(st.kind === 'ordre' ? ' ' : ''), ok = built === x.n; if (ok) run.ok++;
+    // le point de la nasale et le signe du ton se posent dans un ordre ou dans l’autre : c’est le même mot (forme NFC)
+    else if (a === 'check' && !run.ans) { const built = run.used.map(j => run.tiles[j]).join(st.kind === 'ordre' ? ' ' : ''), ok = built.normalize('NFC') === x.n.normalize('NFC'); if (ok) run.ok++;
       run.ans = { ok, html: (ok ? '✓ Juste ! ' : `✗ La bonne écriture : `) + solved(x) }; }
     else if (a === 'left') run.sel = k;
     else if (a === 'right' && run.sel !== null) { if (k === run.sel) { run.m.push(k); run.sel = null; run.bad = null; if (run.m.length === run.order.length) run.done = true; } else { run.miss++; run.bad = k; } }

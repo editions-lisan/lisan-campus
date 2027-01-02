@@ -237,7 +237,31 @@ const frNorm = t => String(t)
   .replace(/\bn°\s*/g, 'numéro ').replace(/\s=\s/g, ' égale ').replace(/\s−\s/g, ' moins ').replace(/\s*→\s*/g, ', ');
 const pronLex = t => String(t).replace(/[^\s()«»"“”,.;:!?]+/g, w => { const m = w.match(ELIS), pre = m ? m[0] : '', x0 = w.slice(pre.length), lx = AR_LEX[lexKey(x0)];
   return lx ? pre + (/^['’‘ʿʾ]?\p{Lu}/u.test(x0) ? lx.charAt(0).toUpperCase() + lx.slice(1) : lx) : w; });
-const pronFr = t => frNorm(pronLex(lexLive(t, 'fr').replace(/\s+·\s+/g, ', '))).replace(/(\p{L})\s+([a-z]{1,2})-(?=\p{L})/gu, '$1$2 ').replace(/[^\s()«»"“”,.;:!?]+/g, pronWord);
+// dernier passage : mots que le phonétiseur français lit à l'anglaise (« Sounna » → « saona ») ou déforme (« Bismillah » → « bismiya »,
+// « ourf » sans f) ; contrôle : outils/audio/controle_prononciation.py, à relancer après tout nouveau terme arabe
+const DIT_FR = {
+  'bismillah': 'bismil-lâh', 'bismillâh': 'bismil-lâh', 'bismillâhi': 'bismil-lâhi', 'bismillâhir': 'bismil-lâhir', 'lillâhil': 'lil-lâhil', 'ourf': 'ourfe',
+  'sounna': 'soun-na', 'sounnas': 'soun-na', 'hawwâ': 'haouwâ', 'hadîthe': 'hadîss', 'hadîth': 'hadîss', 'qourayshites': 'qouraïchites',
+  'tawhîde': 'taouhîde', 'tawhîd': 'taouhîde', 'outhmâne': 'ousmâne', 'outhmân': 'ousmâne', 'outhmânî': 'ousmânî', 'soundjata': 'soun-djata',
+  'mous-haf': 'mousse-haff', 'chawwâl': 'chaouwâl', 'thâbite': 'sâbite', 'at-tahâra': 'attahâra', 'yaghoûth': 'yaghoûss', 'at-tawhîd': 'attaouhîde',
+  'mounkar': 'moun-kar', 'hâritha': 'hârissa', 'al-jâthiya': 'al-jâssiya', 'al-insâne': 'al-innsâne', 'al-insâneal': 'al-innsâne al', 'qawl': 'qaoul',
+  'asl': 'asle', 'thamoûd': 'samoûde', 'sawm': 'saoum', 'naskh': 'naskhe', 'moudd': 'moude', 'tawrât': 'taourâte',
+  'at-tawrât': 'attaourâte', 'khabâïth': 'khabâïss', 'khoubouthi': 'khoubouci', 'wah-y': 'ouah-ye', 'koulthoûm': 'koulsoûm', 'khouwaylid': 'khouwaïlide',
+  'thaqîf': 'saqîf', 'mountahâ': 'moun-tahâ', 'at-toumanîna': 'attoumanîna', 'at-tablîgh': 'attablîgh', 'at-tilâwa': 'attilâwa', 'ath-thaâlib': 'assaâlib',
+  'al-âs': 'al-âsse',
+  'bakary': 'bakari', 'coulibaly': 'coulibali', 'cocody': 'cocodi', 'were-were': 'ouéré-ouéré', 'were': 'ouéré', 'yathrib': 'yasrib', 'calife': 'califfe', 'chirk': 'chirque',
+  'ach-chirk': 'ache-chirque', 'maghrib': 'magrib', 'al-maghrib': 'al-magrib', 'seing': 'sin', 'cedeao': 'cédéao', 'bceao': 'bécéao', 'rythme': 'ritme', 'rythmés': 'ritmés',
+  'dos': 'dau', 'yacht': 'yote', 'vécut': 'vécu', 'emprunts': 'emprunt', 'jury': 'juri', 'waraqa': 'ouarakâ', 'at-tawakkoul': 'attaouakkoul', 'awwalahou': 'aouwalahou',
+  'wabi': 'ouabi', 'hawla': 'haoula', 'at-tawba': 'attaouba', 'al-bath': 'al-baass', 'bath': 'baass', 'al-awwal': 'al-aouwal', 'wadd': 'ouaadd', 'thawr': 'saour',
+  'kawthar': 'kaouçar', 'awf': 'aouf', 'assieds-toi': 'assiez-toi', 'yawmal': 'yaoumal', 'al-yawmal': 'al-yaoumal', 'witr': 'ouitre', 'walad': 'oualade', 'wahdahou': 'ouahdahou',
+  'nawm': 'naoum', 'mawt': 'maoute', 'al-mawt': 'al-maoute', 'othmanienne': 'osmanienne', 'ghfir': 'ghefir', 'coud': 'cou', 'as-sounna': 'assoun-na', 'as-sawm': 'assaoum',
+  'as-sadl': 'as-sadel', 'al-waqt': 'al-ouakt', 'al-wahy': 'al-ouahi', 'al-ghousl': 'al-rhousle', 'al-fawr': 'al-faour', 'al-hawd': 'al-haoude', 'ad-dalk': 'ad-dalque', 'walîd': 'oualide',
+  'nawfal': 'naoufal', 'hadramawt': 'hadramaoute', 'jahl': 'djahle', 'gény': 'jéni', 'ahmed': 'ahmède', 'al-fath': 'al-fate', 'an-nâs': 'ann-nâss', 'wôrô-wôrô': 'woro-woro',
+  'touchpad': 'toutch-pad', 'adressee': 'adressée' };
+const DIT_RE = lexReDit(Object.keys(DIT_FR));
+function lexReDit(k) { return new RegExp("(?<![\\p{L}\\p{N}-])(" + k.sort((a, b) => b.length - a.length).join('|') + ")(?![\\p{L}\\p{N}-])", 'giu'); }
+const ditFr = t => t.replace(/auth(?=enti)/gi, 'aut').replace(/(?<=d['’])aujourd['’]hui/gi, 'aujourdui').replace(/(?<![\p{L}-])an-(?=[nN])/giu, 'ann-').replace(DIT_RE, w => { const d = DIT_FR[w.toLowerCase()]; return w[0] !== w[0].toLowerCase() ? d[0].toUpperCase() + d.slice(1) : d; });
+const pronFr = t => ditFr(frNorm(pronLex(lexLive(t, 'fr').replace(/\s+·\s+/g, ', '))).replace(/(\p{L})\s+([b-df-hj-np-tvwxz]{1,2})-(?=\p{L})/gu, '$1$2 ').replace(/[^\s()«»"“”,.;:!?]+/g, pronWord));
 // découpe en morceaux : [{ lang, text }] ; l'arabe entre [[...]] devient un morceau arabe (ou une formule transcrite)
 // ---------- voix anglaise : titres lus d'un seul trait avec le nom (Mr. Gnagne → « Mister Gnagne », sans pause après le point)
 // et noms ivoiriens, d'Afrique de l'Ouest ou français réécrits pour que la voix anglaise les dise comme en français
