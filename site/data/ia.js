@@ -997,3 +997,27 @@ const M_IAPR = {
 }; const all = [M_IA, M_IAP, M_IAE, M_IAEN, M_IAT, M_IAJ, M_IAETH, M_IAPR];
   for (const k in P) { const [s, l] = k.split('/'), L = all.find(x => x.id === s).lessons.find(x => x.id === l), last = L.body.length - 1, [but, texte] = P[k];
     L.body.splice(L.body[last].box ? last : last + 1, 0, { prompt: texte, label: 'À pratiquer maintenant : ' + but }); } })();
+
+// ---------- ateliers guidés de A à Z (2 janvier 2027, demande d'élèves : « après la théorie, montrez-nous pas à pas ») ----------
+// Placés dans la leçon existante (et non dans de nouvelles leçons) : un parcours déjà réussi et ses certificats restent acquis.
+(() => {
+  const l = M_IAPR.lessons.find(x => x.id === 'projets'), i = l.body.findIndex(b => b.h && /^Exemple pas à pas/.test(b.h));
+  l.body.splice(i, 0,
+    { h: 'Trois ateliers guidés, de A à Z' },
+    { p: 'Prends ton téléphone, ouvre Claude et fais chaque étape avant de lire la suivante. Choisis l’atelier qui te sera utile cette semaine ; tu feras les autres plus tard.' },
+    { h: 'Atelier 1 : préparer un exposé de dix minutes' },
+    { p: '**Ce que tu auras à la fin :** un plan, une page de notes et un entraînement à l’oral. **Temps :** environ une heure.' },
+    { ol: ['**Rassemble ta matière.** Écris en cinq lignes ce que tu sais déjà, et garde ton cours à côté.', '**Demande un plan**, pas un texte, avec la consigne 1 ci-dessous.', '**Choisis.** Barre une partie, ajoute une idée à toi, puis renvoie ton plan corrigé.', '**Rédige toi-même** l’introduction. Demande ensuite : « Quelles phrases sont floues ? Ne les réécris pas, explique-moi pourquoi. »', '**Vérifie** dans ton cours chaque date, chaque nom et chaque chiffre.', '**Entraîne-toi** avec la consigne 2, en répondant à voix haute avant d’écrire.'] },
+    { prompt: 'Je prépare un exposé oral de dix minutes sur [ton sujet], pour une classe de [ton niveau] en Côte d’Ivoire. Voici ce que je sais déjà : [tes cinq lignes]. Propose-moi deux plans différents, en trois parties, avec une phrase par partie. Ne rédige pas l’exposé.', label: 'Consigne 1 : le plan' },
+    { prompt: 'Tu es mon professeur. Voici mon plan : [ton plan]. Pose-moi, une par une, cinq questions que la classe pourrait me poser. Après chacune de mes réponses, dis-moi ce qui est juste, ce qui manque, puis passe à la suivante.', label: 'Consigne 2 : l’entraînement' },
+    { box: 'Si la réponse est trop générale, c’est que ta demande l’était aussi : ajoute ton niveau, ta durée et un exemple de ce que tu attends.', title: 'Ça ne marche pas ?', kind: 'piege' },
+    { h: 'Atelier 2 : annoncer une activité ou un produit' },
+    { p: '**Ce que tu auras à la fin :** un message WhatsApp et le texte d’une affiche. **Temps :** environ trente minutes.' },
+    { ol: ['**Note les faits** : quoi, où, quand, prix, contact. Ce sont les seules informations que l’IA aura le droit d’utiliser.', '**Demande trois versions** du message avec la consigne ci-dessous.', '**Garde la meilleure** et fais-la raccourcir : « Enlève tout ce qui ne donne pas envie ou n’informe pas. »', '**Demande le texte de l’affiche** : un titre de cinq mots au plus, une phrase, puis les informations pratiques.', '**Mets-le en page** dans une application d’affiches, avec une seule photo à toi, bien éclairée.', '**Relis à deux** la date, le lieu, le prix et le numéro, puis envoie d’abord l’annonce à un proche.'] },
+    { prompt: 'Voici les faits, n’en invente aucun autre : [quoi, où, quand, prix, contact]. Écris trois messages WhatsApp différents pour les annoncer, de quatre lignes au plus : un simple, un chaleureux, un qui commence par une question. Si une information manque, demande-la-moi avant d’écrire.', label: 'Consigne : trois messages au choix' },
+    { h: 'Atelier 3 : monter une vidéo de trente secondes' },
+    { p: '**Ce que tu auras à la fin :** une courte vidéo verticale, prête pour un statut. L’IA t’aide à écrire et à organiser ; c’est toi qui filmes et qui montes. **Temps :** environ une heure.' },
+    { ol: ['**Un seul message.** Complète cette phrase : « Après ma vidéo, la personne saura que… »', '**Demande un tableau de tournage** avec la consigne ci-dessous : cinq plans, avec l’image, la phrase dite et la durée.', '**Filme** chaque plan deux fois, téléphone debout, face à la lumière, dans un endroit calme.', '**Ouvre une application de montage** sur ton téléphone, crée un projet vertical (9:16) et importe les plans dans l’ordre du tableau.', '**Coupe** le début et la fin de chaque plan : garde seulement le moment utile.', '**Ajoute les sous-titres** : beaucoup de personnes regardent sans le son. Corrige chaque mot à la main.', '**Exporte** en 1080p, regarde la vidéo en entier, puis demande à un proche ce qu’il a compris. S’il ne redit pas ton message, raccourcis.'] },
+    { prompt: 'Je veux tourner avec mon téléphone une vidéo verticale de trente secondes. Mon message : [ta phrase]. Mon public : [pour qui]. Fais-moi un tableau de cinq plans : numéro, ce qu’on voit, la phrase que je dis, la durée. Le total ne dépasse pas trente secondes, et le premier plan doit donner envie de rester.', label: 'Consigne : le tableau de tournage' },
+    { box: 'Ne filme personne sans son accord, et n’utilise ni musique ni image dont tu n’as pas le droit de te servir.', title: 'Avant de publier', kind: 'piege' });
+})();

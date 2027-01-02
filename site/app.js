@@ -1423,6 +1423,29 @@ function autoMini(key) {
 // Chaque tentative propose des questions différentes : chaque notion de la leçon peut revenir en QCM ou en
 // « vrai ou faux » (avec une autre proposition fausse), et l'on évite ce qui vient d'être posé.
 const miniLast = {};
+const miniDur = {};
+// Questions difficiles (2 janvier 2027, demande répétée des élèves). 1. « Affirmations à comparer » : quatre notions du cours réunies, une seule
+// est fausse (ou exacte) ; tout vient des questions déjà vérifiées, avec la proposition fausse la plus proche en longueur de la bonne, pour que
+// la longueur ne trahisse rien. 2. Cas pratiques écrits : data/defis.js. Espaces de langue (sens et lecture des mots) : formes habituelles.
+const DUR_SPACES = ['droit', 'ia', 'islam', 'coran'], DUR_NON = ['en', 'tee'];
+const durOn = s => s && DUR_SPACES.includes(spaceOf(s)) && !DUR_NON.includes(s.id);
+const DUR_SKIP = /^(corrigez|laquelle|lequel|lesquel|parmi|quelle (phrase|affirmation|proposition)|combien|complétez|exemple)|n['’]est pas|n['’]est PAS|\bpas\b.*…$|sauf|fausse?\b|incorrect|intrus|ces (phrases|actes|affirmations|propositions)|suivante?s?\b/i;
+const durOk = q => q && q.a && q.a.length >= 3 && !DUR_SKIP.test(String(q.q).trim()) && !q.a.some(x => /^(vrai|faux|oui|non|aucun|toutes?|les deux|tous)\b/i.test(String(x))) && String(q.q).length <= 130 && q.a.every(x => String(x).length <= 110);
+const durCite = t => '« ' + String(t).replace(/«\s*/g, '“').replace(/\s*»/g, '”') + ' »';   // guillemets intérieurs : “ ”
+const durSay = (q, k) => miniStatement(q.q, q.a[k]).replace(' — réponse proposée : ', ' → ');
+const durProche = q => q.a.map((x, k) => k).filter(k => k !== q.c).sort((x, y) => Math.abs(String(q.a[x]).length - String(q.a[q.c]).length) - Math.abs(String(q.a[y]).length - String(q.a[q.c]).length))[0];
+function durCombo(pool, one) {                           // one = true : une seule exacte ; sinon une seule fausse
+  const seen = new Set(), four = [];
+  for (const q of shuffle(pool.filter(durOk))) { const k = String(q.q).replace(/[*\s]/g, '').slice(0, 20).toLowerCase(), r = String(q.a[q.c]).toLowerCase(); if (seen.has(k) || seen.has(r)) continue; seen.add(k); seen.add(r); four.push(q); if (four.length === 4) break; }
+  if (four.length < 4) return null;
+  const [x, ...o] = four, juste = q => durSay(q, q.c);
+  return one
+    ? { q: 'Une seule de ces affirmations est **exacte**. Laquelle ?', a: [juste(x), ...o.map(q => durSay(q, durProche(q)))], c: 0, e: 'Il fallait dire : ' + o.map(q => durCite(juste(q))).join(' ; ') + '.', dur: 1 }
+    : { q: 'Une seule de ces affirmations est **fausse**. Laquelle ?', a: [durSay(x, durProche(x)), ...o.map(juste)], c: 0, e: `Il fallait dire : ${durCite(juste(x))}. ${x.e || ''}`, dur: 1 };
+}
+const defisOf = (id, lid) => ((window.DEFIS || {})[id] || []).filter(d => !lid || d[0] === lid).map(d => ({ q: '**Cas pratique.** ' + d[1], a: d[2], c: 0, e: d[3], dur: 2 }));
+// une question dont la bonne réponse est nettement plus longue que les autres se devine : elle passe après les autres
+const trahit = q => { const g = String(q.a[q.c]).length, m = Math.max(...q.a.filter((_, k) => k !== q.c).map(x => String(x).length)); return g > 1.3 * m && g - m > 8 ? 1 : 0; };
 function miniStatement(stem, ans) {
   const t = String(ans), st = String(stem).trim(), blanks = (st.match(/…/g) || []).length;
   if (/^corrigez/i.test(st)) return `${st} → correction proposée : ${t}`;
@@ -1450,6 +1473,12 @@ function miniDraw(key) {
   const sub = SUBJECTS.find(x => x.id === key.split('/')[0]), nq = (sub && sub.miniN) || 3;   // l'espace N’ko pose plus de questions (miniN)
   const picked = order.slice(0, nq).map(i => { const v = miniVariants(base[i], i), fresh = v.filter(x => !last.has(x.id)); return shuffle(fresh.length ? fresh : v)[0]; });
   miniLast[key] = picked.map(x => x.id);
+  if (durOn(sub) && picked.length >= 3) {                // la dernière question demande de réfléchir : cas pratique de la leçon, ou affirmations à comparer
+    const lid = key.split('/')[1], n = sub.lessons.findIndex(l => l.id === lid), cas = defisOf(sub.id, lid), prev = miniDur[key];
+    const pool = [0, 1, 2].flatMap(d => (n - d >= 0 && (window.MINI || {})[sub.id + '/' + sub.lessons[n - d].id]) || []);
+    const fresh = cas.filter(q => q.q !== prev), d = fresh.length && Math.random() < 0.7 ? shuffle(fresh)[0] : durCombo(pool, Math.random() < 0.4);
+    if (d) { picked[picked.length - 1] = d; miniDur[key] = d.q; }
+  }
   return picked;
 }
 function viewMini(key) {
@@ -1466,7 +1495,7 @@ function shuffle(a) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--
 // ---------- évaluation du certificat : 20 questions tirées au sort parmi celles du parcours (quiz et notions de
 // chaque leçon, en QCM ou en « vrai ou faux »), temps limité, aucune correction avant la fin, 80 % requis ; après
 // un échec, nouvelle tentative au bout de 10 minutes, avec d'autres questions.
-const EVAL_N = 20, EVAL_SEC = 40, EVAL_WAIT = 10 * 60 * 1000;
+const EVAL_N = 20, EVAL_SEC = 40, EVAL_DUR = 70, EVAL_WAIT = 10 * 60 * 1000;
 let quizRun = null, evalTimer = null;
 const evalWait = () => store.get('evalwait', {});
 function evalBank(s) {
@@ -1474,10 +1503,16 @@ function evalBank(s) {
   const fromLessons = s.lessons.flatMap(l => { const key = s.id + '/' + l.id, base = (window.MINI || {})[key];
     if (base) return base.map((q, i) => { const v = miniVariants(q, i); return Math.random() < 0.65 ? v[0] : shuffle(v.slice(1))[0]; });   // surtout en QCM
     return autoMini(key) || []; });
-  const nq = Math.min(fromQuiz.length, Math.ceil(EVAL_N * 0.6));
-  const pick = shuffle(fromQuiz).slice(0, nq).concat(shuffle(fromLessons).slice(0, EVAL_N - nq));
+  const tri = l => shuffle(l).sort((x, y) => trahit(x) - trahit(y)), dur = [];
+  if (durOn(s)) {                                          // 5 cas pratiques (quand il y en a) et des affirmations à comparer : environ 12 questions sur 20
+    dur.push(...shuffle(defisOf(s.id)).slice(0, 5));
+    const notions = fromQuiz.concat(s.lessons.flatMap(l => (window.MINI || {})[s.id + '/' + l.id] || [])), max = Math.min(12 - dur.length, 9, Math.floor(notions.filter(durOk).length / 4));
+    for (let t = 0; t < max; t++) { const c = durCombo(notions, t % 3 === 2); if (c) dur.push(c); }
+  }
+  const reste = EVAL_N - dur.length, nq = Math.min(fromQuiz.length, Math.ceil(reste * 0.6));
+  const pick = dur.concat(tri(fromQuiz).slice(0, nq), (dur.length ? tri(fromLessons.filter(q => !q.vf)) : shuffle(fromLessons)).slice(0, reste - nq));
   // doublons écartés ; s'il manque des questions (petit parcours), on complète avec le reste des deux réserves
-  const seen = new Set(), keep = q => { if (seen.has(q.q)) return false; seen.add(q.q); return true; };
+  const seen = new Set(), keep = q => { const k = q.q + (q.dur === 1 ? q.a[q.c] : ''); if (seen.has(k)) return false; seen.add(k); return true; };
   const out = pick.filter(keep);
   for (const q of shuffle(fromQuiz.concat(fromLessons))) { if (out.length >= EVAL_N) break; if (keep(q)) out.push(q); }
   return shuffle(out).slice(0, EVAL_N);
@@ -1490,9 +1525,9 @@ function viewQuiz(s) {
   if (wait > 0) { quizRun = null;
     return head + `<p class="lead">Prochaine tentative possible dans <b>${Math.ceil(wait / 60000)} minute${wait > 60000 ? 's' : ''}</b>. Profitez-en pour revoir les leçons et faire « Mes révisions » : la prochaine évaluation posera d’autres questions.</p></div>
       <div class="actions"><a class="btn" href="#revisions">Mes révisions</a><a class="btn ghost" href="#m-${s.id}">Retour au parcours</a></div>`; }
-  const qs = evalBank(s).map(q => ({ ...q, order: q.vf ? [0, 1] : shuffle(q.a.map((_, k) => k)) })), N = qs.length, total = N * EVAL_SEC;
+  const qs = evalBank(s).map(q => ({ ...q, order: q.vf ? [0, 1] : shuffle(q.a.map((_, k) => k)) })), N = qs.length, total = qs.reduce((t, q) => t + (q.dur ? EVAL_DUR : EVAL_SEC), 0), nd = qs.filter(q => q.dur).length;
   quizRun = { s, answered: 0, right: 0, qs, picks: [], end: 0, total, started: false, over: false };
-  return head + `<p class="lead">${N} questions tirées au sort parmi toutes celles du parcours · ${Math.round(total / 60)} minutes en tout · une seule réponse par question, sans correction avant la fin · au moins ${PASS()} % pour réussir.${best !== undefined ? ` Votre meilleur score : ${best} %.` : ''}</p></div>
+  return head + `<p class="lead">${N} questions tirées au sort parmi toutes celles du parcours${nd ? ` (dont ${nd} de réflexion : cas pratiques, affirmations à comparer)` : ''} · ${Math.round(total / 60)} minutes en tout · une seule réponse par question, sans correction avant la fin · au moins ${PASS()} % pour réussir.${best !== undefined ? ` Votre meilleur score : ${best} %.` : ''}</p></div>
     <div class="duo duo-r"><div class="quiz read c-${s.color} s-${s.id}" id="evalq">
       <div class="notice" id="eval-start"><b>Prêt ?</b> Le temps démarre dès que vous commencez. En cas d’échec, une nouvelle tentative, avec d’autres questions, sera possible au bout de 10 minutes.
         <div class="actions"><button type="button" class="btn" data-eval-start>Commencer l’évaluation</button></div></div>
